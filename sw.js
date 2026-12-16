@@ -1,7 +1,7 @@
 // 인터넷 없이도 열리게: 페이지와 그림을 저장해 두고, 연결되면 새 파일로 바꿔 둔다
 // 파일을 고치면 VER를 올린다
-const VER='mesaem-ee56564';
-const CORE=['index.html','challengers.html','common.css','common.js','qr.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const VER='mesaem-be93b4e';
+const CORE=['index.html','challengers.html','common.css','mobile.css','common.js','qr.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VER).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VER).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
