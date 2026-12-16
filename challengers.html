@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>챌린저스 시즌5 티어 플래너 | 메샘</title>
+<meta name="theme-color" content="#ECEFF2">
+<meta name="description" content="메이플스토리 챌린저스 월드 시즌5 목표 티어를 고르면 필요한 레벨과 보스 미션, 주차별 추천 일정을 보여줍니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ECEFF2; --sheet:#FFFFFF; --ink:#15202B; --mut:#52606D; --faint:#68737F; --line:#D8DEE4;
+  --gold:#F0B43C; --warn:#B4400D; --ok:#1F7A5C;
+  --on-ink:#FFFFFF; --on-ink-mut:#B7C2CD; --on-ink-line:rgba(255,255,255,.14);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "IBM Plex Sans KR",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #2E86C1;outline-offset:2px}
+h1,h2,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+h1{font:400 24px/1.1 "Black Han Sans",sans-serif;white-space:nowrap;display:flex;align-items:center;gap:8px}
+h1 svg{width:.85em;height:.85em;flex:none}
+h2{font-size:14px;font-weight:700}
+
+.app{max-width:1440px;margin:0 auto;padding:12px 18px;display:grid;gap:10px;min-height:100dvh;
+  grid-template:auto auto minmax(0,1fr) auto/248px minmax(0,1fr) 300px;
+  grid-template-areas:"top top top" "share share share" "left boss side" "week week week"}
+.topbar{grid-area:top;margin:0!important;gap:16px!important}
+nav{display:flex;gap:6px}
+nav a{min-height:36px;display:inline-flex;align-items:center;padding:4px 13px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--mut);text-decoration:none;font-size:14px;white-space:nowrap}
+nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.when{margin-left:auto;font-size:14px;color:var(--mut);white-space:nowrap}
+.when b{color:var(--ink)}
+.sharedbar{grid-area:share;margin:0!important}
+.tabs{display:none}
+
+/* 왼쪽: 점수 깃발, 티어 단계, 코인 */
+.left{grid-area:left;display:flex;flex-direction:column;gap:8px}
+.flag{position:relative;flex:none;text-align:center;color:#fff;padding:14px 10px 40px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% calc(100% - 28px),50% 100%,0 calc(100% - 28px))}
+.flag::before{content:"";position:absolute;inset:0 3px 3px;background:#2B3263;clip-path:polygon(0 0,100% 0,100% calc(100% - 27px),50% 100%,0 calc(100% - 27px))}
+.flag>*{position:relative}
+.flag .now{color:#C9CDEB;font-size:13.5px}
+.flag .now b{display:block;color:#fff;font:400 23px/1.25 "Black Han Sans",sans-serif}
+.coins{flex:none;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:14px}
+.coins div{display:flex;justify-content:space-between}
+.coins dt{color:var(--mut)}
+.coins dd{font-weight:700}
+.tiers{flex:1;display:grid;grid-auto-rows:auto;align-content:stretch;gap:4px}
+.tiers button{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;padding:2px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);transition:border-color .2s var(--ease)}
+.tiers button>span:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px}
+.tiers b{font-size:15px;line-height:1.25}
+.tiers small{font-size:12.5px;color:var(--mut)}
+.tiers button:hover{border-color:var(--ink)}
+.tiers button:active{transform:scale(.985)}
+.tiers button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.tiers button[aria-pressed=true] small{color:var(--on-ink-mut)}
+.tiers .goal{box-shadow:inset 5px 0 0 var(--gold);padding-left:16px}
+.stamp{font:400 13px/1 "Black Han Sans",sans-serif;letter-spacing:.04em;color:var(--ok);border:2px solid currentColor;border-radius:4px;padding:3px 6px 2px;transform:rotate(-9deg)}
+.tiers button[aria-pressed=true] .stamp{color:#6FD6AE}
+[data-theme=dark] .stamp{color:#5CC79E}
+[data-theme=dark] .tiers button[aria-pressed=true] .stamp{color:#14533D}
+.aim{font-size:12.5px;font-weight:700;color:#15202B;background:var(--gold);border-radius:4px;padding:1px 7px}
+[data-theme=dark] .tiers button[aria-pressed=true] .aim{background:#15202B;color:var(--gold)}
+
+/* 가운데: 보스 */
+.mid{grid-area:boss;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.opts{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}
+.opts label{font-size:13px;color:var(--mut);margin-right:6px}
+.opts select{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);padding:3px 8px;font-size:14px}
+.lvs{display:flex;gap:4px;align-items:center}
+.lvs h2{margin-right:4px}
+.lvs button{width:42px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--mut);font-weight:700;font-size:14px}
+.lvs button:hover{border-color:var(--ink)}
+.lvs button.done{background:#2B3263;border-color:#2B3263;color:#fff}
+.lvs button[aria-pressed=true]{box-shadow:0 0 0 2px var(--gold)}
+#lv{width:84px}
+@media (min-width:1001px){.opts{flex-wrap:nowrap!important;gap:10px!important}.opts>*{flex:none}.lvl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#wk{width:126px}}
+.opts .w{margin-left:auto}
+/* 보스 칸 폭이 좁은 PC: 계획/진행 버튼 자리를 만든다 */
+@media (min-width:1001px){.lvs h2{display:none}.lvs button{width:36px}.opts{gap:8px 10px}.opts label{margin-right:3px}}
+@media (min-width:1001px) and (max-width:1300px){.lvs button{width:33px;font-size:13px}.opts .mode button{padding:0 9px}.opts .w label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.mode{display:flex;border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
+.mode button{min-height:32px;padding:0 12px;border:0;border-radius:7px;background:none;color:var(--mut);font-weight:700;font-size:14px}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+[data-theme=dark] .mode button[aria-pressed=true]{background:var(--gold);color:#15202B}
+.prog .opts .w{visibility:hidden}
+.prog .lvs button.done{background:#1F7A5C;border-color:#1F7A5C}
+.prog .rwbox{display:none}
+.seg button.pl{outline:2px dashed var(--gold);outline-offset:-2px}
+.need .late i{background:#D9572B}
+.todo li.ok{color:var(--faint);text-decoration:line-through}
+.todo li.ok::before{background:#2FA37A}
+.tag.late{color:#fff;background:#D9572B;border-color:#D9572B}
+#rows{flex:1;display:flex;flex-direction:column;gap:4px}
+.grp{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);padding-top:4px}
+.grp b{color:var(--ink);font-weight:700}
+.cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:5px}
+.cells.hi{flex:3}.cells.lo{flex:4}
+.row{display:flex;flex-direction:column;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:9px;padding:5px 8px;transition:border-color .2s var(--ease)}
+.row{cursor:pointer}
+.row.on{border-color:var(--gold)}
+.row.sel{box-shadow:0 0 0 1px var(--ink)}
+.row .t{display:flex;justify-content:space-between;align-items:center;gap:6px;line-height:1.3}
+.row .boss{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row:not(.on) .boss{color:var(--mut);font-weight:500}
+.row .pts{font-size:14px;font-weight:700}
+.row:not(.on) .pts{color:var(--faint);font-weight:400}
+.row.req .boss::after{content:"조건";margin-left:5px;font-size:12px;font-weight:700;color:var(--warn)}
+.row.just{animation:flash .7s var(--ease)}
+@keyframes flash{from{background:#FFF3D6}to{background:transparent}}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.seg button{min-height:30px;padding:2px 6px 2px 9px;border:1px solid var(--line);background:var(--sheet);border-radius:7px;font-size:13px;line-height:1.2;text-align:left;transition:background-color .2s var(--ease),border-color .2s var(--ease)}
+.seg button small{display:block;font-size:12px;color:var(--mut)}
+.seg button:hover{border-color:var(--ink)}
+.seg button:active{transform:scale(.96)}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on-ink);font-weight:700}
+.seg button[aria-pressed=true] small{color:var(--gold);font-weight:500}
+
+/* 오른쪽: 결과 */
+.board{grid-area:side;background:var(--ink);color:var(--on-ink);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column}
+.board h2{font-weight:500;color:var(--on-ink-mut)}
+.score{font:400 44px/1.1 "Black Han Sans",sans-serif;color:var(--gold)}
+.score small{font:700 .46em/1 "IBM Plex Sans KR",sans-serif;margin-left:4px;color:#E9D7A8}
+.now{color:var(--on-ink-mut)}
+.now b{color:var(--on-ink);font-size:16px}
+.track{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin:14px 0 30px;flex:none}
+.track .fill{position:absolute;inset:0;border-radius:4px;background:var(--gold);transform-origin:left;transition:transform .6s var(--ease)}
+.track .tick{position:absolute;top:-4px;width:2px;height:16px;background:rgba(255,255,255,.35)}
+.track .tick span{position:absolute;top:17px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--on-ink-mut);white-space:nowrap}
+.track .tick:nth-child(2) span{transform:translateX(-80%)}
+.track .tick:nth-child(3) span{transform:translateX(-20%)}
+.track .tick.goal{background:var(--on-ink)}
+.track .tick.goal span{color:var(--on-ink);font-weight:700}
+.need{display:grid;gap:3px;font-size:14px}
+.need p{display:flex;gap:7px}
+.need i{flex:none;width:17px;height:17px;border-radius:50%;margin-top:2px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:rgba(255,255,255,.14)}
+.need .y i{background:#2FA37A}
+.need .n{color:var(--on-ink-mut)}
+.info{margin-top:10px;border-top:1px solid var(--on-ink-line);padding-top:8px}
+.info h2,.board>h2{color:var(--on-ink);font-weight:700}
+.info table{width:100%;border-collapse:collapse;font-size:13.5px}
+.info th,.info td{text-align:right;font-weight:400;padding:2px 0;color:var(--on-ink-mut)}
+.info th:first-child{text-align:left}
+.info tr.got td,.info tr.got th{color:var(--gold);font-weight:700}
+.rwbox{margin-top:8px;border-top:1px solid var(--on-ink-line);padding-top:8px;flex:1}
+.rwbox h2{color:var(--on-ink);font-weight:700;margin-bottom:3px}
+.rwbox li{font-size:14px;line-height:1.5}
+.rwbox small{font-size:12.5px;color:var(--on-ink-mut)}
+.share{margin-top:10px!important;padding-top:10px!important}
+.share button{min-height:36px!important}
+
+/* 아래: 주차 미션 */
+.week{grid-area:week;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.wkbar{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px}
+.wkbar button{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);font-size:13.5px;line-height:1.2;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wkbar small{font-size:12px;color:var(--mut)}
+.wkbar button:hover{border-color:var(--ink)}
+.wkbar .none{color:var(--faint)}
+.wkbar .goal{border-color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
+.wkbar button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on-ink);font-weight:700}
+.wkbar button[aria-pressed=true] small{color:var(--on-ink-mut)}
+[data-theme=dark] .wkbar button[aria-pressed=true]{background:#263545;border-color:var(--gold);color:var(--ink)}
+.todo{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:start;margin-top:9px;height:70px;overflow-y:auto}
+.todo h2{font-size:16px}
+.todo h2 small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.todo ul{display:grid;grid-template:repeat(3,auto)/repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:1px 20px;font-size:14px}
+.todo li{display:flex;gap:8px;align-items:baseline}
+.todo li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--faint);transform:translateY(-1px)}
+.todo li.k::before{background:var(--gold)}
+.todo li.f::before{background:#2E86C1}
+.tag{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:4px;white-space:nowrap}
+
+/* 낮은 화면(노트북): 난이도 버튼을 한 줄로 */
+@media (min-width:1001px) and (max-height:860px){
+  .app{padding:8px 16px;gap:7px}
+  .seg button small{display:none}
+  .seg button{min-height:24px;padding-block:1px}
+  .row{padding:3px 8px;gap:2px}
+  .mid{padding:7px 12px 8px;gap:4px}
+  .opts select,nav a{min-height:32px}
+  .tiers{gap:3px}
+  .tiers small{font-size:12px}
+  .board{padding:10px 16px}
+  .score{font-size:34px}
+  .flag{padding:8px 8px 30px}
+  .flag .now b{font-size:20px}
+  .left{gap:6px}
+  .lvs button{height:32px}
+  .coins{padding:4px 12px;font-size:13px}
+  .track{margin:9px 0 25px}
+  .rwbox li{font-size:13px;line-height:1.4}
+  .info,.rwbox,.share{margin-top:6px!important;padding-top:6px!important}
+  .share button{min-height:32px!important;padding-block:2px!important}
+  .week{padding:7px 12px}
+  .wkbar button{min-height:34px}
+  .todo{margin-top:5px;height:62px}
+}
+
+@media (min-width:1001px) and (max-height:740px){
+  .app{padding:6px 16px;gap:6px}
+  .theme{width:34px!important;height:34px!important}
+
+  .flag{padding:4px 8px 26px}
+  .flag .now{line-height:1.2}
+  .lvs button{height:30px}
+  .info td,.info th{padding:0}
+  .tiers button{padding-block:1px}
+  .tiers button>span:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px}
+  .tiers b{font-size:14px}
+  .tiers small{line-height:1.2}
+  .stamp{font-size:12px;border-width:1.5px;padding:2px 4px 1px}
+  .mid{padding:5px 12px 6px;gap:2px}
+  .opts select{min-height:30px;padding-block:1px}
+  #rows{gap:2px}
+  .grp{padding-top:1px;line-height:1.3}
+  .cells{gap:3px 5px}
+  .row{padding:1px 8px 2px;gap:1px}
+  .seg button{min-height:21px;padding-block:0}
+  .score{font-size:30px}
+  .need{gap:0}
+  .todo{height:60px;line-height:1.35}
+}
+
+@media (min-width:1401px) and (min-height:861px){
+  .row{position:relative;padding-left:66px}
+  .row .face{position:absolute;left:9px;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:8px;font:400 24px/1 "Black Han Sans",sans-serif}
+  .seg button{padding-left:8px!important;padding-right:2px;font-size:12.5px;letter-spacing:-.03em}
+}
+
+/* 휴대폰·좁은 화면: 점수는 위에 고정, 나머지는 탭 */
+@media (max-width:1000px){
+  .app{display:block;padding:10px 12px 76px;min-height:0}
+  .topbar{flex-wrap:wrap;gap:8px!important}
+  h1{order:3;flex:1 0 auto;font-size:21px}
+  .when{order:4}.theme{margin-left:auto}
+  .sharedbar{margin-top:10px!important}
+  .left,.mid,.board,.week{margin-top:10px;display:none}
+  .tiers{grid-auto-rows:42px;flex:none}
+  .flag{padding-top:8px}
+  [data-tab=tier] .left,[data-tab=boss] .mid,[data-tab=sum] .board{display:flex}
+  [data-tab=week] .week{display:block}
+  .tabs{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--sheet);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:4px;z-index:2}
+  .tabs button{min-height:48px;border:0;border-radius:8px;background:none;color:var(--mut);font-size:14px;line-height:1.25}
+  .tabs button[aria-pressed=true]{background:var(--ink);color:var(--on-ink);font-weight:700}
+  [data-theme=dark] .tabs button[aria-pressed=true]{background:var(--gold);color:#15202B}
+  .opts{display:grid;grid-template-columns:1fr 1fr}
+  .opts label{display:block}.opts select{width:100%!important;min-height:44px}
+  .lvs{grid-column:1/-1}
+  .lvs h2{display:none}
+  .lvs button{flex:1;height:44px;width:auto}
+  .opts .w{margin:0}
+  .cells{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seg{grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:3px}
+  .seg button{min-height:40px;padding:2px 2px 2px 6px;font-size:12.5px}
+  .row .boss{white-space:normal;word-break:keep-all;line-height:1.15;font-size:13px}
+  .row .t{min-height:30px}
+  .seg button small{display:none}
+  .wkbar{grid-template-columns:repeat(4,1fr)}
+  .wkbar button{min-height:46px}
+  .todo{display:block;height:auto}
+  .todo ul{display:grid;grid-template:none;grid-auto-flow:row;gap:6px;margin-top:8px}
+  .share button{min-height:44px!important}
+}
+/* 일차별 할 일 */
+.days{width:min(980px,94vw);height:min(640px,88vh);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--sheet);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.days[open]{display:flex;flex-direction:column;animation:ms-rise .35s cubic-bezier(.16,1,.3,1)}
+.days::backdrop{background:rgba(10,16,22,.55)}
+.dl-head{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dl-head h2{font:400 22px/1.1 "Black Han Sans",sans-serif;flex:1;display:flex;align-items:baseline;gap:10px}
+.dl-head h2 small{font:400 14px "IBM Plex Sans KR",sans-serif;color:var(--mut)}
+.dl-nav,.dl-x{width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);font-size:18px;line-height:1}
+.dl-head h2{order:1}#dl-prev{order:0}#dl-next{order:2}.dl-x{order:3;margin-left:6px}
+.dl-body{flex:1;min-height:0;display:grid;grid-template-columns:150px minmax(0,1fr)}
+.dl-days{display:flex;flex-direction:column;gap:4px;padding:12px;border-right:1px solid var(--line);overflow-y:auto}
+.dl-days button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--sheet);row-gap:1px}
+.dl-days b{font-size:14px}.dl-days small{grid-row:2;font-size:12px;color:var(--mut)}
+.dl-days i{grid-row:1/3;grid-column:2;font-style:normal;font-size:12px;color:var(--mut)}
+.dl-days button.today{border-color:var(--gold)}
+.dl-days button.all i{color:var(--ok,#1F7A5C);font-weight:700}
+.dl-days button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.dl-days button[aria-pressed=true] small,.dl-days button[aria-pressed=true] i{color:var(--on-ink-mut)}
+[data-theme=dark] .dl-days button[aria-pressed=true]{background:#263545;border-color:var(--gold);color:var(--ink)}
+.dl-list{list-style:none;margin:0;padding:12px 16px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px;align-content:start}
+.dl-list li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:4px 10px;min-height:36px;transition:opacity .2s,border-color .2s}
+.dl-list li.on{opacity:.5}.dl-list li.on .tx{text-decoration:line-through}
+.dl-list input{width:18px;height:18px;flex:none;accent-color:var(--gold)}
+.dl-list label{flex:1;display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer}
+.dl-list .tx{flex:1;font-size:14px;line-height:1.3}
+.dl-list .nb{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.dl-list .tag{flex:none;font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:5px;color:#fff;background:var(--faint)}
+.g-지정 .tag{background:#B97C1E}.g-보스 .tag{background:#C8456A}.g-사냥 .tag{background:#3F82BE}.g-이벤트 .tag{background:#4E9A6B}.g-마감 .tag{background:#B4400D}.g-목표 .tag{background:#7A55BE}.g-매일 .tag{background:#68737F}.dl-list.seq{grid-template-columns:minmax(0,1fr)}.g-세팅 .tag{background:#2E86C1}.g-주의 .tag{background:#B4400D}
+.g-지정{border-color:rgba(185,124,30,.55)!important}
+@media (max-width:1000px){
+  .days{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0}
+  .dl-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .dl-days{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+  .dl-days button{flex:none;min-width:104px}
+  .dl-list{grid-template-columns:1fr;padding:10px}
+  .dl-list li{min-height:48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="stylesheet" href="common.css">
+<script src="common.js"></script>
+<script src="qr.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="메샘">
+</head>
+<body>
+<div class="app" id="app" data-tab="tier">
+<div class="topbar"><h1><svg viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,0 20,7.6 16.4,20 3.6,20 0,7.6" fill="#F0B43C"/><polygon points="10,0 20,7.6 10,10 0,7.6" fill="#FFD98A"/></svg>메샘</h1><nav aria-label="도구"><a href="index.html">주간 보스 결산</a><a href="challengers.html" aria-current="page">챌린저스 티어 플래너</a></nav><div class="when" id="when"></div><button class="theme" id="theme" type="button"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div>
+<div class="sharedbar" id="sharedbar" hidden><span>공유받은 계획</span><button type="button" data-a="keep">내 계획으로 저장</button><button type="button" data-a="close">닫기</button></div>
+<section class="left" aria-label="티어">
+  <div class="flag"><p class="now" id="now"></p><div class="score" id="score">0<small>점</small></div></div>
+  <div class="tiers" id="tiers"></div>
+  <dl class="coins"><div><dt>챌린저스 코인</dt><dd id="coin"></dd></div><div><dt>상급 챌린저스 코인</dt><dd id="coin2"></dd></div></dl>
+</section>
+<section class="mid" aria-label="보스 미션">
+  <div class="opts">
+    <div class="mode" id="mode" role="group" aria-label="보기"><button type="button" data-m="plan">계획</button><button type="button" data-m="prog">진행</button></div>
+    <div class="lvs" id="lvs" role="group" aria-label="레벨 미션"></div>
+    <div><label for="lv" class="lvl" id="lvl">도달할 레벨</label><select id="lv" name="target-level"></select></div>
+    <div class="w"><label for="wk">목표 주차</label><select id="wk" name="target-week"></select></div>
+  </div>
+  <div id="rows"></div>
+</section>
+<aside class="board" aria-label="결과">
+  <h2>달성 조건</h2>
+  <div class="track" id="track" aria-hidden="true"></div>
+  <div class="need" id="need" aria-live="polite"></div>
+  <div class="info" id="info"></div>
+  <div class="rwbox" id="rw"></div>
+  <div class="share"><button type="button" id="sh-link">링크 복사</button><button type="button" id="sh-img">이미지 저장</button><button type="button" id="sh-qr">QR</button><output id="sh-msg" aria-live="polite"></output><input id="sh-url" readonly hidden aria-label="공유 링크"></div>
+</aside>
+<section class="week" aria-label="주차별 할 일">
+  <div class="wkbar" id="wkbar"></div>
+  <div class="todo" id="todo"></div>
+</section>
+<dialog class="days" id="days" aria-labelledby="dl-title">
+  <div class="dl-head"><button type="button" class="dl-nav" id="dl-prev" aria-label="이전 주">‹</button><h2 id="dl-title"></h2><button type="button" class="dl-nav" id="dl-next" aria-label="다음 주">›</button><button type="button" class="dl-x" id="dl-close" aria-label="닫기">✕</button></div>
+  <div class="dl-body"><div class="dl-days" id="dl-days" role="group" aria-label="일차"></div><ul class="dl-list" id="dl-list"></ul></div>
+</dialog>
+<div class="tabs" id="tabs" role="group" aria-label="화면"><button type="button" data-tab="tier">티어</button><button type="button" data-tab="boss">보스</button><button type="button" data-tab="week">주차</button><button type="button" data-tab="sum">결과</button></div>
+</div>
+
+<script>
+{
+// ── 테스트월드 공지 211 (2026-12-12) ──
+// 레벨 미션: [표시, 포인트, 챌린저스 코인]
+const LV=[];
+LV.push(['260',3000,3000]);
+for(let l=261;l<=269;l++)LV.push([''+l,300,300]);
+for(let l=270;l<=274;l++)LV.push([''+l,700,500]);
+for(let l=275;l<=279;l++)LV.push([''+l,1000,700]);
+for(let l=280;l<=284;l++)LV.push([''+l,1500,1000]);
+LV.push(['285',2000,1000],['285 (경험치 50%)',1000,700]);
+for(let l=286;l<=289;l++)LV.push([''+l,1000,700],[l+' (경험치 50%)',1000,700]);
+LV.push(['290',2000,1000]);
+[[290,600,600],[291,600,600],[292,600,600],[293,600,800],[294,800,800]].forEach(([l,base,step],i)=>{
+  const coin=p=>p===800?500:400;
+  if(i)LV.push([''+l,base,coin(base)]);
+  [20,40,60,80].forEach(p=>LV.push([`${l} (경험치 ${p}%)`,step,coin(step)]));
+});
+LV.push(['295',1000,500]);
+let acc=0,accK=0;const LVC=LV.map(([n,p,k])=>(acc+=p,accK+=k,{n,c:acc,k:accK}));
+const lvIndex=n=>LVC.findIndex(x=>x.n===n);
+
+// 보스 미션: 난이도 순서대로 [난이도, 포인트, 챌린저스 코인, 상급 코인]
+const B={
+ "자쿰":[["카오스",100,100]],"매그너스":[["하드",250,200]],"벨룸":[["카오스",250,200]],"파풀라투스":[["카오스",300,200]],
+ "스우":[["노멀",400,200],["하드",1500,400],["익스트림",15000,5000,80]],"데미안":[["노멀",400,200],["하드",1500,400]],
+ "가디언 엔젤 슬라임":[["노멀",500,200],["카오스",2500,600]],"루시드":[["이지",500,200],["노멀",1000,300],["하드",2000,600]],
+ "윌":[["이지",500,200],["노멀",1000,300],["하드",2500,600]],"더스크":[["노멀",1000,300],["카오스",2500,600]],
+ "진 힐라":[["노멀",2000,600],["하드",3000,1000]],"듄켈":[["노멀",1000,300],["하드",3000,1000]],
+ "메이린":[["노멀",1000,300]],"검은 마법사":[["하드",6000,1400,20]],
+ "선택받은 세렌":[["노멀",6000,1400,20],["하드",8000,2500,30]],"감시자 칼로스":[["이지",7000,2000,25],["노멀",10000,3500,60]],
+ "최초의 대적자":[["이지",7000,2000,25],["노멀",12000,4000,70]],"카링":[["이지",9000,3000,40]],"벨로나":[["이지",9000,3000,40]],
+ "찬란한 흉성":[["노멀",15000,5000,80]],"힐데":[["노멀",5000,1200,10],["하드",9000,3000,40],["익스트림",13000,5000,80]]
+};
+const LOW=["자쿰","매그너스","벨룸","파풀라투스","스우","데미안","가디언 엔젤 슬라임","루시드","윌","더스크","진 힐라","듄켈"];
+const HIGH=["힐데","메이린","검은 마법사","선택받은 세렌","감시자 칼로스","최초의 대적자","카링","벨로나","찬란한 흉성"];
+// 같은 보스의 낮은 난이도까지 포함한 포인트
+const bossPts=(b,d)=>{let t=0;for(const [x,p] of B[b]){t+=p;if(x===d)return t}return 0};
+const diffRank=(b,d)=>B[b].findIndex(x=>x[0]===d);
+// 하위 보스 묶음: 익스트림을 뺀 가장 높은 난이도
+const LOWBEST=Object.fromEntries(LOW.map(b=>{const ds=B[b].map(x=>x[0]).filter(x=>x!=='익스트림');return [b,ds[ds.length-1]]}));
+// 추천 순서 (인벤 팁 게시판 2304/48559 누적 순서)
+const ORDER=[["메이린","노멀"],["힐데","노멀"],["검은 마법사","하드"],["선택받은 세렌","노멀"],["감시자 칼로스","이지"],["최초의 대적자","이지"],["선택받은 세렌","하드"],["카링","이지"],["벨로나","이지"],["힐데","하드"],["감시자 칼로스","노멀"],["최초의 대적자","노멀"],["힐데","익스트림"],["스우","익스트림"],["찬란한 흉성","노멀"]];
+
+const TIERS=[["브론즈",5000],["실버",10000],["골드",15000],["플래티넘",20000],["에메랄드",30000],["사파이어",40000],["다이아몬드",50000],["마스터",70000,"노멀"],["그랜드마스터",110000,"하드"],["챌린저",150000,"익스트림"]];
+// 고를 수 있는 목표 (기본 레벨·주차는 추천값)
+const GOALS=[
+ {t:"다이아몬드",lv:"276",wk:3},
+ {t:"마스터",lv:"282",wk:4},
+ {t:"그랜드마스터",lv:"285",wk:6},
+ {t:"챌린저",lv:"285",wk:9}
+];
+// 티어 보상 (훈장, 심볼 페인팅, 가구는 뺌)
+const REWARD={
+ "브론즈":["솔 에르다 3개","솔 에르다 조각 100개","3레벨 특수 스킬 반지 선택권","챌린저스 휘장로이드 교환권","챌린저스 월드의 도전자 훈장"],
+ "실버":["솔 에르다 3개","솔 에르다 조각 100개","4레벨 특수 스킬 반지 선택권"],
+ "골드":["솔 에르다 3개","솔 에르다 조각 100개","페어리 하트","챌린저스 월드의 도전자 칭호"],
+ "플래티넘":["솔 에르다 5개","솔 에르다 조각 300개"],
+ "에메랄드":["카르마 블랙 큐브 30개","레전드리 잠재 스크롤 100% (200제)","200레벨 달성의 비약 20개","직업 변경 세트 (챌섭 전용)"],
+ "사파이어":["에디셔널 유니크 잠재 스크롤 100% (200제)","레전드리 잠재 스크롤 100% (200제)"],
+ "다이아몬드":["카르마 화이트 에디셔널 큐브 30개","하트 업그레이드 모듈: 플라즈마"],
+ "마스터":["카르마 블랙 큐브 30개","카르마 화이트 에디셔널 큐브 30개","메멘토 방어구 18성 강화권 (200제) 3개","250레벨 달성의 비약 1개","직업 변경 세트 (챌섭 전용)"],
+ "그랜드마스터":["솔 야누스 스킬 강화권 (20레벨)"],
+ "챌린저":["HEXA 스탯 메인 스탯 8레벨 강화권"]
+};
+const LOCAL=4; // 브론즈~플래티넘 보상은 챌린저스 월드에서만 수령
+
+// 시즌 주차: 1주차 2026-12-17(목) ~ 13주차 2027-03-11 ~ 03-17
+const W0=Date.UTC(2026,11,17)-9*3600e3; // 한국 시간 0시
+const WEEKS=13;
+const wkStart=k=>new Date(W0+(k-1)*7*864e5+9*3600e3);
+const md=d=>`${d.getUTCMonth()+1}/${d.getUTCDate()}`;
+const wkLabel=k=>{const s=wkStart(k),e=new Date(s.getTime()+6*864e5);return `${md(s)}~${md(e)}`};
+
+const KEY='challengers-plan-v1';
+// 저장값·공유값 정리: 아는 목표, 레벨, 보스, 난이도만 남긴다
+// 짧은 공유 링크(v2): 보스는 B 순서 번호, 난이도는 B 안의 순서. 새 보스는 B 맨 뒤에만 추가한다
+const BK=Object.keys(B);
+// 보스 하나 = 두 글자: [보스 번호][난이도 순서]
+const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const packBoss=o=>Object.entries(o||{}).map(([b,d])=>A64[BK.indexOf(b)]+A64[diffRank(b,d)]).join('');
+const unpackBoss=s=>{const o={};if(typeof s!=='string')return o;
+  for(let i=0;i+1<s.length;i+=2){const b=BK[A64.indexOf(s[i])],x=b&&B[b][A64.indexOf(s[i+1])];if(x)o[b]=x[0]}return o};
+function clean(o){
+  if(o&&o.v===2)o={goal:o.g,lv:o.l,wk:o.w,pick:unpackBoss(o.p),done:unpackBoss(o.d),cur:o.c,mode:o.m?'prog':'plan'};
+  if(!o||typeof o!=='object'||!o.pick||typeof o.pick!=='object'||!Number.isInteger(o.goal)||!GOALS[o.goal]||lvIndex(o.lv)<0)return null;
+  const pick={};Object.keys(B).forEach(b=>{if(diffRank(b,o.pick[b])>=0)pick[b]=o.pick[b]});
+  const done={};Object.keys(B).forEach(b=>{if(o.done&&diffRank(b,o.done[b])>=0)done[b]=o.done[b]});
+  return {goal:+o.goal,lv:o.lv,wk:Math.min(WEEKS,Math.max(1,o.wk|0)),pick,done,cur:lvIndex(o.cur)>=0?o.cur:null,mode:o.mode==='prog'?'prog':'plan'};
+}
+let st=clean(MS.shared()),viewOnly=!!st;
+if(!st){try{st=clean(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){st=null}}
+const $=id=>document.getElementById(id);
+const eok=n=>n.toLocaleString('ko-KR');
+const save=()=>{if(viewOnly)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+function tierOf(pts,pick){
+  let r=null;
+  for(const [n,need,h] of TIERS){
+    if(pts<need)break;
+    if(h&&!(pick["힐데"]&&diffRank("힐데",pick["힐데"])>=diffRank("힐데",h)))break;
+    r=n;
+  }
+  return r;
+}
+// 진행 모드면 실제 기록(지금 레벨, 깬 보스), 아니면 계획
+const prog=()=>st.mode==='prog';
+const P=()=>prog()?st.done:st.pick;
+const L=()=>prog()?st.cur:st.lv;
+const levelPts=lv=>{const i=lvIndex(lv);return i<0?0:LVC[i].c};
+const bossSum=pick=>Object.entries(pick).reduce((t,[b,d])=>t+bossPts(b,d),0);
+// 코인: 포인트처럼 낮은 난이도까지 합산 (k=2 챌린저스 코인, k=3 상급)
+const bossCoin=k=>Object.entries(P()).reduce((t,[b,d])=>t+B[b].slice(0,diffRank(b,d)+1).reduce((u,x)=>u+(x[k]||0),0),0);
+const coins=()=>[(lvIndex(L())>=0?LVC[lvIndex(L())].k:0)+bossCoin(2),bossCoin(3)];
+const total=()=>levelPts(L())+bossSum(P());
+
+// 목표에 맞는 추천 보스: 하위 보스 묶음 → 티어 조건 힐데 → 순서대로 점수가 찰 때까지
+function recommend(goal,lv){
+  const [,need,h]=TIERS.find(x=>x[0]===goal);
+  const pick={...LOWBEST};
+  if(h)pick["힐데"]=h;
+  const pts=()=>levelPts(lv)+bossSum(pick);
+  for(const [b,d] of ORDER){
+    if(pts()>=need)break;
+    if(pick[b]&&diffRank(b,pick[b])>=diffRank(b,d))continue;
+    pick[b]=d;
+  }
+  return pick;
+}
+function setGoal(i,keepLv){
+  const g=GOALS[i];st.goal=i;
+  if(!keepLv){st.lv=g.lv;st.wk=g.wk}
+  st.pick=recommend(g.t,st.lv);
+}
+if(!st){st={done:{},cur:null,mode:'plan'};setGoal(2)}
+
+// 목록에서 보고 있는 티어와 주차 (저장하지 않음)
+let view=GOALS[st.goal].t,wkView=0,boss='힐데';
+// 누른 보스의 난이도별 보상 (낮은 난이도 포함 누적)
+function renderInfo(){
+  const on=diffRank(boss,P()[boss]);let p=0,c=0,u=0;
+  $('info').innerHTML=`<h2>${boss} 미션</h2><table><tr><th>난이도</th><th>점수</th><th>코인</th><th>상급</th></tr>${B[boss].map(([d,a,k,s],i)=>(p+=a,c+=k,u+=s||0,`<tr class="${i===on?'got':''}"><th>${d}</th><td>${eok(p)}</td><td>${eok(c)}</td><td>${u||'-'}</td></tr>`)).join('')}</table>`;
+  $('rows').querySelectorAll('.row').forEach(r=>r.classList.toggle('sel',r.dataset.b===boss));
+}
+function renderTiers(){
+  const tier=tierOf(total(),P()),reach=tier?TIERS.findIndex(x=>x[0]===tier):-1;
+  $('tiers').innerHTML=TIERS.map(([n,need,h],i)=>{
+    const g=GOALS.findIndex(x=>x.t===n),goal=g===st.goal;
+    return `<button type="button" data-t="${n}"${g>=0?` data-i="${g}"`:''} class="${goal?'goal':''}" aria-pressed="${n===view}"><span><b>${n}</b><small>${eok(need)}점${h?`, 힐데 ${h}`:''}</small></span>${i<=reach?'<span class="stamp">CLEAR</span>':goal?'<span class="aim">목표</span>':''}</button>`}).join('');
+  // 새로 달성한 티어에만 도장이 찍힌다
+  if(prevReach!==null&&reach>prevReach)MS.stampIn(TIERS.slice(prevReach+1,reach+1).map(([n])=>$('tiers').querySelector(`[data-t="${n}"] .stamp`)).filter(Boolean));
+  prevReach=reach;
+}
+let prevReach=null;
+function renderReward(){
+  const i=TIERS.findIndex(x=>x[0]===view);
+  $('rw').innerHTML=`<h2>${view} 보상</h2><ul>${REWARD[view].map(x=>`<li>${x}</li>`).join('')}</ul>${i<LOCAL?'<small>챌섭에서만 수령</small>':''}`;
+}
+function renderOpts(){
+  const lv=L();
+  $('lv').innerHTML=(prog()?`<option value=""${lv?'':' selected'}>260 전</option>`:'')+LVC.map(x=>`<option${x.n===lv?' selected':''}>${x.n}</option>`).join('');
+  $('lvl').textContent=prog()?'지금 레벨':'도달할 레벨';
+  $('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
+  $('app').classList.toggle('prog',prog());
+  $('lvs').innerHTML='<h2>레벨 미션</h2>'+['260','265','270','275','280','285','290','295'].map(l=>`<button type="button" data-l="${l}" class="${lv&&lvIndex(l)<=lvIndex(lv)?'done':''}" aria-pressed="${l===lv}">${l}</button>`).join('');
+  $('wk').innerHTML=Array.from({length:WEEKS},(_,i)=>`<option value="${i+1}"${i+1===st.wk?' selected':''}>${i+1}주차 · ${md(wkStart(i+1))}</option>`).join('');
+}
+function reqHilde(){return TIERS.find(x=>x[0]===GOALS[st.goal].t)[2]}
+function rowHTML(b){
+  const d=P()[b],pl=prog()&&st.pick[b];
+  const segs=B[b].map(([x,p])=>`<button type="button" data-d="${x}"${pl===x?' class="pl"':''} aria-pressed="${d===x}" title="+${eok(bossPts(b,x))}점">${x}<small>+${eok(bossPts(b,x))}</small></button>`).join('');
+  const req=b==="힐데"&&reqHilde();
+  return `<div class="row${d?' on':''}${req?' req':''}" data-b="${b}"><div class="t">${MS.face(b)}<span class="boss" title="${b}">${b}</span><span class="pts">${d?eok(bossPts(b,d)):'-'}</span></div><div class="seg" role="group" aria-label="${b} 난이도">${segs}</div></div>`;
+}
+function renderRows(){
+  const pk=P(),sum=list=>list.filter(b=>pk[b]).reduce((t,b)=>t+bossPts(b,pk[b]),0);
+  const sub=(list,g)=>{const on=list.filter(b=>pk[b]);return on.length?`${on.length}개 <b data-g="${g}">${eok(sum(list))}점</b>`:''};
+  $('rows').innerHTML=`<div class="grp"><span>상위 보스 (1인 격파)</span><span>${sub(HIGH,'h')}</span></div><div class="cells hi">${HIGH.map(rowHTML).join('')}</div>`
+   +`<div class="grp"><span>검은 마법사 이전 보스</span><span>${sub(LOW,'l')}</span></div><div class="cells lo">${LOW.map(rowHTML).join('')}</div>`;
+  [['h',HIGH],['l',LOW]].forEach(([g,list])=>MS.count($('rows').querySelector(`b[data-g="${g}"]`),sum(list),v=>eok(Math.round(v))+'점','g'+g));
+}
+let shown=0,raf=0;
+function tween(to){
+  const el=$('score');cancelAnimationFrame(raf);const from=shown;shown=to;
+  const set=v=>el.firstChild.nodeValue=eok(Math.round(v));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||from===to){set(to);return}
+  const t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/550);set(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+}
+function renderBoard(){
+  const pts=total(),tier=tierOf(pts,P()),g=GOALS[st.goal],gt=TIERS.find(x=>x[0]===g.t);
+  $('score').dataset.v=pts;tween(pts);
+  $('now').innerHTML=`${prog()?'지금 기록으로':'지금 계획대로면'}<b>${tier||'티어 없음'}</b>`;
+  const max=Math.max(160000,pts);
+  const marks=[["다이아",50000],["마스터",70000],["그마",110000],["챌린저",150000]];
+  $('track').innerHTML=`<div class="fill" style="transform:scaleX(${Math.min(1,pts/max)})"></div>`+marks.map(([n,v])=>`<div class="tick${v===gt[1]?' goal':''}" style="left:${v/max*100}%"><span>${n}</span></div>`).join('');
+  const h=gt[2],hOk=!h||(P()["힐데"]&&diffRank("힐데",P()["힐데"])>=diffRank("힐데",h));
+  const lack=gt[1]-pts;
+  $('need').innerHTML=`<p class="${lack<=0?'y':'n'}"><i>${lack<=0?'✓':''}</i><span>${eok(gt[1])}점${lack<=0?` 달성 (${eok(-lack)}점 여유)`:`까지 ${eok(lack)}점 부족`}</span></p>`
+   +(h?`<p class="${hOk?'y':'n'}"><i>${hOk?'✓':''}</i><span>힐데 ${h} 1인 격파${hOk?'':' 필요'}</span></p>`:'')
+   +(prog()?progLines(pts,gt[1]):`<p class="n"><i></i><span>레벨 ${eok(levelPts(st.lv))}점 + 보스 ${eok(bossSum(st.pick))}점</span></p>`);
+  const [c1,c2]=coins();$('coin').dataset.v=c1;$('coin2').dataset.v=c2;
+  MS.count($('coin'),c1,v=>eok(Math.round(v))+'개');MS.count($('coin2'),c2,v=>eok(Math.round(v))+'개');
+  renderTiers();renderReward();renderInfo();
+}
+
+// 주차별 일정: 레벨은 1주차 260에서 목표 주차 목표 레벨까지 고르게, 보스는 쉬운 순서로 목표 주차까지 나눔
+function plan(){
+  const g=GOALS[st.goal],T=st.wk,h=reqHilde();
+  const W=Array.from({length:WEEKS+1},()=>[]);
+  const add=(k,cls,txt)=>{if(k>=1&&k<=WEEKS)W[k].push([cls,txt])};
+  // 공지 날짜
+  add(1,'f','시즌 시작 (12/17 점검 후)');
+  add(6,'f','1차 사전 리프 시작 (1/21 점검 후 ~ 2/17)');
+  add(10,'f','2차 사전 리프 시작 (2/18 점검 후 ~ 3/17)');
+  add(13,'f','미션 마감 3/17(수) 23:59');
+  add(13,'f','종료 리프 3/18(목) 점검 후 ~ 3/31. 메소마켓은 3/18 점검 전까지');
+  // 레벨
+  add(1,'','260 달성, HEXA 버닝 캐릭터 지정 (명의당 1캐릭, 변경 불가)');
+  // 주마다 몇 레벨을 올릴지는 버닝·사냥 시간에 따라 달라서 중간 레벨은 정하지 않는다
+  add(1,'',`목표: ${T}주차까지 ${st.lv}레벨`);
+  add(T,'k',`${st.lv}레벨 도달 (레벨 미션 ${eok(levelPts(st.lv))}점)`);
+  // 보스
+  const HL={"노멀":"270+ 입장","하드":"280+ 입장","익스트림":"285+ 입장"};
+  const now=nowWeek(),low=LOW.filter(b=>st.pick[b]);
+  // 진행 모드: 깬 보스는 ✓, 지난 주에 못 깬 보스는 이번 주로 밀림
+  const lowDone=low.filter(b=>diffRank(b,st.done[b])>=diffRank(b,st.pick[b])).length;
+  if(low.length){let k=Math.min(2,T);const ok=prog()&&lowDone===low.length,late=prog()&&!ok&&k<now;if(late)k=now;
+    add(k,ok?'ok':'',`검은 마법사 이전 보스 1인 격파 ${prog()?lowDone+'/':''}${low.length}종 (${eok(low.reduce((t,b)=>t+bossPts(b,st.pick[b]),0))}점)${late?'<span class="tag late">밀림</span>':''}`)}
+  schedule().filter(x=>!x.low).forEach(({k,b,d,inc,req})=>{
+    const ok=prog()&&diffRank(b,st.done[b])>=diffRank(b,d),late=prog()&&!ok&&k<now;if(late)k=Math.min(WEEKS,now);
+    add(k,ok?'ok':req?'k':'',(req?`힐데 ${d} 1인 격파<span class="tag">${HL[d]}</span>`:`${b} ${d} 1인 격파 (+${eok(inc)}점)${b==='검은 마법사'?'<span class="tag">월간 보스</span>':''}`)+(late?'<span class="tag late">밀림</span>':''));
+  });
+  add(T,'k',`${g.t} 달성 (${eok(TIERS.find(x=>x[0]===g.t)[1])}점)`);
+  // 매주
+  for(let k=1;k<=WEEKS;k++){
+    if(k===1)add(k,'','매주: 서플라이 (주 1,200만 포인트)');
+    if(k===1)add(k,'','매주: 아티팩트 공훈 20개, 주간 성장 미션');
+  }
+  if(st.goal<2&&T<WEEKS)add(T+1,'','추천: 그랜드마스터부터 서플라이 몬스터 포인트 38 → 200');
+  if(!wkView)wkView=now>=1&&now<=WEEKS?now:1;
+  $('wkbar').innerHTML=W.slice(1).map((it,i)=>{const k=i+1;return `<button type="button" data-k="${k}" class="${k===T?'goal':''}${it.length?'':' none'}" aria-pressed="${k===wkView}">${k}주차<small>${k===now?'이번 주':md(wkStart(k))}</small></button>`}).join('');
+  planW=W;
+  const it=W[wkView];
+  $('todo').innerHTML=`<h2>${wkView}주차 미션<small>${wkLabel(wkView)}</small></h2><ul>${it.length?it.map(([c,t])=>`<li class="${c}"><span>${t}</span></li>`).join(''):'<li>새로 정해진 일정 없음</li>'}</ul>`;
+}
+const nowWeek=()=>Math.floor((Date.now()-W0)/(7*864e5))+1;
+// 보스를 언제 잡을지: 하위 보스는 2주차, 상위 보스는 추천 순서대로 2주차~목표 주차에 나눔, 조건 힐데는 목표 주차
+function schedule(){
+  const T=st.wk,h=reqHilde(),out=[],got={};
+  const push=(k,b,d,extra)=>{const inc=bossPts(b,d)-(got[b]||0);got[b]=bossPts(b,d);out.push({k,b,d,inc,...extra})};
+  LOW.forEach(b=>{if(st.pick[b])push(Math.min(2,T),b,st.pick[b],{low:1})});
+  const high=[];
+  ORDER.forEach(([b,d])=>{if(st.pick[b]&&diffRank(b,st.pick[b])>=diffRank(b,d)&&!(b==="힐데"&&d===h))high.push([b,d])});
+  HIGH.forEach(b=>{if(st.pick[b]&&!high.some(x=>x[0]===b&&x[1]===st.pick[b])&&!(b==="힐데"&&st.pick[b]===h))high.push([b,st.pick[b]])});
+  const span=Math.max(1,T-2);
+  high.forEach(([b,d],i)=>push(Math.min(T,2+Math.floor(i*span/Math.max(1,high.length))),b,d));
+  if(h)push(T,"힐데",h,{req:1});
+  return out;
+}
+// 그 주 끝까지 계획대로 했을 때의 점수 (레벨은 1주차 260에서 목표 주차까지 고르게)
+function expected(w){
+  const T=st.wk,a=lvIndex('260'),z=lvIndex(st.lv);
+  const li=w>=T?z:Math.round(a+(z-a)*Math.max(0,w-1)/Math.max(1,T-1));
+  return LVC[li].c+schedule().filter(x=>x.k<=w).reduce((t,x)=>t+x.inc,0);
+}
+function progLines(pts,need){
+  const now=Math.min(WEEKS,Math.max(1,nowWeek())),exp=expected(now),diff=pts-exp,left=Math.max(1,st.wk-now+1),per=Math.max(0,Math.ceil((need-pts)/left));
+  return `<p class="${diff>=0?'y':'n late'}"><i>${diff>=0?'✓':'!'}</i><span>${now}주차 예정 ${eok(exp)}점 · ${diff>=0?`${eok(diff)}점 앞섬`:`${eok(-diff)}점 뒤처짐`}</span></p>`
+   +`<p class="n"><i></i><span>${st.wk}주차까지 ${now>st.wk?'기한 지남':`주당 ${eok(per)}점`}</span></p>`;
+}
+function renderWhen(){
+  const d=Math.floor((Date.now()-W0)/864e5);
+  $('when').innerHTML=d<0?`시즌 시작까지 <b>${Math.ceil(-d)}일</b>`:d<WEEKS*7?`시즌 <b>${Math.floor(d/7)+1}주차</b> 진행 중`:'시즌 미션 기간이 끝났어요';
+}
+function all(){renderOpts();renderRows();renderBoard();plan();save()}
+
+$('tiers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  view=b.dataset.t;
+  if(b.dataset.i!==undefined&&+b.dataset.i!==st.goal){setGoal(+b.dataset.i);wkView=st.wk;all()}else{renderTiers();renderReward()}
+  $('tiers').querySelector(`[data-t="${view}"]`).focus()});
+const setLv=l=>{if(prog()){st.cur=l||null;all();return}st.lv=l;st.pick=recommend(GOALS[st.goal].t,l);all()};
+$('lv').addEventListener('change',e=>setLv(e.target.value));
+$('lvs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLv(b.dataset.l);$('lvs').querySelector(`[data-l="${b.dataset.l}"]`).focus()});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===st.mode)return;st.mode=b.dataset.m;all();MS.toast(prog()?'진행 기록':'계획')});
+$('wk').addEventListener('change',e=>{st.wk=wkView=+e.target.value;all()});
+$('wkbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wkView=+b.dataset.k;plan();openDays(wkView)});
+
+// ── 일차별 할 일 (테스트월드 공지 211, knowledge/challengers-s5-daily.md) ──
+let planW=[];
+const DOW='일월화수목금토';
+const dayDate=(k,d)=>new Date(W0+((k-1)*7+(d-1))*864e5+9*3600e3);
+const dLabel=(k,d)=>{const x=dayDate(k,d);return `${md(x)} ${DOW[x.getUTCDay()]}`};
+// [분류, 할 일, 숫자·조건]
+// 1주차 1일차: 물다이아 '챌린저스 월드 1주차 실전 가이드' 순서 그대로 (https://www.youtube.com/watch?v=ckz62wKooCo)
+const W1={
+  1:[
+    // 1. Lv.30 → Lv.200, 사냥 전 세팅
+    ['사냥','스토리 스킵','Lv.30'],['사냥','하이퍼 블링크 → 200','약 10분'],['세팅','슈피겔라 5차 전직'],['세팅','소멸의 여로 아케인포스 퀘스트','대화 스킵'],['세팅','카오 대화로 스토리 스킵'],
+    ['이벤트','사막에 눈이 내리면 수락'],['이벤트','하이퍼버닝 200 보상','플레임링 · 블랙 보조 · 보스 장신구'],['이벤트','아이템 버닝 도전자 무기 수령'],
+    ['세팅','성향 성장의 비약','통찰력'],['세팅','젬스톤 5차 강화 · 공용 코어 5종 1레벨','쓸심 · 쓸샾 · 쓸어블 · 쓸컴뱃 · 쓸윈부'],['세팅','하이퍼스탯 사냥용','크뎀 · 뎀 · 일몹뎀 9'],
+    ['이벤트','화이트 아르크스 1일차 정령의 펜던트','경치 +30%'],['이벤트','길라잡이 30렙 보상','새싹 칭호 · 달팽이 펫'],['이벤트','워밍업 5차 보상','VIP 부스터'],
+    // 2. Lv.200 → Lv.260, 6차 전직
+    ['사냥','소멸의 여로 숨겨진 사냥터 · VIP 부스터','200 → 220'],['사냥','레벨업마다 길뚫 스킵 · 하이퍼버닝 보상'],['사냥','모라스 4배 경쿠'],['사냥','워밍업 250 VIP 부스터 → 260'],
+    ['세팅','세르니움 길뚫 스킵'],['이벤트','하이퍼버닝 MAX 보상 · 버닝 비욘드 활성화'],['세팅','6차 전직','4배 경쿠 · 부스터'],
+    ['이벤트','챌린저스 패스 · 아티팩트 · HEXA 버닝 · 솔 야누스 30 지원'],['이벤트','제네시스 패스 활성화','구매 시'],
+    // 3. 260 직후 기초 템세팅 · 내실
+    ['세팅','이벤트 링 2개 착용','하이퍼버닝 210 · 워밍업 250'],['세팅','250 레전 잠재 주문서 → 새 이벤링','플레임링 금지'],['세팅','전용 골드 큐브','플레임링 주스탯 12%+ · 이벤링 18%+'],
+    ['세팅','에디 잠재 주문서 3 · 브론즈 에디 큐브 약 50','공/마 10 또는 주스탯 4%'],['세팅','레전드리 서큘레이터','유효 1줄'],['세팅','보스 장신구 추옵','60급+'],
+    ['세팅','스페셜 드링크 보스 데미지','4레벨'],['세팅','6차 선택권 3종 → 솔 에르다 조각','윈터 카운트다운 · 워밍업 · 쇼케이스'],['세팅','HEXA 코어 강화','HEXA 코어 순서'],
+    ['세팅','하이퍼스탯 보스용','방무 10 · 크뎀 · 뎀 · 보공 11'],
+    // 4. 첫 보스 · 아이템 버닝 2단계
+    ['보스','루타비스 스토리 퀘스트','5분'],['보스','카오스 벨룸','시퀀스 · 6차 스킬'],['이벤트','유니크 엠블렘 상자'],
+    ['세팅','엠블렘 메멘토 실버 큐브 약 30','공 9%+ 또는 방무 30% · 공 6%'],['세팅','콜렉터의 의뢰 · 세이람의 비약','명예의 영약'],['세팅','챌섭 상점 빨간 VIP 버프'],
+    ['보스','노멀 스우 연습 모드','아이템 버닝 1단계'],['보스','이지 루시드 연습 모드','아이템 버닝 2단계'],
+    ['세팅','블랙 보조 카유잠 · 카에에잠','실버 큐브 1~2줄 · 에디 공/마 6%'],
+    // 5. 주의
+    ['주의','특수 스킬 반지','4렙 받을 반지의 반대를 3렙에서'],['세팅','스케줄러 주간 보스 12개 등록']
+  ]
+};
+const DAILY=k=>[['매일','접속','출석 · 패스'],...(k<=5?[['매일','D.Va 메카 가동 10회','500마리 × 10']]:[]),['매일','심볼 일일 퀘스트'],['매일','몬스터파크'],['매일','광산 입장권 사용','흔적 250개당 1장']];
+const WED=[['마감','주간 성장 미션 [완료하기]','1,500 코인'],['마감','아티팩트 공훈 20 · 메소샵 10'],['마감','패스 500점'],['마감','도전의 문장 500'],['마감','힐데'],['마감','주간 보스 12회'],['마감','러스티 의뢰 · 재료 수집']];
+const THU=[['이벤트','서플라이 보상 수령'],['사냥','광산 입장권 받기','이월됨']];
+const EV={'5-7':[['마감','D.Va 이벤트 종료','23:59']],'6-1':[['이벤트','1차 사전 리프 시작'],['보스','제네시스 PLUS 세렌 노멀']],'7-1':[['보스','제네시스 PLUS 칼로스 이지']],
+  '7-2':[['마감','아레나 참여 캐릭터 지정','23:50']],'8-1':[['이벤트','아레나 토너먼트 시작'],['보스','제네시스 PLUS 대적자 이지']],'9-1':[['보스','제네시스 PLUS 카링 이지']],
+  '9-7':[['마감','겨울 이벤트 종료','23:59']],'10-1':[['이벤트','2차 사전 리프 시작'],['이벤트','아레나 보상 수령'],['보스','제네시스 PLUS 벨로나 이지']],
+  '13-7':[['마감','미션 · 힐데 · 패스 · 버닝 마감','23:59'],['마감','메소마켓','3/18 점검 전']]};
+const WEEKLY=[['사냥','레벨 범위 40,000마리','패스 · 아티팩트 · 문장 · 러스티'],['사냥','레벨 범위 50,000마리','광산 4장'],['이벤트','주간 성장 미션','1,500 코인'],['이벤트','아티팩트 공훈','20 + 메소샵 10'],
+  ['이벤트','챌린저스 패스','500점'],['이벤트','도전의 문장','500'],['보스','주간 보스','12회'],['보스','힐데','주 1회'],['이벤트','에픽 던전','1회'],['이벤트','몬스터파크','7 · 14회'],
+  ['이벤트','사막의 함박눈','5시간'],['이벤트','러스티 주간 의뢰','30,000마리'],['이벤트','재료 수집','5회'],['사냥','서플라이','1,200만']];
+function dayItems(k,d){
+  const out=[];
+  if(k===1&&W1[d])out.push(...W1[d]);
+  if(k>1&&d===1)out.push(...THU);
+  if(k>=2&&k<=7&&d===1)out.push(['이벤트','아레나 전투원 배치','금 23:50까지']);
+  if(k>=2&&k<=7&&d===3)out.push(['이벤트','아레나 펀치킹','수 23:50까지']);
+  if(EV[k+'-'+d])out.push(...EV[k+'-'+d]);
+  if(d===7)out.push(...WED);
+  out.push(...DAILY(k));
+  return out;
+}
+const weekItems=k=>[...(planW[k]||[]).map(([c,t])=>['목표',t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()]).filter(([,t])=>!t.startsWith('매주:')),...WEEKLY];
+const CHK='challengers-check-v1';let checks={};try{checks=JSON.parse(localStorage.getItem(CHK)||'{}')}catch(e){}
+const ck=(k,d,t)=>`${k}|${d}|${t}`;
+let dlgWeek=1,dlgDay=1;
+function itemsFor(k,d){return d===0?weekItems(k):dayItems(k,d)}
+function renderDays(){
+  const k=dlgWeek,today=Math.floor((Date.now()-W0)/864e5);
+  $('dl-title').innerHTML=`${k}주차<small>${wkLabel(k)}</small>`;
+  const tabs=[...Array(7)].map((_,i)=>i+1).concat(0);
+  $('dl-days').innerHTML=tabs.map(d=>{const it=itemsFor(k,d),done=it.filter(([,t])=>checks[ck(k,d,t)]).length,isToday=d&&(k-1)*7+d-1===today;
+    return `<button type="button" data-d="${d}" aria-pressed="${d===dlgDay}" class="${done===it.length?'all':''}${isToday?' today':''}"><b>${d?d+'일차':'매주'}</b><small>${d?dLabel(k,d):'목 0시 초기화'}</small><i>${done}/${it.length}</i></button>`}).join('');
+  const it=itemsFor(k,dlgDay);
+  // 순서가 중요한 긴 목록(1주차 1일차)은 한 줄로 위에서 아래로
+  $('dl-list').classList.toggle('seq',it.length>24);
+  $('dl-list').innerHTML=it.map(([g,t,n],i)=>{const id='c'+i,on=!!checks[ck(k,dlgDay,t)];
+    return `<li class="g-${g}${on?' on':''}"><input type="checkbox" id="${id}" ${on?'checked':''} data-t="${esc(t)}"><label for="${id}"><span class="tag">${g}</span><span class="tx">${esc(t)}</span>${n?`<span class="nb">${esc(n)}</span>`:''}</label></li>`}).join('');
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function openDays(k){
+  dlgWeek=k;const today=Math.floor((Date.now()-W0)/864e5);dlgDay=today>=(k-1)*7&&today<k*7?today-(k-1)*7+1:1;
+  renderDays();const dl=$('days');if(!dl.open)dl.showModal();
+}
+$('dl-days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dlgDay=+b.dataset.d;renderDays();$('dl-days').querySelector(`[data-d="${dlgDay}"]`).focus()});
+$('dl-list').addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;const key=ck(dlgWeek,dlgDay,c.dataset.t);
+  if(c.checked)checks[key]=1;else delete checks[key];try{localStorage.setItem(CHK,JSON.stringify(checks))}catch(err){}
+  c.closest('li').classList.toggle('on',c.checked);const y=$('dl-list').scrollTop;renderDays();$('dl-list').scrollTop=y});
+$('dl-close').addEventListener('click',()=>$('days').close());
+$('days').addEventListener('click',e=>{if(e.target===$('days'))$('days').close()});
+$('dl-prev').addEventListener('click',()=>{if(dlgWeek>1){dlgWeek--;dlgDay=1;renderDays()}});
+$('dl-next').addEventListener('click',()=>{if(dlgWeek<WEEKS){dlgWeek++;dlgDay=1;renderDays()}});
+const tab=t=>{$('app').dataset.tab=t;$('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));scrollTo(0,0)};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.tab)});tab('tier');
+$('rows').addEventListener('click',e=>{
+  const cell=e.target.closest('.row');if(!cell)return;boss=cell.dataset.b;
+  const btn=e.target.closest('.seg button');if(!btn){renderInfo();return}
+  const b=btn.closest('.row').dataset.b,d=btn.dataset.d;
+  const pk=P();if(pk[b]===d)delete pk[b];else pk[b]=d;
+  renderRows();renderBoard();plan();save();
+  const r=$('rows').querySelector(`.row[data-b="${CSS.escape(b)}"]`);if(pk[b])r.classList.add('just');
+  r.querySelector(`button[data-d="${CSS.escape(d)}"]`)?.focus();
+});
+
+// 공유: 링크와 이미지
+const msg=t=>MS.toast(t);
+const shareURL=()=>MS.link({v:2,g:st.goal,l:st.lv,w:st.wk,p:packBoss(st.pick),d:packBoss(st.done),c:st.cur,m:st.mode==='prog'?1:0});
+$('sh-qr').addEventListener('click',()=>MS.qr(shareURL()));
+$('sh-link').addEventListener('click',async()=>{
+  const url=shareURL();
+  const u=$('sh-url');u.value=url;u.hidden=false;u.select();
+  msg(await MS.copy(url)?'링크 복사됨':'위 링크를 복사해 주세요');
+});
+$('sh-img').addEventListener('click',async()=>{
+  try{await document.fonts.ready}catch(e){}
+  const pts=total(),tier=tierOf(pts,st.pick),g=GOALS[st.goal],need=TIERS.find(x=>x[0]===g.t)[1],[c1,c2]=coins();
+  const low=LOW.filter(b=>st.pick[b]),rows=HIGH.filter(b=>st.pick[b]).map(b=>[`${b} ${st.pick[b]}`,bossPts(b,st.pick[b])]);
+  if(low.length)rows.push([`검은 마법사 이전 보스 ${low.length}종`,low.reduce((t,b)=>t+bossPts(b,st.pick[b]),0)]);
+  rows.unshift([`레벨 ${st.lv}`,levelPts(st.lv)]);
+  const [cv,x]=MS.canvas(560+rows.length*56);
+  const f=(px,d)=>{x.font=`${px}px ${d?'"Black Han Sans"':'"IBM Plex Sans KR"'}`};
+  const line=(l,v,y,lc,vc)=>{x.fillStyle=lc;x.fillText(l,72,y);x.textAlign='right';x.fillStyle=vc;x.fillText(v,1008,y);x.textAlign='left'};
+  f(44,1);x.fillStyle='#FFFFFF';x.fillText('챌린저스 시즌5 계획',72,112);
+  x.textAlign='right';f(28);x.fillStyle='#B7C2CD';x.fillText(`${st.wk}주차 목표 (${wkLabel(st.wk)})`,1008,110);x.textAlign='left';
+  f(120,1);x.fillStyle='#F0B43C';const tt=eok(pts);x.fillText(tt,72,250);const tw=x.measureText(tt).width;f(54,1);x.fillStyle='#E9D7A8';x.fillText('점',84+tw,250);
+  f(32);line(tier||'티어 없음',`목표 ${g.t} ${eok(need)}점`,312,'#FFFFFF','#B7C2CD');
+  x.fillStyle='rgba(255,255,255,.12)';x.fillRect(72,336,936,12);x.fillStyle='#F0B43C';x.fillRect(72,336,936*Math.min(1,pts/need),12);
+  f(30);rows.forEach(([n,v],i)=>line(n,eok(v)+'점',408+i*56,'#FFFFFF','#FFFFFF'));
+  const y=408+rows.length*56;x.fillStyle='rgba(255,255,255,.14)';x.fillRect(72,y-22,936,2);
+  line('챌린저스 코인',eok(c1)+'개',y+30,'#B7C2CD','#FFFFFF');line('상급 챌린저스 코인',eok(c2)+'개',y+80,'#B7C2CD','#FFFFFF');
+  msg(await MS.saveImage(cv,'챌린저스계획.png')==='shared'?'공유됨':'이미지 저장됨');
+});
+MS.themeButton($('theme'));
+if(viewOnly)MS.sharedBar($('sharedbar'),{onKeep(){viewOnly=false;save()}});
+renderWhen();all();
+}
+</script>
+</body>
+</html>
