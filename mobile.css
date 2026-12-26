@@ -26,4 +26,8 @@
   .capline,.presets>span,.opts label,.need,.info table,.todo ul,.coins,.slotnote,.sub,.month,.mp label{font-size:15px!important}
   .todo h2{font-size:18px!important}
   .tiers button small,.chars .cnt{font-size:14px!important}
+  /* 페이지 이동: 첫 줄을 셋이 나눠 쓰고, 테마 버튼은 제목 줄로 */
+  .topbar nav{flex:1 0 100%}
+  .topbar nav a{flex:1 1 auto;justify-content:center;padding-inline:8px}
+  .topbar .theme{order:5}
 }

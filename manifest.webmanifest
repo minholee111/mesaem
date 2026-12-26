@@ -13,6 +13,7 @@
   ],
   "shortcuts": [
     { "name": "주간 보스 결산", "url": "index.html" },
-    { "name": "챌린저스 티어 플래너", "url": "challengers.html" }
+    { "name": "챌린저스 티어 플래너", "url": "challengers.html" },
+    { "name": "비밀금고", "url": "vault.html" }
   ]
 }
