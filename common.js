@@ -33,7 +33,9 @@
     },
     // 화면 아래에서 잠깐 올라왔다 사라지는 알림
     toast(text,warn){
-      if(!toastEl){toastEl=document.createElement('div');toastEl.className='toast';toastEl.setAttribute('role','status');document.body.appendChild(toastEl)}
+      if(!toastEl){toastEl=document.createElement('div');toastEl.className='toast';toastEl.setAttribute('role','status')}
+      // 팝업이 열려 있으면 그 안에 넣어야 가려지지 않는다
+      const box=document.querySelector('dialog[open]')||document.body;if(toastEl.parentNode!==box)box.appendChild(toastEl);
       toastEl.textContent=text;toastEl.classList.toggle('warn',!!warn);
       toastEl.classList.remove('show');void toastEl.offsetWidth;toastEl.classList.add('show');
       clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),2200);

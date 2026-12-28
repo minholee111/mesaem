@@ -31,3 +31,4 @@
   .topbar nav a{flex:1 1 auto;justify-content:center;padding-inline:8px}
   .topbar .theme{order:5}
 }
+@media (max-width:380px){.topbar nav{gap:4px!important}.topbar nav a{padding-inline:4px!important;font-size:13px!important;letter-spacing:-.03em}}

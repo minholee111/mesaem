@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 이 화면이 연결하는 외부 주소는 넥슨 Open API 하나뿐 -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://open.api.nexon.com">
+<title>가계부 | 메샘</title>
+<meta name="theme-color" content="#ECEFF2">
+<meta name="description" content="메이플스토리 메소 수입과 지출을 달력에 적는 가계부입니다. 넥슨 API로 강화 비용과 보스 결정석을 채웁니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ECEFF2; --sheet:#FFFFFF; --ink:#15202B; --mut:#52606D; --faint:#68737F; --line:#D8DEE4;
+  --gold:#F0B43C; --warn:#B4400D; --ok:#1F7A5C;
+  --on-ink:#FFFFFF; --on-ink-mut:#B7C2CD; --on-ink-line:rgba(255,255,255,.14);
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mut) 45%,transparent) transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "IBM Plex Sans KR",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #2E86C1;outline-offset:2px}
+h1,h2,ul{margin:0;padding:0}
+ul{list-style:none}
+[hidden]{display:none!important}
+h1{font:400 24px/1.1 "Black Han Sans",sans-serif;white-space:nowrap;display:flex;align-items:center;gap:8px}
+h1 svg{width:.85em;height:.85em;flex:none}
+nav{display:flex;gap:6px}
+nav a{min-height:36px;display:inline-flex;align-items:center;padding:4px 13px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--mut);text-decoration:none;font-size:14px;white-space:nowrap}
+nav a[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.when{margin-left:auto;font-size:14px;color:var(--mut);white-space:nowrap}
+.when b{color:var(--ink)}
+.in{color:var(--ok)}.out{color:var(--warn)}
+[data-theme=dark] .in{color:#7FD6B0}
+
+.app{max-width:1440px;margin:0 auto;padding:12px 18px;display:grid;gap:10px;min-height:100dvh;
+  grid-template:auto minmax(0,1fr)/minmax(0,1fr) 300px;grid-template-areas:"top top" "cal side"}
+.topbar{grid-area:top;margin:0!important;gap:16px!important}
+@media (min-width:1001px) and (min-height:600px){.app{height:100dvh}}
+
+/* 달력: 장부처럼 칸을 실선으로만 나눈다 */
+.cal{grid-area:cal;background:var(--sheet);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
+.head{display:flex;align-items:center;gap:14px;padding:9px 14px;min-height:56px}
+.mon{display:flex;align-items:center;gap:2px}
+.mon b{font:400 25px/1 "Black Han Sans",sans-serif;min-width:98px;text-align:center}
+.ico{width:34px;height:36px;border:0;border-radius:8px;background:none;display:grid;place-items:center;color:var(--mut);padding:0;flex:none}
+.ico svg{width:18px;height:18px}
+.ico:hover,.txt:hover{background:var(--paper);color:var(--ink)}
+.txt{height:36px;border:0;border-radius:8px;background:none;padding:0 11px;font-size:14px;color:var(--mut);white-space:nowrap}
+.view{display:flex;gap:2px}
+.view button{height:36px;border:0;background:none;padding:0 11px;color:var(--mut);font-size:15px;white-space:nowrap;border-radius:8px;position:relative}
+.view button:hover{color:var(--ink)}
+.view button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.view button[aria-pressed=true]::after{content:"";position:absolute;inset:auto 11px 2px;height:3px;border-radius:3px;background:var(--gold)}
+.flt{display:flex;gap:6px;overflow:hidden}
+.flt button{height:30px;border:1px solid var(--ink);border-radius:7px;background:none;padding:0 9px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flt button::after{content:"×";margin-left:6px;color:var(--mut)}
+.nx{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);white-space:nowrap}
+.nx button{height:36px;border:1px solid var(--line);border-radius:8px;background:none;padding:0 12px 0 9px;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink)}
+.nx button:hover{border-color:var(--ink)}
+.nx svg{width:16px;height:16px}
+.nx [data-busy] svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.tot{display:none}
+.dow,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow{font-size:13px;color:var(--mut);border-block:1px solid var(--line)}
+.dow span{padding:4px 9px}
+.dow span:first-child,.d[data-w="0"] .n{color:var(--warn)}
+.days{flex:1;grid-auto-rows:minmax(0,1fr);gap:1px;background:var(--line)}
+.days>i{background:var(--paper)}
+.d{border:0;border-radius:0;background:var(--sheet);padding:6px 9px;display:flex;flex-direction:column;text-align:left;overflow:hidden;font-size:14px;line-height:1.35;position:relative}
+.d:hover{background:color-mix(in srgb,var(--gold) 9%,var(--sheet))}
+.d:focus-visible{outline-offset:-3px;z-index:1}
+.d .t{display:flex;align-items:center;gap:6px;width:100%;min-height:24px}
+.d .n{font-weight:700;font-size:15px;line-height:24px}
+.d.today .n{min-width:24px;padding:0 5px;margin-left:-5px;border-radius:99px;background:var(--gold);color:#15202B;text-align:center}
+.d .ev{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d .ev.mine{color:var(--ink);font-weight:500}
+.d .m{margin-top:auto;width:100%;text-align:right;font-weight:700;white-space:nowrap;letter-spacing:-.01em}
+.d .m span{display:block}
+.d.next{color:var(--faint)}
+
+/* 목록, 전체 */
+.pane{flex:1;overflow:auto;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{position:sticky;top:0;background:var(--sheet);font-weight:500;font-size:13px;color:var(--mut);text-align:left;box-shadow:inset 0 -1px var(--line)}
+th,td{padding:8px 14px;white-space:nowrap}
+td{border-top:1px solid var(--line)}
+tr.same td{border-top-color:transparent}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--paper)}
+td button{border:0;background:none;padding:0;font-weight:700}
+td:nth-child(2){max-width:0;width:99%;overflow:hidden;text-overflow:ellipsis}
+.months td:nth-child(2){max-width:none;width:auto}
+.r{text-align:right}
+td small{display:none;color:var(--mut);margin-left:6px}
+td.r{font-weight:700}td.q{color:var(--mut);font-weight:400}
+.months td,.months th{width:20%}
+
+/* 설정 */
+.set{display:grid;grid-template:minmax(0,1fr)/repeat(4,minmax(0,1fr));gap:1px;background:var(--line);overflow:hidden}
+.set>div{background:var(--sheet);padding:14px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+.set section{display:grid;gap:6px;align-content:start}
+.set h2{font-size:15px;font-weight:700;margin-bottom:4px}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) 30px 30px;gap:2px}
+.edit .ico{width:30px}
+.set section>small{color:var(--mut);font-size:12.5px}
+.edit small{grid-column:1/-1;color:var(--mut);font-size:13px;padding:0 9px 3px}
+.nick{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:4px}
+.set input,.set select,.wide{width:100%;min-height:36px;border:1px solid var(--line);border-radius:7px;background:var(--sheet);padding:3px 9px}
+.wide{color:var(--mut);display:grid;place-items:center;text-decoration:none;font-size:14px}
+.set input:hover,.set select:hover,.wide:hover{border-color:var(--mut)}.wide:hover{color:var(--ink)}
+.wide.go{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
+.pair{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;font-size:14px;min-height:36px}
+.pair>span{white-space:nowrap}
+.pair .u,.pair select{flex:0 1 116px;width:auto}
+.pair .txt{padding:0 6px}
+
+/* 단위가 붙은 숫자칸 */
+.u{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--sheet);padding-right:10px;color:var(--mut);font-size:14px;cursor:text}
+.u:focus-within{outline:3px solid #2E86C1;outline-offset:1px}
+.u input{flex:1;width:100%;border:0!important;background:none!important;outline:0;text-align:right;padding:0 5px 0 9px!important;color:var(--ink);font-weight:500}
+.u input::placeholder{color:var(--faint);font-weight:400}
+
+/* 합계 */
+.side{grid-area:side;background:var(--ink);color:var(--on-ink);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+[data-theme=dark] .side{background:var(--panel);border:1px solid #2E3C4A}
+.side *{scrollbar-color:rgba(255,255,255,.3) transparent}
+.side .in{color:#7FD6B0}.side .out{color:#FFA27F}
+.side h2{font-size:14px;font-weight:500;color:var(--on-ink-mut)}
+.net{display:block;font:400 clamp(30px,2.7vw,38px)/1.1 "Black Han Sans",sans-serif;color:var(--gold);white-space:nowrap;margin-top:2px}
+.io{display:grid;gap:7px;font-size:15px}
+.io div{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:baseline;gap:3px 8px;color:var(--on-ink-mut)}
+.io b{text-align:right;white-space:nowrap}
+.io i{grid-column:1/-1;height:4px;border-radius:4px;background:currentColor;justify-self:start;min-width:0}
+.scr{flex:1 1 auto;overflow:auto;margin:0 -8px;padding:0 0 2px}
+.scr.fix{flex:0 1 auto;max-height:42%}
+.ln{width:100%;min-height:33px;border:0;border-radius:7px;background:none;color:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:4px 8px;text-align:left;font-size:14.5px}
+.ln:hover{background:rgba(255,255,255,.08)}
+.ln[aria-pressed=true]{background:rgba(240,180,60,.2)}
+.ln>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln small{color:var(--on-ink-mut);font-size:13px;margin-left:5px}
+.ln.pc{grid-template-columns:28px minmax(0,1fr) auto}
+.side hr{width:100%;border:0;border-top:1px solid var(--on-ink-line);margin:0}
+.av{width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:13px;font-weight:700;flex:none}
+.av img{width:84px;height:84px;object-fit:cover}
+
+/* 날짜 팝업 */
+.pop{width:min(780px,calc(100vw - 32px));max-height:min(680px,calc(100dvh - 32px));padding:0;border:1px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:hidden}
+.pop[open]{display:flex;flex-direction:column;animation:pop .22s var(--ease)}
+.pop::backdrop{background:rgba(10,16,22,.5)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.ph{display:flex;align-items:center;gap:4px;padding:13px 12px 11px 10px}
+.ph h2{font:400 23px/1.2 "Black Han Sans",sans-serif;white-space:nowrap;min-width:154px;text-align:center}
+.ph input{flex:1;min-height:36px;border:1px solid transparent;border-radius:8px;background:none;padding:3px 10px;margin:0 8px}
+.ph input:hover{border-color:var(--line)}
+.ph b{white-space:nowrap;font-size:17px;margin-right:6px}
+.pc-row{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 13px;max-height:88px;overflow:auto}
+.chip{min-height:36px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px 12px;display:flex;align-items:center;gap:7px;font-size:14.5px;white-space:nowrap}
+.chip:has(.av){padding-left:5px}
+.chip .av{width:26px;height:26px;background:var(--paper)}
+.chip:hover{border-color:var(--mut)}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--sheet)}
+.chip[aria-pressed=true] .av{color:var(--ink)}
+.tabs{display:none}
+.cols{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);min-height:0;flex:1}
+.col{padding:14px 18px 12px;display:flex;flex-direction:column;gap:9px;min-height:0}
+.col+.col{border-left:1px solid var(--line)}
+.col h2{font-size:16px;display:flex;justify-content:space-between;align-items:baseline}
+.col h2 b{font-size:17px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:7px;align-items:center}
+.f.s{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,.95fr)}
+.f select{min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);padding:4px 8px;width:100%}
+.f .u input{min-height:40px;font-size:16px}
+.f label:not(.u){font-size:14.5px;white-space:nowrap;letter-spacing:-.02em}
+.ok{min-height:42px;border:0;border-radius:8px;background:var(--gold);color:#15202B;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px}
+.ok:hover{filter:brightness(1.05)}
+.ok span:empty{display:none}
+.ents{overflow:auto;margin:0 -8px;flex:1;min-height:132px}
+.ents li{display:flex;align-items:center;border-top:1px solid var(--line)}
+.ents li:first-child{border-top-color:transparent}
+.ents li[data-on]{background:color-mix(in srgb,var(--gold) 18%,transparent)}
+.ent{flex:1;min-height:38px;border:0;background:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 4px 3px 8px;text-align:left;font-size:14.5px}
+button.ent:hover{background:var(--paper)}
+.ent>span{overflow-wrap:anywhere;line-height:1.3}
+.ent small{display:inline-block;color:var(--mut);font-size:13px;margin-left:5px}
+.ent b{white-space:nowrap}
+.ents .ico{width:32px;height:34px}
+.back{border:0;background:none;color:var(--mut);font-size:13.5px;padding:7px 8px;text-decoration:underline;text-underline-offset:3px}
+.evs{display:flex;flex-wrap:wrap;gap:3px 16px;padding:9px 18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut);max-height:58px;overflow:auto}
+.evs a{color:inherit;text-underline-offset:3px}
+
+@media (min-width:1001px) and (max-width:1240px){
+  .app{grid-template-columns:minmax(0,1fr) 250px}.side{padding-inline:14px}.head{gap:6px;padding-inline:8px}.mon b{min-width:88px;font-size:22px}
+  .view button,.txt{padding-inline:8px}.view button[aria-pressed=true]::after{inset-inline:8px}.nx>span{display:none}.d{padding:5px 7px;font-size:13px}.d .ev{font-size:11.5px}
+  .set>div{padding:11px}.pair .u,.pair select{flex:1 1 84px}
+}
+@media (min-width:1001px) and (max-height:760px){
+  .app{padding:7px 16px;gap:7px}.head{min-height:46px;padding-block:4px}
+  .side{padding-block:11px;gap:8px}.net{font-size:29px;margin:0}.io{gap:4px}.ln{min-height:26px;padding-block:0;font-size:14px}.ln .av{width:25px;height:25px}.d{padding-block:3px;line-height:1.25}
+}
+@media (max-width:1000px){
+  .app{display:block;padding:10px 12px calc(20px + env(safe-area-inset-bottom));min-height:0}
+  .topbar{flex-wrap:wrap;gap:8px!important}
+  h1{order:3;flex:1 0 auto;font-size:21px}
+  .when{order:4;font-size:14px}
+  .cal,.side{margin-top:10px}.side{overflow:visible}.scr,.scr.fix{max-height:none;overflow:visible;flex:none}
+  .head{flex-wrap:wrap;gap:4px 8px;padding:8px}
+  .mon{flex:1}.mon .txt{margin-inline:auto 4px}.ico,.txt,.view button,.nx button{height:44px}.ico{width:42px}
+  .view{order:3;width:100%}.view button{flex:1}
+  .flt{order:4;width:100%}.flt:empty{display:none}.flt button{height:40px}
+  .nx>span{display:none}
+  .tot{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:9px 8px;font-size:13px;color:var(--mut);text-align:center}
+  .tot b{display:block;font-size:16px;white-space:nowrap;letter-spacing:-.02em}
+  .dow span{padding:4px 0;text-align:center}
+  .days{grid-auto-rows:66px;flex:none}
+  .d{padding:3px 4px;font-size:11.5px;line-height:1.25}.d .t{min-height:20px;gap:3px}.d .n{font-size:14px;line-height:20px}.d.today .n{min-width:20px;margin-left:0}
+  .d .ev{width:6px;height:6px;border-radius:9px;background:var(--gold);color:transparent!important;flex:none;margin-left:auto}
+  .d .m{letter-spacing:-.05em}
+  .pane{overflow-x:auto;overflow-y:visible}
+  th,td{padding:10px 9px;font-size:14.5px}
+  .months td,.months th{padding-inline:7px;font-size:13.5px}
+  /* 목록: 캐릭터와 수량은 항목 옆에 */
+  .list td small{display:inline-block}.list :is(td,th):is(:nth-child(3),:nth-child(4)){display:none}.list td:nth-child(2){white-space:normal}
+  .head:has(.mon[hidden]) .view{order:0;width:auto;flex:1}
+  .set{grid-template:none/1fr}.set>div{overflow:visible}
+  .edit{grid-template-columns:minmax(0,1fr) 44px 44px}.edit .ico{width:44px}
+  .set input,.set select,.wide,.pair{min-height:44px;font-size:16px}
+  .ln{min-height:44px;font-size:16px}
+  /* 아래에서 올라오는 판. 수입과 지출은 하나씩 */
+  .pop{width:100vw;max-width:none;max-height:92dvh;margin:auto 0 0;border-radius:16px 16px 0 0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  .ph{flex-wrap:wrap;padding:10px 8px 6px}.ph h2{font-size:21px;min-width:0;flex:1}.ph input{order:9;flex:0 0 calc(100% - 12px);margin:2px 6px 0;font-size:16px;border-color:var(--line)}.ph b{order:5}
+  .ph #px{order:6}
+  .pc-row{flex-wrap:nowrap;padding:4px 14px 10px;overflow-x:auto}.chip{min-height:42px;flex:none}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+  .tabs button{height:46px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut)}
+  .tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--gold)}
+  .cols{display:block;overflow:auto}.col{padding:12px 14px}.col+.col{border:0}.col h2{display:none}
+  .pop[data-tab="1"] [data-s="-1"].col,.pop[data-tab="-1"] [data-s="1"].col{display:none}
+  .f select,.f .u input{min-height:46px;font-size:16px}.f.s{grid-template-columns:1fr 1fr}.f.s label:not(.u){grid-column:1/-1;margin-bottom:-4px}
+  .ok{min-height:48px;font-size:16px}
+  .ent{min-height:46px;font-size:15.5px}.ents .ico{width:44px;height:44px}.ents{min-height:96px;overflow:visible}
+}
+@media (max-width:380px){.view button{padding:0 4px}.mon b{min-width:84px;font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="mobile.css">
+<script src="common.js"></script>
+<script src="boss.js"></script>
+<script src="nexon.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="메샘">
+</head>
+<body>
+<div class="app" id="app">
+<div class="topbar"><h1><svg viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,0 20,7.6 16.4,20 3.6,20 0,7.6" fill="#F0B43C"/><polygon points="10,0 20,7.6 10,10 0,7.6" fill="#FFD98A"/></svg>메샘</h1><nav aria-label="도구"><a href="index.html">주간 보스 결산</a><a href="challengers.html">챌린저스 티어 플래너</a><a href="vault.html">비밀금고</a><a href="calendar.html" aria-current="page">가계부</a></nav><div class="when" id="when" aria-live="off"></div><button class="theme" id="theme" type="button"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div>
+<section class="cal" aria-label="달력">
+  <div class="head">
+    <div class="mon" id="mon"><button class="ico" type="button" data-go="-1" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="mt" aria-live="polite"></b><button class="ico" type="button" data-go="1" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="txt" type="button" data-go="0">오늘</button></div>
+    <div class="view" id="view" role="group" aria-label="보기"><button type="button" data-v="cal">달력</button><button type="button" data-v="list">목록</button><button type="button" data-v="all">전체</button><button type="button" data-v="set">설정</button></div>
+    <div class="flt" id="flt"></div>
+    <div class="nx"><span id="at"></span><button type="button" id="sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5"/></svg><span id="sl"></span></button></div>
+  </div>
+  <div class="tot" id="tot"></div>
+  <div class="dow" id="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+  <div class="days" id="days"></div>
+  <div class="pane" id="pane" hidden></div>
+  <div class="pane set" id="set" hidden></div>
+</section>
+<aside class="side" id="side" aria-label="합계"></aside>
+<input type="file" id="file" accept="application/json,.json" hidden>
+</div>
+
+<dialog class="pop" id="pop" aria-labelledby="pd" data-tab="1">
+  <div class="ph"><button class="ico" type="button" data-day="-1" aria-label="이전 날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="pd"></h2><button class="ico" type="button" data-day="1" aria-label="다음 날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><input id="ev" maxlength="20" placeholder="메모" aria-label="메모" autocomplete="off"><b id="pn"></b><button class="ico" type="button" id="px" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="pc-row" id="pw" role="group" aria-label="캐릭터"></div>
+  <div class="tabs" id="tabs"><button type="button" data-tab="1">수입</button><button type="button" data-tab="-1">지출</button></div>
+  <div class="cols">
+    <form class="col" data-s="1" aria-label="수입" autocomplete="off"></form>
+    <form class="col" data-s="-1" aria-label="지출" autocomplete="off"></form>
+  </div>
+  <div class="evs" id="evs"></div>
+</dialog>
+
+<script>
+{
+// 저장: d[날짜].e=[[항목,금액(만),캐릭터,조각 개수]]  직접 적은 기록
+//       a[날짜]=[[종류,캐릭터,금액(만),횟수,금액 모르는 횟수]]  넥슨에서 가져온 기록.  x[날짜]=숨긴 자동 기록.  s[날짜]=1 다 가져온 날
+//       chars[].nx=1: 닉네임으로 찾은 캐릭터.  v[날짜]=메모.  sol=조각 개당 값(만), cube[큐브]=개당 값(만), mvp=스타포스 할인(%)
+// 기록은 이름으로 저장한다. 설정에서 이름을 바꾸면 지난 기록도 바꾸고, 지우면 지난 기록은 남긴다
+const KEY='calendar-v1',LEDGER='boss-ledger-v1',DAY=864e5,KST=9*36e5,EOK=10000,MAXV=99999*EOK,MAXI=20,MAXN=20,MAXE=50;
+const SOL='솔 에르다 조각',AUTO={bs:'주간 보스',sf:'스타포스',pt:'잠재 재설정',ad:'에디 재설정',so:'소울 재설정'};
+const EV={'2026-12-17':'챌린저스 시즌5','2026-12-23':'다이아 1회 마감','2026-12-30':'다이아 2회 마감','2027-01-06':'다이아 3회 마감','2027-01-13':'다이아 4회 마감','2027-01-20':'비밀금고 종료','2027-01-21':'직업 변경권','2027-02-18':'하보크','2027-03-18':'챌린저스 종료'};
+const SETS={chars:'캐릭터',inc:'수입 항목',exp:'지출 항목'};
+const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Math.random().toString(36).slice(2,9),str=(v,n=MAXN)=>typeof v==='string'?v.trim().slice(0,n):'',obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{},arr=a=>Array.isArray(a)?a:[];
+
+// 날짜는 한국 시간 기준 'YYYY-MM-DD'. 계산은 UTC로만 한다
+const iso=t=>new Date(t).toISOString().slice(0,10),ms=k=>Date.parse(k+'T00:00:00Z'),today=()=>iso(Date.now()+KST),plus=(k,n)=>iso(ms(k)+n*DAY);
+const okDay=k=>/^\d{4}-\d\d-\d\d$/.test(k)&&!isNaN(ms(k))&&iso(ms(k))===k;
+const shift=(m,n)=>{const [y,x]=m.split('-').map(Number);return iso(Date.UTC(y,x-1+n,1)).slice(0,7)};
+const dow=k=>new Date(ms(k)).getUTCDay();
+
+// 금액은 만 단위 정수
+const num=v=>{const a=Math.abs(v);return a<EOK?a.toLocaleString('ko-KR')+'만':(a/EOK).toLocaleString('ko-KR',{maximumFractionDigits:a<1e7?2:0})+'억'};
+const full=v=>{const a=Math.abs(v),e=Math.floor(a/EOK),m=a%EOK;return [e?e.toLocaleString('ko-KR')+'억':'',m||!e?m.toLocaleString('ko-KR')+'만':''].filter(Boolean).join(' ')};
+// 휴대폰 달력 칸에 들어가는 짧은 꼴
+const short=v=>{const a=Math.abs(v)/EOK,d=a<10?2:a<100?1:0;return a<.1?num(v):a<9999.5?+a.toFixed(d)+'억':+(a/EOK).toFixed(a<1e5-500?1:0)+'조'};
+const won=(v,f=num)=>v?(v>0?'+':'−')+f(v):'0',cls=v=>v>0?'in':v<0?'out':'';
+// '12.5' → 12.5억, '3억 5000만', '8000만'. 읽을 수 없으면 0
+function parse(t){t=String(t).replace(/[,\s]/g,'');const m=t.match(/^(?:(\d+\.?\d*|\.\d+)(?:억|$))?(?:(\d+\.?\d*)만?)?$/);if(!m||!t)return 0;
+  const v=Math.round((+m[1]||0)*EOK+(+m[2]||0));return v<=MAXV?v:0}
+
+const mk=t=>({id:uid(),t});
+const items=(a,def)=>{const s=new Set();return Array.isArray(a)?a.map(x=>({id:str(obj(x).id,12),t:str(obj(x).t),...(obj(x).nx?{nx:1}:{})})).filter(x=>x.id&&x.t&&!s.has(x.id)&&s.add(x.id)).slice(0,MAXI):def.map(mk)};
+const ledger=()=>{try{return JSON.parse(localStorage.getItem(LEDGER)).chars}catch(e){return []}};
+const price=v=>typeof v==='number'&&v>0&&v<=MAXV?v:0;
+function clean(o){o=obj(o);
+  const r={chars:items(o.chars,[...new Set(arr(ledger()).map(x=>str(x?.name,14)).filter(t=>t&&!/^캐릭터 \d+$/.test(t)))].slice(0,MAXI)),inc:items(o.inc,['사냥','주간 보스','템 판매']),exp:items(o.exp,['템 구매','스타포스','큐브']),
+    sol:price(o.sol),mvp:[3,5,10].includes(o.mvp)?o.mvp:0,cube:{},d:{},a:{},x:{},s:{},v:{}};
+  for(const [k,v] of Object.entries(obj(o.cube)))if(price(v)&&str(k,30))r.cube[str(k,30)]=v;
+  const days=(from,f)=>{for(const [k,v] of Object.entries(obj(from)))if(okDay(k))f(k,v)},int=n=>Number.isSafeInteger(n)&&Math.abs(n)<=MAXV;
+  days(o.d,(k,v)=>{const e=arr(obj(v).e).filter(x=>Array.isArray(x)&&str(x[0])&&int(x[1])&&x[1]).slice(0,MAXE).map(x=>[str(x[0]),x[1],str(x[2]),...(int(x[3])&&x[3]>0?[x[3]]:[])]);if(e.length)r.d[k]={e}});
+  days(o.a,(k,v)=>{const a=arr(v).filter(x=>Array.isArray(x)&&(AUTO[x[0]]||/^cb:./.test(x[0]))&&int(x[2])&&int(x[3])&&x[3]>0).map(x=>[str(x[0],33),str(x[1]),x[2],x[3],int(x[4])?x[4]:0]);if(a.length)r.a[k]=a});
+  days(o.x,(k,v)=>{const a=arr(v).filter(x=>typeof x==='string').map(x=>x.slice(0,60));if(a.length)r.x[k]=a});
+  days(o.s,k=>{r.s[k]=1});
+  days(o.v,(k,v)=>{if(typeof v==='string'&&(str(v)||EV[k]))r.v[k]=str(v)});
+  return r}
+let st;
+function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}st=clean(o)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){MS.toast('저장 실패',true)}};
+load();
+
+const small=matchMedia('(max-width:1000px)');small.addEventListener('change',()=>render());
+let now=today(),mon=now.slice(0,7),view='cal',flt={c:null,t:null},sel=now,ch='',edit=null,job=null,last=0;
+
+// 하루의 기록: 직접 적은 것 + 넥슨에서 가져온 것(숨긴 것 빼고)
+function rows(k,all){const hide=st.x[k]||[];
+  return [...(st.d[k]?.e||[]).map((e,i)=>({t:e[0],v:e[1],c:e[2]||'',n:e[3]||0,q:'개',i})),
+    ...(st.a[k]||[]).map(([kind,c,v,n,u])=>{const cube=kind.startsWith('cb:')&&kind.slice(3);return {t:cube||AUTO[kind],v:cube?-Math.round((st.cube[cube]||0)*n):v,c,n,u,q:cube||kind==='bs'?'개':'회',auto:kind+'\n'+c}}).filter(r=>all||!hide.includes(r.auto))]}
+const pass=(r,skip)=>(skip==='c'||flt.c===null||r.c===flt.c)&&(skip==='t'||flt.t===null||r.t===flt.t);
+const sum=(a,s)=>a.reduce((t,r)=>r.v*s>0?t+r.v:t,0);
+const days=()=>[...new Set([...Object.keys(st.d),...Object.keys(st.a)])].sort();
+const inView=()=>days().filter(k=>view==='all'||k.startsWith(mon)).flatMap(k=>rows(k).map(r=>({...r,k})));
+// 메모: 직접 적은 것 > 기본 일정 > 그날 끝나는 넥슨 이벤트
+// 이름 → 레벨·외형. 내 키로 받은 것이 우선
+const faces=()=>{const c=NX.cache();return {...Object.fromEntries(st.chars.filter(x=>x.nx&&c.pub[x.t]).map(x=>[x.t,c.pub[x.t]])),...Object.fromEntries(c.chars.map(x=>[x.name,x]))}};
+const memo=k=>st.v[k]??EV[k]??'';
+const ends=k=>NX.cache().ev.filter(e=>e.e===k);
+function label(k,ev){if(memo(k))return [memo(k),1];const a=ev.filter(e=>e.e===k);return a.length>1?[`이벤트 종료 ${a.length}`]:a.length?[a[0].s===k?a[0].t:a[0].t+' 종료']:['']}
+
+// 바뀐 곳만 고쳐 그린다. 누르던 단추와 입력칸이 새로 만들어지지 않아 초점과 클릭이 끊기지 않는다
+function paint(el,html){const t=document.createElement('template');t.innerHTML=html;morph(el,t.content)}
+function morph(a,b){const x=[...a.childNodes],y=[...b.childNodes];
+  y.forEach((n,i)=>{const o=x[i];
+    if(!o)a.append(n);
+    else if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName||o.dataset?.k!==n.dataset?.k)o.replaceWith(n);
+    else if(n.nodeType===3){if(o.data!==n.data)o.data=n.data}
+    else if(n.nodeType===1){
+      for(const p of [...o.attributes])if(!n.hasAttribute(p.name))o.removeAttribute(p.name);
+      for(const p of n.attributes)if(o.getAttribute(p.name)!==p.value)o.setAttribute(p.name,p.value);
+      morph(o,n);
+      if(n.nodeName==='SELECT')o.value=n.value;
+      else if(n.nodeName==='INPUT'&&n.hasAttribute('value')&&o!==document.activeElement)o.value=n.value}});
+  x.slice(y.length).forEach(o=>o.remove())}
+
+const opts=(a,v,first)=>(first!==undefined?`<option value="">${first}</option>`:'')+[...new Set([...a,...(v?[v]:[])])].map(t=>`<option value="${esc(t)}"${t===v?' selected':''}>${esc(t)}</option>`).join('');
+const face=(name,pic)=>`<span class="av" aria-hidden="true">${pic?`<img src="${esc(pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:esc([...name][0]||'')}</span>`;
+const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+
+function render(){head();if(view==='cal')grid();else if(view==='set')setup();else table();side();if($('pop').open)popup();left()}
+
+function head(){
+  $('mon').hidden=view==='all'||view==='set';$('mt').textContent=mon.replace('-','.');
+  document.querySelectorAll('#view button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  $('dow').hidden=$('days').hidden=view!=='cal';$('set').hidden=view!=='set';$('pane').hidden=view!=='list'&&view!=='all';
+  paint($('flt'),view==='set'?'':['c','t'].filter(p=>flt[p]!==null).map(p=>`<button type="button" data-off="${p}">${esc(flt[p]||'공통')}</button>`).join(''));
+  paint($('at'),last?'갱신 '+new Date(last+KST).toISOString().slice(11,16):'');$('sync').toggleAttribute('data-busy',!!job);if(!job)$('sl').textContent=small.matches?'넥슨':'넥슨 불러오기'}
+
+function grid(){const first=mon+'-01',lead=dow(first),len=(ms(shift(mon,1)+'-01')-ms(first))/DAY,ev=NX.cache().ev;
+  const n=small.matches?short:num;
+  paint($('days'),'<i></i>'.repeat(lead)+Array.from({length:len},(_,i)=>{const k=plus(first,i),r=rows(k).filter(r=>pass(r)),a=sum(r,1),b=sum(r,-1),[t,mine]=label(k,ev);
+    return `<button type="button" class="d${k===now?' today':k>now?' next':''}" data-d="${k}" data-w="${dow(k)}" aria-label="${+k.slice(5,7)}월 ${i+1}일${a?' 수입 '+num(a):''}${b?' 지출 '+num(b):''}${t?' '+esc(t):''}"><span class="t"><span class="n">${i+1}</span>${t?`<span class="ev${mine?' mine':''}">${esc(t)}</span>`:''}</span><span class="m">${a?`<span class="in">+${n(a)}</span>`:''}${b?`<span class="out">−${n(b)}</span>`:''}</span></button>`}).join('')+'<i></i>'.repeat((7-(lead+len)%7)%7))}
+
+function table(){const list=inView().filter(r=>pass(r));
+  if(view==='list'){let was='';
+    paint($('pane'),`<table class="list"><thead><tr><th>날짜</th><th>항목</th><th>캐릭터</th><th class="r">수량</th><th class="r">금액</th></tr></thead><tbody>${list.sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:b.v-a.v).map(r=>{const s=r.k===was;was=r.k;
+      return `<tr class="${s?'same':''}" data-d="${r.k}"><td>${s?'':`<button type="button" data-d="${r.k}">${+r.k.slice(8)}일 ${'일월화수목금토'[dow(r.k)]}</button>`}</td><td>${esc(r.t)}<small>${r.n?r.n.toLocaleString('ko-KR')+r.q+' ':''}${esc(r.c)}</small></td><td>${esc(r.c)}</td><td class="r q">${r.n?r.n.toLocaleString('ko-KR')+r.q:''}</td><td class="r ${cls(r.v)}">${r.v?won(r.v,full):''}</td></tr>`}).join('')}</tbody></table>`);return}
+  const m=new Map();for(const r of list){const k=r.k.slice(0,7),x=m.get(k)||m.set(k,[0,0]).get(k);x[r.v>0?0:1]+=r.v}
+  let t=0;const out=[...m].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,[a,b]])=>{t+=a+b;return `<tr data-m="${k}"><td><button type="button" data-m="${k}">${k.replace('-','.')}</button></td><td class="r in">${won(a)}</td><td class="r out">${won(b)}</td><td class="r">${won(a+b)}</td><td class="r q">${won(t)}</td></tr>`});
+  paint($('pane'),`<table class="months"><thead><tr><th>월</th><th class="r">수입</th><th class="r">지출</th><th class="r">남은 메소</th><th class="r">누적</th></tr></thead><tbody>${out.reverse().join('')}</tbody></table>`)}
+
+function side(){const all=inView(),list=all.filter(r=>pass(r)),I=sum(list,1),O=sum(list,-1),top=Math.max(I,-O,1),pic=faces();
+  // 항목은 고른 캐릭터 안에서, 캐릭터는 고른 항목 안에서 센다
+  const m=new Map();for(const r of all.filter(r=>pass(r,'t'))){const x=m.get(r.t)||m.set(r.t,{v:0,n:0,q:r.q}).get(r.t);x.v+=r.v;x.n+=r.n||0}
+  const its=[...m].sort((a,b)=>b[1].v-a[1].v||b[1].n-a[1].n);
+  const c=new Map(st.chars.map(x=>[x.t,0]));for(const r of all.filter(r=>pass(r,'c')))c.set(r.c,(c.get(r.c)||0)+r.v);
+  const who=[...c].sort((a,b)=>(a[0]==='')-(b[0]===''));
+  paint($('tot'),`<span>수입<b class="in">${won(I)}</b></span><span>지출<b class="out">${won(O)}</b></span><span>남은 메소<b>${won(I+O)}</b></span>`);
+  paint($('side'),`<div><h2>${view==='all'?'전체':`${+mon.slice(0,4)}년 ${+mon.slice(5)}월`}</h2><b class="net">${won(I+O)}</b></div><div class="io"><div>수입<b class="in">${won(I)}</b><i class="in" style="width:${I/top*100}%"></i></div><div>지출<b class="out">${won(O)}</b><i class="out" style="width:${-O/top*100}%"></i></div></div>`
+    +(its.length?`<hr><div class="scr">${its.map(([t,x])=>`<button class="ln" type="button" data-t="${esc(t)}" aria-pressed="${flt.t===t}"><span>${esc(t)}${x.n?`<small>${x.n.toLocaleString('ko-KR')}${x.q}</small>`:''}</span><b class="${cls(x.v)}">${x.v?won(x.v):''}</b></button>`).join('')}</div>`:'')
+    +(who.length?`<hr><div class="scr fix">${who.map(([t,v])=>`<button class="ln pc" type="button" data-c="${esc(t)}" aria-pressed="${flt.c===t}">${face(t||'공',pic[t]?.img)}<span>${esc(t||'공통')}${pic[t]?.lv?`<small>Lv.${pic[t].lv}</small>`:''}</span><b class="${cls(v)}">${won(v)}</b></button>`).join('')}</div>`:''))}
+
+function setup(){const cache=NX.cache(),pic=faces(),has=st.chars.map(c=>c.t),mine=NX.key()?cache.chars.filter(c=>!has.includes(c.name)):[];
+  const cubes=[...new Set([...Object.values(st.a).flat().filter(a=>a[0].startsWith('cb:')).map(a=>a[0].slice(3)),...Object.keys(st.cube)])].sort();
+  const names=k=>`<div><section><h2>${SETS[k]}</h2>${st[k].map((x,i)=>`<div class="edit" data-k="${x.id}"><input data-ren="${k}" data-id="${esc(x.id)}" value="${esc(x.t)}" maxlength="${MAXN}" aria-label="${SETS[k]} 이름" autocomplete="off"><button class="ico" type="button" data-up="${k}" data-id="${esc(x.id)}" aria-label="${esc(x.t)} 위로"${i?'':' disabled style="visibility:hidden"'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button><button class="ico" type="button" data-del="${k}" data-id="${esc(x.id)}" aria-label="${esc(x.t)} 삭제">${X}</button>${k==='chars'&&pic[x.t]?.lv?`<small>Lv.${pic[x.t].lv} ${esc(pic[x.t].cls)} · ${esc(pic[x.t].world)}</small>`:''}</div>`).join('')}${st[k].length<MAXI?(k==='chars'&&mine.length?`<select id="mine" aria-label="넥슨 캐릭터 추가"><option value="">넥슨 캐릭터 추가</option>${mine.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} · Lv.${c.lv} ${esc(c.cls)} · ${esc(c.world)}</option>`).join('')}</select>`:'')+(k==='chars'?`<form class="nick" id="nick" data-k="nick"><input id="nn" maxlength="${MAXN}" placeholder="닉네임" aria-label="닉네임" autocomplete="off" spellcheck="false"><button class="wide" type="submit">추가</button></form>`:`<button class="wide" type="button" data-new="${k}">추가</button>`):''}</section></div>`;
+  const unit=(id,v,lab,attr='')=>`<label class="u"><input ${id} ${attr} value="${v||''}" inputmode="decimal" maxlength="8" placeholder="0" aria-label="${lab} 개당(만)" autocomplete="off">만</label>`;
+  paint($('set'),names('chars')+names('inc')+names('exp')+`<div><section><h2>${SOL}</h2><div class="pair"><span>개당</span>${unit('id="sol"',st.sol,SOL)}</div></section>
+<section><h2>넥슨 연동</h2>${NX.key()?`<div class="pair"><span>API 키 등록됨</span><button class="txt" type="button" id="unkey">지우기</button></div><div class="pair"><span>스타포스 MVP 할인</span><select id="mvp" aria-label="스타포스 MVP 할인">${[[0,'없음'],[3,'실버 3%'],[5,'골드 5%'],[10,'다이아 10%']].map(([v,t])=>`<option value="${v}"${v===st.mvp?' selected':''}>${t}</option>`).join('')}</select></div>`
+      :`<form id="keyf" class="set-key" data-k="key"><section><input id="key" type="password" placeholder="API 키" aria-label="넥슨 API 키" autocomplete="off" spellcheck="false"><button class="wide go" type="submit">연결</button><a class="wide" href="https://openapi.nexon.com/ko/my-application/" target="_blank" rel="noopener noreferrer">키 발급</a></section></form>`}<small>Data based on NEXON Open API</small></section>
+${cubes.length?`<section><h2>큐브 개당</h2>${cubes.map(t=>`<div class="pair"><span>${esc(t)}</span>${unit(`data-cube="${esc(t)}"`,st.cube[t],esc(t))}</div>`).join('')}</section>`:''}
+<section><h2>백업</h2><button class="wide" type="button" id="out">저장</button><button class="wide" type="button" id="in">열기</button></section></div>`)}
+
+// ── 날짜 팝업 ───────────────────────────────────────────────────────────
+function popup(){const list=rows(sel),pic=faces(),hid=rows(sel,1).length-list.length;
+  $('pd').textContent=`${+sel.slice(5,7)}월 ${+sel.slice(8)}일 ${'일월화수목금토'[dow(sel)]}${small.matches?'':'요일'}`;
+  if(document.activeElement!==$('ev'))$('ev').value=memo(sel);
+  const n=sum(list,1)+sum(list,-1);$('pn').textContent=list.length?won(n):'';$('pn').className=cls(n);
+  const who=[...st.chars.map(c=>c.t),...(ch&&!st.chars.some(c=>c.t===ch)?[ch]:[])];
+  $('pw').hidden=!who.length;paint($('pw'),['',...who].map(t=>`<button class="chip" type="button" data-ch="${esc(t)}" aria-pressed="${ch===t}">${pic[t]?.img?face(t,pic[t].img):''}${esc(t||'공통')}</button>`).join(''));
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===$('pop').dataset.tab));
+  document.querySelectorAll('.col').forEach(f=>{const s=+f.dataset.s,w=s>0?'수입':'지출',mine=list.filter(r=>r.v?r.v*s>0:r.auto?.startsWith('bs')?s>0:s<0),t=sum(mine,s),on=edit&&edit.s===s,names=(s>0?st.inc:st.exp).map(x=>x.t),cur=f.elements.what?.value,keep=names.includes(cur)||cur===f.dataset.old?cur:''; // 목록에 없는 항목은 고치는 동안만 보인다
+    paint(f,`<h2>${w}<b class="${cls(t)}">${t?won(t):''}</b></h2>
+<div class="f"><select name="what" aria-label="${w} 항목">${opts(names,keep)||'<option>기타</option>'}</select><label class="u"><input name="meso" maxlength="16" placeholder="메소" aria-label="${w} 메소(억)" autocomplete="off">억</label></div>
+<div class="f s"><label for="cnt${s}">${SOL}</label><label class="u"><input id="cnt${s}" name="cnt" inputmode="numeric" maxlength="6" placeholder="0" aria-label="${w} 조각 개수" autocomplete="off">개</label><label class="u"><input name="unit" inputmode="decimal" maxlength="8" placeholder="개당" aria-label="${w} 조각 개당(만)" autocomplete="off">만</label></div>
+<button class="ok" type="submit">${on?'수정':'추가'}<span></span></button>
+<ul class="ents">${mine.map(r=>`<li${on&&edit.i===r.i?' data-on':''}>${r.auto?'<div class="ent">':`<button class="ent" type="button" data-ed="${r.i}">`}<span>${esc(r.t)}${r.n?`<small>${r.n.toLocaleString('ko-KR')}${r.q}</small>`:''}${r.c?`<small>${esc(r.c)}</small>`:''}${r.u?`<small>금액 미확인 ${r.u}${r.q}</small>`:''}${r.auto?'<small>자동</small>':''}</span><b class="${cls(r.v)}">${r.v?won(r.v,full):''}</b>${r.auto?'</div>':'</button>'}<button class="ico" type="button" ${r.auto?`data-hide="${esc(r.auto)}"`:`data-rm="${r.i}"`} aria-label="${esc(r.t)} 삭제">${X}</button></li>`).join('')}</ul>${s<0&&hid?`<button class="back" type="button" id="back">지운 자동 기록 ${hid} 되돌리기</button>`:''}`);
+    preview(f)});
+  const ev=ends(sel);$('evs').hidden=!ev.length;paint($('evs'),ev.map(e=>{const t=esc(e.t)+(e.s===sel?'':' 종료');return e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener noreferrer">${t}</a>`:`<span>${t}</span>`}).join(''))}
+
+// 입력칸 → 기록. 잘못된 칸이 있으면 그 칸을 돌려준다
+function read(f){const s=+f.dataset.s,{what,meso,cnt,unit}=f.elements,out=[],n=cnt.value.trim(),u=unit.value.trim();
+  if(meso.value.trim()){const v=parse(meso.value);if(!v)return {bad:meso,msg:'금액 확인'};out.push([what.value||'기타',v*s,ch])}
+  if(n){if(!/^\d+$/.test(n)||!+n)return {bad:cnt,msg:'조각 개수 확인'};const v=/^(\d+\.?\d*|\.\d+)$/.test(u)?Math.round(+n*u):0;if(!v||v>MAXV)return {bad:unit,msg:'조각 개당 값 확인'};out.push([SOL,v*s,ch,+n])}
+  return out.length?{out}:{bad:meso,msg:'금액 확인'}}
+function preview(f){const r=read(f),v=r.out?r.out.reduce((t,e)=>t+e[1],0):0;f.querySelector('.ok span').textContent=v?won(v,full):''}
+function reset(f){delete f.dataset.old;f.elements.meso.value=f.elements.cnt.value='';f.elements.unit.value=st.sol||'';preview(f)}
+const forms=()=>[...document.querySelectorAll('.col')],fine=!matchMedia('(pointer:coarse)').matches;
+function open(k){if(k!==sel){sel=k;edit=null}
+  const p=$('pop');if(!p.open)p.showModal();popup();
+  // 같은 날을 다시 열면 적다 만 값을 남겨 둔다
+  if(p.dataset.day!==k){p.dataset.day=k;forms().forEach(reset)}
+  if(fine)forms().find(f=>f.offsetParent)?.elements.meso.focus()}
+function put(k,e){if(e.length)st.d[k]={e};else delete st.d[k];save()}
+// 기록을 입력칸으로 되돌린다
+function refill(f,e){reset(f);ch=e[2]||'';if(e[0]===SOL&&e[3]){f.elements.cnt.value=e[3];f.elements.unit.value=+(Math.abs(e[1])/e[3]).toFixed(4)}
+  else{const i=f.elements.what;if(![...i.options].some(o=>o.value===e[0]))i.add(new Option(e[0],e[0]));i.value=f.dataset.old=e[0];f.elements.meso.value=Math.abs(e[1])/EOK}}
+
+// ── 넥슨에서 가져오기 ─────────────────────────────────────────────────────
+async function sync(){
+  if(job){job.abort();return}
+  if(!NX.key()){view='set';render();$('key').focus();return}
+  const me=job=new AbortController,signal=me.signal,opt={mvp:st.mvp};let done=0,all=0;
+  const step=n=>{done+=n;$('sl').textContent=`${Math.min(done,all)}/${all}`};
+  $('sl').textContent='연결 중';head();
+  try{
+    const list=await NX.roster(signal),names=st.chars.map(c=>c.t),mine=list.filter(c=>names.includes(c.name));
+    // 보스: 지난주 목요일부터. 하루가 다 지난 날의 답은 저장해 두고 다시 묻지 않는다
+    const t0=today(),from=plus(NX.week(t0),-7),span=Array.from({length:(ms(t0)-ms(from))/DAY+1},(_,i)=>plus(from,i)),over=k=>ms(k)+DAY-KST+36e5<Date.now();
+    const cache=NX.cache(),old=cache.bs||{},bs={};for(const c of mine)bs[c.name]=Object.fromEntries(Object.entries(old[c.name]||{}).filter(([k])=>k>=from));
+    const ask=mine.flatMap(c=>span.filter(k=>bs[c.name][k]===undefined).map(k=>[c,k]));
+    // 강화 기록: 보고 있는 달에서 아직 다 못 가져온 날. 최근 날부터
+    const m=view==='cal'||view==='list'?mon:t0.slice(0,7),first=m+'-01',due=m<'2025-04'?[]:Array.from({length:31},(_,i)=>plus(first,i)).filter(k=>k.startsWith(m)&&k<=t0&&!st.s[k]).reverse();
+    all=ask.length+due.length+mine.length+1;step(0);
+    await NX.events(signal);step(1);
+    const {lv}=await NX.looks(names,t0,signal);step(mine.length);render();
+    const again=[];
+    for(const k of due){const r=await NX.history(k,lv,opt,signal);if(r.auto.some(a=>a[0]==='sf'&&a[4]))again.push([k,r.raw]);
+      keep(k,r.auto,'bs');if(over(k))st.s[k]=1;save();step(1);if(view!=='set')render()}
+    // 나중에 레벨을 알게 된 장비가 있으면 비용을 다시 센다
+    for(const [k,raw] of again)keep(k,NX.fold(raw,lv,opt),'bs');
+    for(const [c,k] of ask){const b=arr((await NX.boss(c.ocid,k,signal))?.boss_contents);
+      bs[c.name][k]=b.length?b.filter(b=>NX.flag(b.complete_flag)).map(b=>({content_name:b.content_name,difficulty:b.difficulty,cycle:b.cycle,complete_flag:'true'})):0;step(1)} // 0: 접속하지 않아 자료가 없는 날
+    const party=arr(ledger()),of=(n,b)=>Math.max(1,party.find(c=>c?.name===n)?.pick?.[b]?.n|0);
+    const got=NX.clears(mine.flatMap(c=>span.filter(k=>bs[c.name][k]).map(k=>({day:k,name:c.name,acc:c.acc,world:c.world,boss:bs[c.name][k]}))),of);
+    for(const k of span)keep(k,got.filter(g=>g[0]===k).map(g=>g[1]),0,mine.map(c=>c.name));
+    for(const n in bs)for(const k in bs[n])if(!over(k))delete bs[n][k];
+    NX.setCache({...NX.cache(),lv,bs});save();last=Date.now()}
+  catch(e){if(e.name!=='AbortError'){MS.toast(e instanceof NX.ApiError?e.message:'불러오기 실패',true);if(!(e instanceof NX.ApiError))console.error(e)}}
+  finally{if(job===me)job=null;render()}}
+// 그날 자동 기록을 새것으로 바꾼다. 강화 기록을 바꿀 때는 보스를, 보스를 바꿀 때는 강화 기록과 이번에 묻지 않은 캐릭터를 남긴다
+function keep(k,add,stay,names){const a=[...(st.a[k]||[]).filter(x=>stay?x[0]===stay:x[0]!=='bs'||!names.includes(x[1])),...add];if(a.length)st.a[k]=a;else delete st.a[k]}
+
+function left(){const m=Math.floor((ms(NX.week(now))+7*DAY-KST-Date.now())/6e4),d=Math.floor(m/1440);paint($('when'),`주간 초기화 <b>${d?d+'일 ':''}${Math.floor(m/60)%24}시간 ${m%60}분</b>`)}
+
+// 닉네임으로 레벨·직업·외형을 찾는다. 없는 닉네임이면 이름만 쓴다
+async function link(c,say){if(!NX.relay)return;const t=c.t;
+  try{const r=await NX.lookup(t),i=st.chars.find(x=>x.id===c.id);if(!i||i.t!==t)return;
+    if(r){i.nx=1;const k=NX.cache();k.pub[t]={...r,at:now};NX.setCache(k);if(say)MS.toast(`${t} Lv.${r.lv} ${r.cls}`)}
+    else{delete i.nx;if(say)MS.toast('넥슨에 없는 닉네임',true)}
+    save();render()}
+  catch(e){if(say)MS.toast(e.message,true)}}
+
+// ── 누르기 ────────────────────────────────────────────────────────────
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,tr[data-d],tr[data-m]');if(!b||!b.closest('.app,.pop'))return;const D=b.dataset,{id}=D;
+  if(D.d){open(D.d);return}
+  if(D.m){mon=D.m;view='cal'}
+  else if(D.v)view=D.v;
+  else if(D.go)mon=D.go==='0'?now.slice(0,7):shift(mon,+D.go);
+  else if(D.off)flt[D.off]=null;
+  else if(D.t!==undefined)flt.t=flt.t===D.t?null:D.t;
+  else if(D.c!==undefined)flt.c=flt.c===D.c?null:D.c;
+  // 팝업
+  else if(D.day){const k=plus(sel,+D.day);mon=k.slice(0,7);render();open(k);return}
+  else if(D.tab){$('pop').dataset.tab=D.tab}
+  else if(D.ch!==undefined)ch=D.ch;
+  else if(D.ed){const f=b.closest('form'),s=+f.dataset.s,i=+D.ed;if(edit&&edit.s===s&&edit.i===i){edit=null;reset(f)}else{edit={s,i};refill(f,st.d[sel].e[i])}}
+  else if(D.rm){const a=st.d[sel].e,[g]=a.splice(+D.rm,1);put(sel,a);edit=null;refill(b.closest('form'),g)} // 지운 기록은 입력칸에 남겨 바로 되돌릴 수 있게
+  else if(D.hide){(st.x[sel]??=[]).push(D.hide);save()}
+  else if(b.id==='back'){delete st.x[sel];save()}
+  else if(b.id==='px'){$('pop').close();return}
+  // 설정
+  else if(D.del){st[D.del]=st[D.del].filter(i=>i.id!==id);save()}
+  else if(D.up){const a=st[D.up],i=a.findIndex(x=>x.id===id);if(i>0)[a[i-1],a[i]]=[a[i],a[i-1]];save();render();document.querySelector(`[data-up][data-id="${CSS.escape(id)}"]:not([disabled])`)?.focus();return}
+  else if(D.new){const k=D.new,has=st[k].map(x=>x.t);let n=1;while(has.includes('새 이름 '+n))n++;const i=mk('새 이름 '+n);st[k].push(i);save();render();const x=document.querySelector(`[data-ren][data-id="${i.id}"]`);x.focus();x.select();return}
+  else if(b.id==='unkey'){job?.abort();NX.setKey('');last=0}
+  else if(b.id==='sync'){sync();return}
+  else if(b.id==='out'){backup();return}
+  else if(b.id==='in'){$('file').click();return}
+  else return;
+  render()});
+
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+  if(f.id==='nick'){const t=str($('nn').value);if(!t){$('nn').focus();return}if(st.chars.some(c=>c.t===t)){MS.toast('같은 이름 있음',true);return}
+    const c=mk(t);st.chars.push(c);save();$('nn').value='';render();$('nn')?.focus();link(c,1);return}
+  if(f.id==='keyf'){const k=$('key').value.trim();if(!/^[\w-]{20,}$/.test(k)){MS.toast('API 키 확인',true);return}NX.setKey(k);render();sync();return}
+  const r=read(f),s=+f.dataset.s,a=[...(st.d[sel]?.e||[])];
+  if(r.bad){MS.toast(r.msg,true);r.bad.focus();return}
+  if(a.length+r.out.length-(edit?1:0)>MAXE){MS.toast(`하루 ${MAXE}개까지`,true);return}
+  if(!st.sol&&f.elements.cnt.value.trim()){st.sol=+f.elements.unit.value;forms().forEach(x=>{x.elements.unit.value||=st.sol})} // 처음 적은 개당 값을 기본값으로
+  if(edit&&edit.s===s)a.splice(edit.i,1,...r.out);else a.push(...r.out);
+  edit=null;put(sel,a);reset(f);render();if(fine)f.elements.meso.focus()});
+
+document.addEventListener('input',e=>{const f=e.target.closest('.col');if(f){if(e.target.name==='cnt')e.target.value=e.target.value.replace(/\D/g,'');preview(f)}});
+
+document.addEventListener('change',e=>{const x=e.target,{ren,id,cube}=x.dataset;
+  if(ren){const i=st[ren].find(a=>a.id===id),old=i.t,t=str(x.value);
+    if(t&&t!==old){if(st[ren].some(a=>a.t===t))MS.toast('같은 이름 있음',true);else{i.t=t;
+      for(const v of Object.values(st.d))for(const a of v.e){if(ren==='chars'){if(a[2]===old)a[2]=t}else if(a[0]===old&&a[1]*(ren==='inc'?1:-1)>0)a[0]=t}
+      if(ren==='chars'){if(ch===old)ch=t;if(flt.c===old)flt.c=t;if(i.nx)link(i,1)}else if(flt.t===old)flt.t=t;
+      save()}}
+    x.value=i.t}
+  else if(x.id==='sol'||cube){const v=/^(\d+\.?\d*|\.\d+)$/.test(x.value.trim())?price(+x.value):0;if(cube){if(v)st.cube[cube]=v;else delete st.cube[cube]}else{st.sol=v;forms().forEach(f=>{if(f.elements.unit)f.elements.unit.value=v||''})}x.value=v||'';save()}
+  else if(x.id==='mvp'){st.mvp=+x.value;st.s={};save()} // 할인이 바뀌면 다음에 불러올 때 비용을 다시 센다
+  else if(x.id==='mine'){if(x.value){st.chars.push(mk(x.value));save()}x.value=''}
+  else if(x.id==='ev'){const t=str(x.value);if(t===(EV[sel]||''))delete st.v[sel];else st.v[sel]=t;save()}
+  else if(x.id==='file'){restore(x);return}
+  else return;
+  render()});
+
+document.addEventListener('keydown',e=>{const x=e.target;
+  if(e.key==='Enter'&&(x.dataset?.ren||x.dataset?.cube||['ev','sol'].includes(x.id))){e.preventDefault();x.blur();return}
+  // 달력 칸은 화살표로 옮겨 다닌다
+  const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!n||!x.matches?.('.d'))return;e.preventDefault();
+  const k=plus(x.dataset.d,n);if(!k.startsWith(mon)){mon=k.slice(0,7);render()}document.querySelector(`.d[data-d="${k}"]`)?.focus()});
+
+const pop=$('pop');
+pop.addEventListener('pointerdown',e=>{pop.dataset.out=e.target===pop?1:''});
+pop.addEventListener('click',e=>{if(e.target===pop&&pop.dataset.out)pop.close()});
+pop.addEventListener('close',()=>{edit=null;document.querySelector(`.d[data-d="${sel}"]`)?.focus({preventScroll:true})});
+
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'mesaem-calendar',...st})],{type:'application/json'}));a.download=`메샘-가계부-${now}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+async function restore(x){const f=x.files[0];x.value='';if(!f)return;
+  let o=null;try{o=JSON.parse(await f.text())}catch(e){}
+  if(!o||o.app!=='mesaem-calendar'){MS.toast('가계부 백업 파일 아님',true);return}
+  const n=clean(o),k=new Set([...Object.keys(n.d),...Object.keys(n.a)]).size;
+  if(days().length&&!confirm(`지금 기록 ${days().length}일 → 백업 ${k}일로 바꾸기`))return;
+  st=n;save();render();MS.toast(`${k}일 불러옴`)}
+
+MS.themeButton($('theme'));
+// 다른 탭에서 고치면 따라간다. 자정이 지나면 오늘을 옮긴다
+addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
+setInterval(()=>{const t=today();if(t!==now){if(mon===now.slice(0,7))mon=t.slice(0,7);now=t;render()}else left()},15000);
+window.CAL={shift,clean,won,full,num,short,parse,rows,sync,get st(){return st},get busy(){return !!job}};
+if(!localStorage.getItem(KEY))save();
+render();popup();
+if(NX.key()&&navigator.onLine)sync();
+if(navigator.onLine)for(const c of st.chars)if(c.nx&&NX.cache().pub[c.t]?.at!==now)link(c); // 하루에 한 번 새로 받는다
+}
+</script>
+</body>
+</html>
