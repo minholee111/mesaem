@@ -99,6 +99,13 @@ td:nth-child(2){max-width:0;width:99%;overflow:hidden;text-overflow:ellipsis}
 td small{display:none;color:var(--mut);margin-left:6px}
 td.r{font-weight:700}td.q{color:var(--mut);font-weight:400}
 .months td,.months th{width:20%}
+/* 항목을 고르면 왼쪽은 장비별, 오른쪽은 날짜별 */
+.pane.two{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);overflow:hidden}
+.two>div{overflow:auto}.two>div+div{border-left:1px solid var(--line)}
+.two :is(th,td){padding-inline:10px;font-size:14px}.by tbody tr{cursor:default}
+.by td:nth-child(2){max-width:none;width:auto}
+.by td:first-child{max-width:0;width:99%;overflow:hidden;text-overflow:ellipsis}
+.by td:first-child small,.list small.g,td small.un{display:inline}td small{font-weight:400;font-size:13px}td small.un{margin:0 7px 0 0}
 
 /* 설정 */
 .set{display:grid;grid-template:minmax(0,1fr)/repeat(4,minmax(0,1fr));gap:1px;background:var(--line);overflow:hidden}
@@ -189,6 +196,8 @@ button.ent:hover{background:var(--paper)}
 .ent small{display:inline-block;color:var(--mut);font-size:13px;margin-left:5px}
 .ent b{white-space:nowrap}
 .ents .ico{width:32px;height:34px}
+.ents li:has(.in-ent){flex-wrap:wrap}.in-ent{flex:0 0 100%;padding:0 36px 7px 18px;font-size:13.5px}
+.in-ent li{border:0!important;justify-content:space-between;gap:8px;padding:2px 0}.in-ent small{color:var(--mut);margin-left:5px}.in-ent b{white-space:nowrap}
 .back{border:0;background:none;color:var(--mut);font-size:13.5px;padding:7px 8px;text-decoration:underline;text-underline-offset:3px}
 .evs{display:flex;flex-wrap:wrap;gap:3px 16px;padding:9px 18px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut);max-height:58px;overflow:auto}
 .evs a{color:inherit;text-underline-offset:3px}
@@ -196,6 +205,7 @@ button.ent:hover{background:var(--paper)}
 @media (min-width:1001px) and (max-width:1240px){
   .app{grid-template-columns:minmax(0,1fr) 250px}.side{padding-inline:14px}.head{gap:6px;padding-inline:8px}.mon b{min-width:88px;font-size:22px}
   .view button,.txt{padding-inline:8px}.view button[aria-pressed=true]::after{inset-inline:8px}.nx>span{display:none}.d{padding:5px 7px;font-size:13px}.d .ev{font-size:11.5px}
+  .two .list :is(td,th):nth-child(3){display:none}.two .by td:first-child,.two .list td:nth-child(2){white-space:normal}
   .set>div{padding:11px}.pair .u,.pair select{flex:1 1 84px}
 }
 @media (min-width:1001px) and (max-height:760px){
@@ -224,6 +234,8 @@ button.ent:hover{background:var(--paper)}
   th,td{padding:10px 9px;font-size:14.5px}
   .months td,.months th{padding-inline:7px;font-size:13.5px}
   /* 목록: 캐릭터와 수량은 항목 옆에 */
+  .pane.two{display:block;overflow:visible}.two>div{overflow:visible}.two>div+div{border-left:0;border-top:8px solid var(--paper)}
+  .by td:first-child{white-space:normal}
   .list td small{display:inline-block}.list :is(td,th):is(:nth-child(3),:nth-child(4)){display:none}.list td:nth-child(2){white-space:normal}
   .head:has(.mon[hidden]) .view{order:0;width:auto;flex:1}
   .set{grid-template:none/1fr}.set>div{overflow:visible}
@@ -291,7 +303,8 @@ button.ent:hover{background:var(--paper)}
 <script>
 {
 // 저장: d[날짜].e=[[항목,금액(만),캐릭터,조각 개수]]  직접 적은 기록
-//       a[날짜]=[[종류,캐릭터,금액(만),횟수,금액 모르는 횟수]]  넥슨에서 가져온 기록.  x[날짜]=숨긴 자동 기록.  s[날짜]=1 다 가져온 날
+//       a[날짜]=[[종류,캐릭터,금액(만),횟수,금액 모르는 횟수,내역]]  넥슨에서 가져온 기록(내역은 nexon.js의 fold).  x[날짜]=숨긴 자동 기록
+//       s[날짜]=2 다 가져온 날 (1은 내역 없이 가져온 날이라 다시 가져온다)
 //       chars[].nx=1: 닉네임으로 찾은 캐릭터.  v[날짜]=메모.  sol=조각 개당 값(만), cube[큐브]=개당 값(만), mvp=스타포스 할인(%)
 // 기록은 이름으로 저장한다. 설정에서 이름을 바꾸면 지난 기록도 바꾸고, 지우면 지난 기록은 남긴다
 const KEY='calendar-v1',LEDGER='boss-ledger-v1',DAY=864e5,KST=9*36e5,EOK=10000,MAXV=99999*EOK,MAXI=20,MAXN=20,MAXE=50;
@@ -327,9 +340,10 @@ function clean(o){o=obj(o);
   for(const [k,v] of Object.entries(obj(o.cube)))if(price(v)&&str(k,30))r.cube[str(k,30)]=v;
   const days=(from,f)=>{for(const [k,v] of Object.entries(obj(from)))if(okDay(k))f(k,v)},int=n=>Number.isSafeInteger(n)&&Math.abs(n)<=MAXV;
   days(o.d,(k,v)=>{const e=arr(obj(v).e).filter(x=>Array.isArray(x)&&str(x[0])&&int(x[1])&&x[1]).slice(0,MAXE).map(x=>[str(x[0]),x[1],str(x[2]),...(int(x[3])&&x[3]>0?[x[3]]:[])]);if(e.length)r.d[k]={e}});
-  days(o.a,(k,v)=>{const a=arr(v).filter(x=>Array.isArray(x)&&(AUTO[x[0]]||/^cb:./.test(x[0]))&&int(x[2])&&int(x[3])&&x[3]>0).map(x=>[str(x[0],33),str(x[1]),x[2],x[3],int(x[4])?x[4]:0]);if(a.length)r.a[k]=a});
+  days(o.a,(k,v)=>{const a=arr(v).filter(x=>Array.isArray(x)&&(AUTO[x[0]]||/^cb:./.test(x[0]))&&int(x[2])&&int(x[3])&&x[3]>0).map(x=>[str(x[0],33),str(x[1]),x[2],x[3],int(x[4])?x[4]:0,
+    arr(x[5]).filter(d=>Array.isArray(d)&&int(d[2])&&int(d[3])).map(d=>[str(d[0],40),Array.isArray(d[1])?[0,1,2].map(i=>d[1][i]|0):str(d[1]),d[2],d[3],int(d[4])?d[4]:0])]);if(a.length)r.a[k]=a});
   days(o.x,(k,v)=>{const a=arr(v).filter(x=>typeof x==='string').map(x=>x.slice(0,60));if(a.length)r.x[k]=a});
-  days(o.s,k=>{r.s[k]=1});
+  days(o.s,(k,v)=>{r.s[k]=v===2?2:1});
   days(o.v,(k,v)=>{if(typeof v==='string'&&(str(v)||EV[k]))r.v[k]=str(v)});
   return r}
 let st;
@@ -338,15 +352,18 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){MS.toa
 load();
 
 const small=matchMedia('(max-width:1000px)');small.addEventListener('change',()=>render());
-let now=today(),mon=now.slice(0,7),view='cal',flt={c:null,t:null},sel=now,ch='',edit=null,job=null,last=0;
+let now=today(),mon=now.slice(0,7),view='cal',from='',more='',flt={c:null,t:null},sel=now,ch='',edit=null,job=null,last=0;
 
 // 하루의 기록: 직접 적은 것 + 넥슨에서 가져온 것(숨긴 것 빼고)
 function rows(k,all){const hide=st.x[k]||[];
   return [...(st.d[k]?.e||[]).map((e,i)=>({t:e[0],v:e[1],c:e[2]||'',n:e[3]||0,q:'개',i})),
-    ...(st.a[k]||[]).map(([kind,c,v,n,u])=>{const cube=kind.startsWith('cb:')&&kind.slice(3);return {t:cube||AUTO[kind],v:cube?-Math.round((st.cube[cube]||0)*n):v,c,n,u,q:cube||kind==='bs'?'개':'회',auto:kind+'\n'+c}}).filter(r=>all||!hide.includes(r.auto))]}
+    ...(st.a[k]||[]).map(([kind,c,v,n,u,D])=>{const cube=kind.startsWith('cb:')&&kind.slice(3),pay=(v,n)=>cube?-Math.round((st.cube[cube]||0)*n):v,q=cube||kind==='bs'?'개':'회';
+      return {t:cube||AUTO[kind],v:pay(v,n),c,n,u,q,auto:kind+'\n'+c,D:arr(D).map(([t,g,v,n,u])=>({t,g,v:pay(v,n),n,u,c,q}))}}).filter(r=>all||!hide.includes(r.auto))]}
 const pass=(r,skip)=>(skip==='c'||flt.c===null||r.c===flt.c)&&(skip==='t'||flt.t===null||r.t===flt.t);
 const sum=(a,s)=>a.reduce((t,r)=>r.v*s>0?t+r.v:t,0);
 const days=()=>[...new Set([...Object.keys(st.d),...Object.keys(st.a)])].sort();
+// 장비 옆에 붙는 말: 등급, 난이도, 스타포스는 '17→22성 파괴 1'
+const tag=g=>Array.isArray(g)?`${g[0]===g[1]?'':g[0]+'→'}${g[1]}성${g[2]?` 파괴 ${g[2]}`:''}`:g||'';
 const inView=()=>days().filter(k=>view==='all'||k.startsWith(mon)).flatMap(k=>rows(k).map(r=>({...r,k})));
 // 메모: 직접 적은 것 > 기본 일정 > 그날 끝나는 넥슨 이벤트
 // 이름 → 레벨·외형. 내 키로 받은 것이 우선
@@ -388,13 +405,22 @@ function grid(){const first=mon+'-01',lead=dow(first),len=(ms(shift(mon,1)+'-01'
   paint($('days'),'<i></i>'.repeat(lead)+Array.from({length:len},(_,i)=>{const k=plus(first,i),r=rows(k).filter(r=>pass(r)),a=sum(r,1),b=sum(r,-1),[t,mine]=label(k,ev);
     return `<button type="button" class="d${k===now?' today':k>now?' next':''}" data-d="${k}" data-w="${dow(k)}" aria-label="${+k.slice(5,7)}월 ${i+1}일${a?' 수입 '+num(a):''}${b?' 지출 '+num(b):''}${t?' '+esc(t):''}"><span class="t"><span class="n">${i+1}</span>${t?`<span class="ev${mine?' mine':''}">${esc(t)}</span>`:''}</span><span class="m">${a?`<span class="in">+${n(a)}</span>`:''}${b?`<span class="out">−${n(b)}</span>`:''}</span></button>`}).join('')+'<i></i>'.repeat((7-(lead+len)%7)%7))}
 
-function table(){const list=inView().filter(r=>pass(r));
-  if(view==='list'){let was='';
-    paint($('pane'),`<table class="list"><thead><tr><th>날짜</th><th>항목</th><th>캐릭터</th><th class="r">수량</th><th class="r">금액</th></tr></thead><tbody>${list.sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:b.v-a.v).map(r=>{const s=r.k===was;was=r.k;
-      return `<tr class="${s?'same':''}" data-d="${r.k}"><td>${s?'':`<button type="button" data-d="${r.k}">${+r.k.slice(8)}일 ${'일월화수목금토'[dow(r.k)]}</button>`}</td><td>${esc(r.t)}<small>${r.n?r.n.toLocaleString('ko-KR')+r.q+' ':''}${esc(r.c)}</small></td><td>${esc(r.c)}</td><td class="r q">${r.n?r.n.toLocaleString('ko-KR')+r.q:''}</td><td class="r ${cls(r.v)}">${r.v?won(r.v,full):''}</td></tr>`}).join('')}</tbody></table>`);return}
+const amount=r=>(r.u?`<small class="un">미확인 ${r.u}${r.q}</small>`:'')+(r.v?won(r.v,num):'');
+// 고른 항목을 장비(보스)별로 모은다. 스타포스는 처음 성부터 마지막 성까지
+function byItem(list){const m=new Map();
+  for(const r of list)for(const d of r.D?.length?r.D:[{...r,t:r.auto?'':'직접 입력'}]){const star=Array.isArray(d.g),id=[d.t,star?'':d.g,d.c].join('\n'),x=m.get(id);
+    if(!x){m.set(id,{...d,g:star?[...d.g]:d.g,n:d.n||0,u:d.u||0});continue}
+    x.v+=d.v;x.n+=d.n||0;x.u+=d.u||0;if(star){x.g[1]=d.g[1];x.g[2]+=d.g[2]}}
+  return `<div><table class="by"><thead><tr><th>${flt.t===AUTO.bs?'보스':'장비'}</th><th>캐릭터</th><th class="r">수량</th><th class="r">금액</th></tr></thead><tbody>${[...m.values()].sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)||b.n-a.n).map(r=>`<tr><td>${esc(r.t||'이름 없음')}<small>${esc(tag(r.g))}</small></td><td>${esc(r.c)}</td><td class="r q">${r.n?r.n.toLocaleString('ko-KR')+r.q:''}</td><td class="r ${cls(r.v)}">${amount(r)}</td></tr>`).join('')}</tbody></table></div>`}
+
+function table(){let list=inView().filter(r=>pass(r));
+  const deep=flt.t!==null&&list.some(r=>r.D?.length),by=deep?byItem(list):'';$('pane').classList.toggle('two',deep);
+  if(view==='list'){let was='';if(deep)list=list.flatMap(r=>r.D?.length?r.D.map(d=>({...d,k:r.k})):[r]);
+    paint($('pane'),by+`<div><table class="list"><thead><tr><th>날짜</th><th>${deep?flt.t===AUTO.bs?'보스':'장비':'항목'}</th><th>캐릭터</th><th class="r">수량</th><th class="r">금액</th></tr></thead><tbody>${list.sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:deep?Math.abs(b.v)-Math.abs(a.v):b.v-a.v).map(r=>{const s=r.k===was;was=r.k;
+      return `<tr class="${s?'same':''}" data-d="${r.k}"><td>${s?'':`<button type="button" data-d="${r.k}">${+r.k.slice(8)}일 ${'일월화수목금토'[dow(r.k)]}</button>`}</td><td>${esc(r.t)}${r.g?`<small class="g">${esc(tag(r.g))}</small>`:''}<small>${r.n?r.n.toLocaleString('ko-KR')+r.q+' ':''}${esc(r.c)}</small></td><td>${esc(r.c)}</td><td class="r q">${r.n?r.n.toLocaleString('ko-KR')+r.q:''}</td><td class="r ${cls(r.v)}">${deep?amount(r):r.v?won(r.v,full):''}</td></tr>`}).join('')}</tbody></table></div>`);return}
   const m=new Map();for(const r of list){const k=r.k.slice(0,7),x=m.get(k)||m.set(k,[0,0]).get(k);x[r.v>0?0:1]+=r.v}
   let t=0;const out=[...m].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,[a,b]])=>{t+=a+b;return `<tr data-m="${k}"><td><button type="button" data-m="${k}">${k.replace('-','.')}</button></td><td class="r in">${won(a)}</td><td class="r out">${won(b)}</td><td class="r">${won(a+b)}</td><td class="r q">${won(t)}</td></tr>`});
-  paint($('pane'),`<table class="months"><thead><tr><th>월</th><th class="r">수입</th><th class="r">지출</th><th class="r">남은 메소</th><th class="r">누적</th></tr></thead><tbody>${out.reverse().join('')}</tbody></table>`)}
+  paint($('pane'),by+`<div><table class="months"><thead><tr><th>월</th><th class="r">수입</th><th class="r">지출</th><th class="r">남은 메소</th><th class="r">누적</th></tr></thead><tbody>${out.reverse().join('')}</tbody></table></div>`)}
 
 function side(){const all=inView(),list=all.filter(r=>pass(r)),I=sum(list,1),O=sum(list,-1),top=Math.max(I,-O,1),pic=faces();
   // 항목은 고른 캐릭터 안에서, 캐릭터는 고른 항목 안에서 센다
@@ -430,7 +456,7 @@ function popup(){const list=rows(sel),pic=faces(),hid=rows(sel,1).length-list.le
 <div class="f"><select name="what" aria-label="${w} 항목">${opts(names,keep)||'<option>기타</option>'}</select><label class="u"><input name="meso" maxlength="16" placeholder="메소" aria-label="${w} 메소(억)" autocomplete="off">억</label></div>
 <div class="f s"><label for="cnt${s}">${SOL}</label><label class="u"><input id="cnt${s}" name="cnt" inputmode="numeric" maxlength="6" placeholder="0" aria-label="${w} 조각 개수" autocomplete="off">개</label><label class="u"><input name="unit" inputmode="decimal" maxlength="8" placeholder="개당" aria-label="${w} 조각 개당(만)" autocomplete="off">만</label></div>
 <button class="ok" type="submit">${on?'수정':'추가'}<span></span></button>
-<ul class="ents">${mine.map(r=>`<li${on&&edit.i===r.i?' data-on':''}>${r.auto?'<div class="ent">':`<button class="ent" type="button" data-ed="${r.i}">`}<span>${esc(r.t)}${r.n?`<small>${r.n.toLocaleString('ko-KR')}${r.q}</small>`:''}${r.c?`<small>${esc(r.c)}</small>`:''}${r.u?`<small>금액 미확인 ${r.u}${r.q}</small>`:''}${r.auto?'<small>자동</small>':''}</span><b class="${cls(r.v)}">${r.v?won(r.v,full):''}</b>${r.auto?'</div>':'</button>'}<button class="ico" type="button" ${r.auto?`data-hide="${esc(r.auto)}"`:`data-rm="${r.i}"`} aria-label="${esc(r.t)} 삭제">${X}</button></li>`).join('')}</ul>${s<0&&hid?`<button class="back" type="button" id="back">지운 자동 기록 ${hid} 되돌리기</button>`:''}`);
+<ul class="ents">${mine.map(r=>`<li${on&&edit.i===r.i?' data-on':''}>${r.auto?`<button class="ent" type="button" data-more="${esc(r.auto)}" aria-expanded="${more===r.auto}">`:`<button class="ent" type="button" data-ed="${r.i}">`}<span>${esc(r.t)}${r.n?`<small>${r.n.toLocaleString('ko-KR')}${r.q}</small>`:''}${r.c?`<small>${esc(r.c)}</small>`:''}${r.u?`<small>금액 미확인 ${r.u}${r.q}</small>`:''}${r.auto?'<small>자동</small>':''}</span><b class="${cls(r.v)}">${r.v?won(r.v,full):''}</b></button><button class="ico" type="button" ${r.auto?`data-hide="${esc(r.auto)}"`:`data-rm="${r.i}"`} aria-label="${esc(r.t)} 삭제">${X}</button>${r.auto&&more===r.auto?`<ul class="in-ent">${r.D.map(d=>`<li><span>${esc(d.t)}<small>${esc(tag(d.g))}</small><small>${d.n}${d.q}</small></span><b class="${cls(d.v)}">${amount(d)}</b></li>`).join('')}</ul>`:''}</li>`).join('')}</ul>${s<0&&hid?`<button class="back" type="button" id="back">지운 자동 기록 ${hid} 되돌리기</button>`:''}`);
     preview(f)});
   const ev=ends(sel);$('evs').hidden=!ev.length;paint($('evs'),ev.map(e=>{const t=esc(e.t)+(e.s===sel?'':' 종료');return e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener noreferrer">${t}</a>`:`<span>${t}</span>`}).join(''))}
 
@@ -442,7 +468,7 @@ function read(f){const s=+f.dataset.s,{what,meso,cnt,unit}=f.elements,out=[],n=c
 function preview(f){const r=read(f),v=r.out?r.out.reduce((t,e)=>t+e[1],0):0;f.querySelector('.ok span').textContent=v?won(v,full):''}
 function reset(f){delete f.dataset.old;f.elements.meso.value=f.elements.cnt.value='';f.elements.unit.value=st.sol||'';preview(f)}
 const forms=()=>[...document.querySelectorAll('.col')],fine=!matchMedia('(pointer:coarse)').matches;
-function open(k){if(k!==sel){sel=k;edit=null}
+function open(k){if(k!==sel){sel=k;edit=null;more=''}
   const p=$('pop');if(!p.open)p.showModal();popup();
   // 같은 날을 다시 열면 적다 만 값을 남겨 둔다
   if(p.dataset.day!==k){p.dataset.day=k;forms().forEach(reset)}
@@ -466,13 +492,13 @@ async function sync(){
     const cache=NX.cache(),old=cache.bs||{},bs={};for(const c of mine)bs[c.name]=Object.fromEntries(Object.entries(old[c.name]||{}).filter(([k])=>k>=from));
     const ask=mine.flatMap(c=>span.filter(k=>bs[c.name][k]===undefined).map(k=>[c,k]));
     // 강화 기록: 보고 있는 달에서 아직 다 못 가져온 날. 최근 날부터
-    const m=view==='cal'||view==='list'?mon:t0.slice(0,7),first=m+'-01',due=m<'2025-04'?[]:Array.from({length:31},(_,i)=>plus(first,i)).filter(k=>k.startsWith(m)&&k<=t0&&!st.s[k]).reverse();
+    const m=view==='cal'||view==='list'?mon:t0.slice(0,7),first=m+'-01',due=m<'2025-04'?[]:Array.from({length:31},(_,i)=>plus(first,i)).filter(k=>k.startsWith(m)&&k<=t0&&st.s[k]!==2).reverse();
     all=ask.length+due.length+mine.length+1;step(0);
     await NX.events(signal);step(1);
     const {lv}=await NX.looks(names,t0,signal);step(mine.length);render();
     const again=[];
     for(const k of due){const r=await NX.history(k,lv,opt,signal);if(r.auto.some(a=>a[0]==='sf'&&a[4]))again.push([k,r.raw]);
-      keep(k,r.auto,'bs');if(over(k))st.s[k]=1;save();step(1);if(view!=='set')render()}
+      keep(k,r.auto,'bs');if(over(k))st.s[k]=2;save();step(1);if(view!=='set')render()}
     // 나중에 레벨을 알게 된 장비가 있으면 비용을 다시 센다
     for(const [k,raw] of again)keep(k,NX.fold(raw,lv,opt),'bs');
     for(const [c,k] of ask){const b=arr((await NX.boss(c.ocid,k,signal))?.boss_contents);
@@ -502,15 +528,18 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,tr[data-d],tr[data-m]');if(!b||!b.closest('.app,.pop'))return;const D=b.dataset,{id}=D;
   if(D.d){open(D.d);return}
   if(D.m){mon=D.m;view='cal'}
-  else if(D.v)view=D.v;
+  else if(D.v){view=D.v;from=''}
   else if(D.go)mon=D.go==='0'?now.slice(0,7):shift(mon,+D.go);
-  else if(D.off)flt[D.off]=null;
-  else if(D.t!==undefined)flt.t=flt.t===D.t?null:D.t;
+  else if(D.off==='t'||D.t!==undefined){ // 항목을 고르면 내역으로, 다시 누르면 보던 화면으로
+    if(D.off||flt.t===D.t){flt.t=null;if(view==='list'&&from)view=from;from=''}
+    else{flt.t=D.t;if(view==='cal'||view==='set'){from=view;view='list'}if(small.matches)document.querySelector('.cal').scrollIntoView()}}
+  else if(D.off)flt.c=null;
   else if(D.c!==undefined)flt.c=flt.c===D.c?null:D.c;
   // 팝업
   else if(D.day){const k=plus(sel,+D.day);mon=k.slice(0,7);render();open(k);return}
   else if(D.tab){$('pop').dataset.tab=D.tab}
   else if(D.ch!==undefined)ch=D.ch;
+  else if(D.more){more=more===D.more?'':D.more}
   else if(D.ed){const f=b.closest('form'),s=+f.dataset.s,i=+D.ed;if(edit&&edit.s===s&&edit.i===i){edit=null;reset(f)}else{edit={s,i};refill(f,st.d[sel].e[i])}}
   else if(D.rm){const a=st.d[sel].e,[g]=a.splice(+D.rm,1);put(sel,a);edit=null;refill(b.closest('form'),g)} // 지운 기록은 입력칸에 남겨 바로 되돌릴 수 있게
   else if(D.hide){(st.x[sel]??=[]).push(D.hide);save()}

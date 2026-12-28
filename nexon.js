@@ -71,19 +71,24 @@
   const SETS=[[/^(에테르넬|데스티니)/,250],[/^(아케인셰이드|제네시스|아스트라)/,200],[/^앱솔랩스/,160],[/^(파프니르|하이네스|이글아이|트릭스터|타일런트)/,150]];
   const levelOf=(name,known)=>known[name]||SETS.find(([r])=>r.test(name))?.[1]||0;
 
-  // ── 하루치 강화 기록 → [종류, 캐릭터, 금액(만), 횟수, 금액을 모르는 횟수] ───────
+  // ── 하루치 강화 기록 → [종류, 캐릭터, 금액(만), 횟수, 금액을 모르는 횟수, 내역] ───
+  // 내역은 [[장비, 등급, 금액(만), 횟수, 모르는 횟수]]. 스타포스는 등급 자리에 [시작 성, 끝 성, 파괴 수]
   async function pages(kind,day,signal){const out=[];let cursor='';
     do{const r=await get('/history/'+kind,cursor?{count:1000,cursor}:{count:1000,date:day},signal);out.push(...list(r?.[kind.replace('-','_')+'_history']));cursor=text(r?.next_cursor)}while(cursor&&out.length<20000);
     return out}
   function fold(raw,known,opt={}){
-    const m=new Map(),add=(k,c,v)=>{const id=k+'\n'+c,x=m.get(id)||m.set(id,[k,c,0,0,0]).get(id);x[3]++;if(v===null)x[4]++;else x[2]+=v};
+    const m=new Map(),add=(k,c,v,name,g)=>{const id=k+'\n'+c,x=m.get(id)||m.set(id,[k,c,0,0,0,new Map()]).get(id),star=Array.isArray(g),i=name+(star?'':'\n'+g),d=x[5].get(i)||x[5].set(i,[name,star?[g[0],g[1],0]:g,0,0,0]).get(i);
+      if(star){d[1][1]=g[1];d[1][2]+=g[2]}
+      for(const y of [x,d]){y[3]++;if(v===null)y[4]++;else y[2]+=v}};
+    const item=h=>text(h.target_item).slice(0,40),grade=(h,add)=>text(list(h[`before_${add}potential_option`]).find(x=>text(x?.grade))?.grade)||text(h[`${add}potential_option_grade`]);
     for(const h of [...raw.potential,...raw.cube])if(h.item_level&&text(h.target_item))known[text(h.target_item)]=+h.item_level;
-    for(const h of raw.starforce)if(!flag(h.upgrade_item))add( // 주문서·강화권은 메소가 들지 않는다
-      'sf',text(h.character_name),sfCost(h,levelOf(text(h.target_item),known),opt.mvp));
-    for(const h of raw.potential){const a=/에디/.test(text(h.potential_type));add(a?'ad':'pt',text(h.character_name),resetCost(h,a))}
-    for(const h of raw['soul-potential'])add('so',text(h.character_name),soulCost(h));
-    for(const h of raw.cube)add('cb:'+text(h.cube_type),text(h.character_name),0);
-    return [...m.values()].map(x=>[x[0],x[1],-Math.round(x[2]/1e4),x[3],x[4]])}
+    for(const h of [...raw.starforce].sort((a,b)=>text(a.date_create)<text(b.date_create)?-1:1))if(!flag(h.upgrade_item))add( // 주문서·강화권은 메소가 들지 않는다
+      'sf',text(h.character_name),sfCost(h,levelOf(text(h.target_item),known),opt.mvp),item(h),[+h.before_starforce_count||0,+h.after_starforce_count||0,/파괴/.test(text(h.item_upgrade_result))?1:0]);
+    for(const h of raw.potential){const a=/에디/.test(text(h.potential_type));add(a?'ad':'pt',text(h.character_name),resetCost(h,a),item(h),grade(h,a?'additional_':''))}
+    for(const h of raw['soul-potential'])add('so',text(h.character_name),soulCost(h),item(h),text(list(h.before_soul_potential_option).find(x=>text(x?.grade))?.grade)||text(h.soul_potential_grade));
+    for(const h of raw.cube)add('cb:'+text(h.cube_type),text(h.character_name),0,item(h),grade(h,/에디/.test(text(h.cube_type))?'additional_':''));
+    const man=v=>-Math.round(v/1e4)||0;
+    return [...m.values()].map(x=>[x[0],x[1],man(x[2]),x[3],x[4],[...x[5].values()].map(d=>[d[0],d[1],man(d[2]),d[3],d[4]])])}
   async function history(day,known,opt,signal){const kinds=['starforce','potential','cube','soul-potential'],r=await Promise.all(kinds.map(k=>pages(k,day,signal)));
     const raw=Object.fromEntries(kinds.map((k,i)=>[k,r[i]]));
     return {raw,auto:fold(raw,known,opt)}}
@@ -102,12 +107,12 @@
         if(/일간|일일|daily/i.test(text(b.cycle)))continue; // 일간 보스는 가격표에 없다
         if(month&&first[s.name]===s.day&&!s.day.endsWith('-01'))continue; // 언제 잡았는지 알 수 없는 월간 보스
         const price=(MONTHLY[name]||P[name]||{})[text(b.difficulty)];
-        out.push({day:s.day,name:s.name,pool:s.acc+(/^챌린저스/.test(text(s.world))?'c':''),v:price?Math.floor(price/partyOf(s.name,name)):null})}}
+        out.push({day:s.day,name:s.name,b:name||text(b.content_name).slice(0,40),d:text(b.difficulty),pool:s.acc+(/^챌린저스/.test(text(s.world))?'c':''),v:price?Math.floor(price/partyOf(s.name,name)):null})}}
     // 판매 한도: 메이플ID당 주 90개, 챌린저스 월드는 따로. 비싼 것부터 센다
     const pools=new Map();for(const c of out){const id=c.pool+week(c.day);(pools.get(id)||pools.set(id,[]).get(id)).push(c)}
     for(const a of pools.values())a.sort((x,y)=>(y.v??0)-(x.v??0)).slice(90).forEach(c=>{c.v=0});
-    const m=new Map();for(const c of out){const id=c.day+'\n'+c.name,x=m.get(id)||m.set(id,[c.day,['bs',c.name,0,0,0]]).get(id);x[1][3]++;if(c.v===null)x[1][4]++;else x[1][2]+=c.v}
-    return [...m.values()].map(([d,x])=>[d,[x[0],x[1],Math.round(x[2]/1e4),x[3],x[4]]])}
+    const m=new Map();for(const c of out){const id=c.day+'\n'+c.name,x=m.get(id)||m.set(id,[c.day,['bs',c.name,0,0,0,[]]]).get(id);x[1][3]++;x[1][5].push([c.b,c.d,Math.round((c.v||0)/1e4),1,c.v===null?1:0]);if(c.v===null)x[1][4]++;else x[1][2]+=c.v}
+    return [...m.values()].map(([d,x])=>[d,[x[0],x[1],Math.round(x[2]/1e4),x[3],x[4],x[5]]])}
 
   // ── 내 캐릭터, 이벤트 (다시 받을 수 있는 것이라 백업에 넣지 않는다) ─────────────
   const look=u=>text(u).startsWith('https://open.api.nexon.com/')?text(u):''; // 넥슨 그림만 쓴다
