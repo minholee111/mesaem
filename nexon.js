@@ -1,5 +1,5 @@
 // 넥슨 Open API 연동
-// 닉네임 조회(레벨·직업·외형)는 이 브라우저에 키가 있으면 그 키로, 없으면 중계 서버(relay/api/c.js)가 대신 물어본다
+// 닉네임 조회(레벨·직업·외형)는 이 브라우저에 키가 있으면 그 키로, 없으면 중계 서버(api/c.mjs)가 대신 물어본다
 // 강화 기록과 보스 처치는 넥슨이 키 주인 것만 준다. 그 키는 이 브라우저에만 두고 open.api.nexon.com 말고는 보내지 않는다
 // 키로 가져오는 것: 내 캐릭터, 스타포스·잠재능력·소울 재설정·큐브 기록, 보스 처치 현황, 진행 중 이벤트
 (function(){
@@ -143,6 +143,6 @@
   // 오늘 날짜를 넣으면 400이 온다. 오늘 것은 날짜 없이 묻는다
   const boss=(ocid,day,signal)=>get('/scheduler/character-state',day===new Date(Date.now()+9*36e5).toISOString().slice(0,10)?{ocid}:{ocid,date:day},signal);
 
-  // relay: 중계 서버 주소. 비어 있으면 키가 없는 사람의 닉네임은 이름으로만 쓴다. 정하면 calendar.html의 connect-src에도 넣는다
-  window.NX={relay:'',canLook,lookup,key,setKey,get,cache,setCache,roster,looks,events,boss,history,clears,fold,sfBase,sfCost,resetCost,inRange,flag,week,ApiError};
+  // relay: 중계 서버 주소. 바꾸면 calendar.html의 connect-src도 바꾼다. 비어 있으면 키가 없는 사람의 닉네임은 이름으로만 쓴다
+  window.NX={relay:'https://mesaem.vercel.app',canLook,lookup,key,setKey,get,cache,setCache,roster,looks,events,boss,history,clears,fold,sfBase,sfCost,resetCost,inRange,flag,week,ApiError};
 })();
