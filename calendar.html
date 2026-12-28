@@ -153,7 +153,8 @@ td.r{font-weight:700}td.q{color:var(--mut);font-weight:400}
 .ln.pc{grid-template-columns:28px minmax(0,1fr) auto}
 .side hr{width:100%;border:0;border-top:1px solid var(--on-ink-line);margin:0}
 .av{width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:13px;font-weight:700;flex:none}
-.av img{width:84px;height:84px;object-fit:cover}
+/* 넥슨 그림은 300x300이고 얼굴이 한가운데에 있다 */
+.av{position:relative}.av img{position:absolute;left:50%;top:50%;width:580%;height:auto;max-width:none;transform:translate(-49.5%,-51%)}
 
 /* 날짜 팝업 */
 .pop{width:min(780px,calc(100vw - 32px));max-height:min(680px,calc(100dvh - 32px));padding:0;border:1px solid var(--line);border-radius:14px;background:var(--sheet);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:hidden}
