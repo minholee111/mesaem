@@ -516,10 +516,10 @@ function keep(k,add,stay,names){const a=[...(st.a[k]||[]).filter(x=>stay?x[0]===
 function left(){const m=Math.floor((ms(NX.week(now))+7*DAY-KST-Date.now())/6e4),d=Math.floor(m/1440);paint($('when'),`주간 초기화 <b>${d?d+'일 ':''}${Math.floor(m/60)%24}시간 ${m%60}분</b>`)}
 
 // 닉네임으로 레벨·직업·외형을 찾는다. 없는 닉네임이면 이름만 쓴다
-async function link(c,say){if(!NX.relay)return;const t=c.t;
+async function link(c,say){if(!NX.canLook())return;const t=c.t;
   try{const r=await NX.lookup(t),i=st.chars.find(x=>x.id===c.id);if(!i||i.t!==t)return;
     if(r){i.nx=1;const k=NX.cache();k.pub[t]={...r,at:now};NX.setCache(k);if(say)MS.toast(`${t} Lv.${r.lv} ${r.cls}`)}
-    else{delete i.nx;if(say)MS.toast('넥슨에 없는 닉네임',true)}
+    else if(say){delete i.nx;MS.toast('넥슨에 없는 닉네임',true)}
     save();render()}
   catch(e){if(say)MS.toast(e.message,true)}}
 
@@ -557,7 +557,8 @@ document.addEventListener('click',e=>{
   render()});
 
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
-  if(f.id==='nick'){const t=str($('nn').value);if(!t){$('nn').focus();return}if(st.chars.some(c=>c.t===t)){MS.toast('같은 이름 있음',true);return}
+  if(f.id==='nick'){const t=str($('nn').value);if(!t){$('nn').focus();return}const was=st.chars.find(c=>c.t===t);
+    if(was){if(!NX.canLook()||faces()[t]){MS.toast('같은 이름 있음',true);return}$('nn').value='';link(was,1);return} // 이름만 적어 둔 캐릭터는 이제 찾는다
     const c=mk(t);st.chars.push(c);save();$('nn').value='';render();$('nn')?.focus();link(c,1);return}
   if(f.id==='keyf'){const k=$('key').value.trim();if(!/^[\w-]{20,}$/.test(k)){MS.toast('API 키 확인',true);return}NX.setKey(k);render();sync();return}
   const r=read(f),s=+f.dataset.s,a=[...(st.d[sel]?.e||[])];

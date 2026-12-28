@@ -1,5 +1,5 @@
 // 넥슨 Open API 연동
-// 닉네임 조회(레벨·직업·외형)는 중계 서버(relay/api/c.js)가 대신 물어보므로 키가 필요 없다
+// 닉네임 조회(레벨·직업·외형)는 이 브라우저에 키가 있으면 그 키로, 없으면 중계 서버(relay/api/c.js)가 대신 물어본다
 // 강화 기록과 보스 처치는 넥슨이 키 주인 것만 준다. 그 키는 이 브라우저에만 두고 open.api.nexon.com 말고는 보내지 않는다
 // 키로 가져오는 것: 내 캐릭터, 스타포스·잠재능력·소울 재설정·큐브 기록, 보스 처치 현황, 진행 중 이벤트
 (function(){
@@ -131,7 +131,11 @@
     c.ev=list(r?.event_notice).map(x=>({t:text(x.title).replace(/^\[[^\]]*\]\s*-?\s*/,'').slice(0,60),u:/^https:\/\/maplestory\.nexon\.com\//.test(text(x.url))?text(x.url):'',s:day(x.date_event_start),e:day(x.date_event_end)})).filter(x=>x.t&&x.s&&x.e);
     setCache(c)}
   // 닉네임 → {name,world,cls,lv,img}. 없는 닉네임이면 null
+  const canLook=()=>!!(key()||NX.relay);
   async function lookup(name){let r;
+    if(!/^[\p{L}\p{N}]{1,12}$/u.test(name))return null;
+    if(key()){const ocid=text((await get('/id',{character_name:name}))?.ocid),b=ocid&&await get('/character/basic',{ocid});
+      return text(b?.character_name)?{name:text(b.character_name),world:text(b.world_name),cls:text(b.character_class),lv:+b.character_level||0,img:look(b.character_image)}:null}
     try{r=await fetch(`${NX.relay}/api/c?n=${encodeURIComponent(name)}`,{referrerPolicy:'no-referrer'})}catch(e){throw new ApiError('net')}
     if(r.status===404)return null;
     const j=await r.json().catch(()=>null);if(!r.ok||!j?.name)throw new ApiError(j?.error==='limit'||j?.error==='rest'?j.error:'net');
@@ -139,6 +143,6 @@
   // 오늘 날짜를 넣으면 400이 온다. 오늘 것은 날짜 없이 묻는다
   const boss=(ocid,day,signal)=>get('/scheduler/character-state',day===new Date(Date.now()+9*36e5).toISOString().slice(0,10)?{ocid}:{ocid,date:day},signal);
 
-  // relay: 중계 서버 주소. 비어 있으면 닉네임은 이름으로만 쓴다. 정하면 calendar.html의 connect-src에도 넣는다
-  window.NX={relay:'',lookup,key,setKey,get,cache,setCache,roster,looks,events,boss,history,clears,fold,sfBase,sfCost,resetCost,inRange,flag,week,ApiError};
+  // relay: 중계 서버 주소. 비어 있으면 키가 없는 사람의 닉네임은 이름으로만 쓴다. 정하면 calendar.html의 connect-src에도 넣는다
+  window.NX={relay:'',canLook,lookup,key,setKey,get,cache,setCache,roster,looks,events,boss,history,clears,fold,sfBase,sfCost,resetCost,inRange,flag,week,ApiError};
 })();
