@@ -25,6 +25,11 @@ function item(x){
     g:text(x.potential_option_grade),o:opts(x,'potential_option'),ag:text(x.additional_potential_option_grade),a:opts(x,'additional_potential_option'),
     so:text(x.soul_name),sv:text(x.soul_option),sg:text(x.soul_potential_grade),sp:opts(x,'soul_potential_option')}}
 
+// 코어 이름 → 스킬 그림. 'A VI/B VI'나 'A/B 강화'처럼 여럿이면 앞에서부터 처음 찾은 그림. 없으면 ''
+function pictures(skills){const m=new Map(),id=v=>text(v).replace(/\s/g,'');for(const s of skills){const k=id(s?.skill_name),u=icon(s?.skill_icon);if(k&&u&&!m.has(k))m.set(k,u)}
+  return name=>{const k=id(name),part=k.replace(/강화$/,'').split('/').map(x=>x.replace(/VI$/,'')).filter(Boolean);
+    return [k,k+'강화',...part.flatMap(x=>[x+'VI',x])].map(x=>m.get(x)).find(Boolean)||''}}
+
 const PARTS={
   // 첫 화면: 요약, 핵심 숫자, 전투력, 종합 순위 (넥슨 5건)
   async basic(get,ocid){
@@ -48,13 +53,14 @@ const PARTS={
   // 하이퍼 스탯, 어빌리티 (2건)
   async stat(get,ocid){const h=await soft(get('/character/hyper-stat',{ocid})),a=await soft(get('/character/ability',{ocid}));
     return {hyper:list(h?.['hyper_stat_preset_'+num(h?.use_preset_no)]).map(x=>[text(x?.stat_type),num(x?.stat_level),text(x?.stat_increase)]).filter(x=>x[0]&&x[1]),ab:list(a?.ability_info).map(x=>[text(x?.ability_grade),text(x?.ability_value)]).filter(x=>x[1])}},
-  // HEXA, 5차, 링크 스킬, 심볼 (5건)
-  async skill(get,ocid){const q=p=>soft(get('/character/'+p,{ocid})),h=await q('hexamatrix'),s=await q('hexamatrix-stat'),v=await q('vmatrix'),l=await q('link-skill'),y=await q('symbol-equipment');
-    return {hexa:list(h?.character_hexa_core_equipment).map(x=>[text(x?.hexa_core_name),num(x?.hexa_core_level)]).filter(x=>x[0]),
+  // HEXA, 5차, 링크 스킬, 심볼, 6차·5차 스킬 그림 (7건). 코어 자료에는 그림이 없어 스킬 목록에서 이름으로 찾는다
+  async skill(get,ocid){const q=p=>soft(get('/character/'+p,{ocid})),h=await q('hexamatrix'),s=await q('hexamatrix-stat'),v=await q('vmatrix'),l=await q('link-skill'),y=await q('symbol-equipment'),
+      k6=await soft(get('/character/skill',{ocid,character_skill_grade:'6'})),k5=await soft(get('/character/skill',{ocid,character_skill_grade:'5'})),pic=pictures([...list(k6?.character_skill),...list(k5?.character_skill)]);
+    return {hexa:list(h?.character_hexa_core_equipment).map(x=>[text(x?.hexa_core_name),num(x?.hexa_core_level),pic(x?.hexa_core_name)]).filter(x=>x[0]),
       hs:['','_2','_3','_4'].map(k=>list(s?.['character_hexa_stat_core'+k])[0]).filter(x=>text(x?.main_stat_name)).map(x=>[[text(x.main_stat_name),num(x.main_stat_level)],[text(x.sub_stat_name_1),num(x.sub_stat_level_1)],[text(x.sub_stat_name_2),num(x.sub_stat_level_2)]]),
-      v:list(v?.character_v_core_equipment).map(x=>[text(x?.v_core_name),num(x?.v_core_level)]).filter(x=>x[0]),
-      link:[l?.character_owned_link_skill,...list(l?.character_link_skill)].map(x=>[text(x?.skill_name),num(x?.skill_level)]).filter(x=>x[0]),
-      sym:list(y?.symbol).map(x=>[text(x?.symbol_name),num(x?.symbol_level),num(x?.symbol_force)]).filter(x=>x[0])}},
+      v:list(v?.character_v_core_equipment).map(x=>[text(x?.v_core_name),num(x?.v_core_level),pic(x?.v_core_name)]).filter(x=>x[0]),
+      link:[l?.character_owned_link_skill,...list(l?.character_link_skill)].map(x=>[text(x?.skill_name),num(x?.skill_level),icon(x?.skill_icon)]).filter(x=>x[0]),
+      sym:list(y?.symbol).map(x=>[text(x?.symbol_name),num(x?.symbol_level),num(x?.symbol_force),icon(x?.symbol_icon)]).filter(x=>x[0])}},
   // 공격대, 아티팩트, 챔피언 (3건). 챔피언의 닉네임은 담지 않는다
   async union(get,ocid){const r=await soft(get('/user/union-raider',{ocid})),a=await soft(get('/user/union-artifact',{ocid})),c=await soft(get('/user/union-champion',{ocid})),say=v=>list(v).map(x=>text(x?.stat??x)).filter(Boolean);
     const pre=r?.['union_raider_preset_'+num(r?.use_preset_no)],at=k=>list(r?.[k]).length?r[k]:list(pre?.[k]); // 바깥이 비어 오면 쓰는 중인 프리셋에서 읽는다

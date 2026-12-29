@@ -53,6 +53,27 @@
     const U=T.slice(o.a-lo),S=k=>sum(U,x=>x[k]);
     return {rows:U,all:S('all'),meso:S('meso'),boom:S('boom'),tries:S('tries'),keep:U.reduce((t,x)=>t*x.keep,1)}}
 
+  // 운에 따른 메소 분포: 별마다 특성함수 φ = p·z/(1 − r·z − q·z·e^{iω복구}·되올라오는 φ들)을 구해 거꾸로 푼다. z=e^{iω비용}. 기댓값과 같은 확률·비용을 쓴다
+  // at(q): 전체의 q만큼이 이 메소 안에 끝난다. pts: 그래프용 [메소, 높이 0~1]
+  function luck(o){
+    const E=star(o),lo=Math.min(12,o.a),T=[];
+    for(let s=lo;s<o.b;s++){const x=step(o,s),b=Math.max(0,back(o,s)-lo),items=o.back==='12'?1:spare(s),fix=items*(o.price||0)+(o.back==='12'||s<15?0:repair(o,s)),re=T.slice(b),R=sum(re,y=>y.m),V=sum(re,y=>y.v),r=1-x.p-x.q,m=(x.c+x.q*(fix+R))/x.p;
+      const m2=(x.p*x.c**2+r*(x.c**2+2*x.c*m)+x.q*((x.c+fix+R+m)**2+V-m*m))/x.p;T.push({...x,b,fix,r,m,v:Math.max(0,m2-m*m)})}
+    const U=T.slice(o.a-lo),sd=Math.sqrt(sum(U,x=>x.v)),mean=E.all;
+    if(!(sd>mean*1e-6))return {at:()=>mean,pts:[],mean,sd:0};
+    const L=mean+10*sd,h=sd/250,K=Math.min(8000,Math.ceil(4*L/(2*Math.PI*h))),A=[],B=[];
+    for(let k=1;k<=K;k++){const w=2*Math.PI*k/L,f=[];
+      for(const x of T){let a=1,b=0;for(let j=x.b;j<f.length;j++){const [c,d]=f[j];[a,b]=[a*c-b*d,a*d+b*c]}
+        const zc=Math.cos(w*x.c),zs=Math.sin(w*x.c),gc=Math.cos(w*(x.c+x.fix)),gs=Math.sin(w*(x.c+x.fix)),dr=1-x.r*zc-x.q*(gc*a-gs*b),di=-x.r*zs-x.q*(gc*b+gs*a),n=dr*dr+di*di;
+        f.push([x.p*(zc*dr+zs*di)/n,x.p*(zs*dr-zc*di)/n])}
+      let a=Math.exp(-w*w*h*h/2),b=0;for(let j=o.a-lo;j<f.length;j++){const [c,d]=f[j];[a,b]=[a*c-b*d,a*d+b*c]}
+      A.push(a);B.push(b)}
+    const cdf=x=>{let t=x/L;for(let k=1;k<=K;k++){const w=2*Math.PI*k/L;t+=2/L*(A[k-1]*Math.sin(w*x)+B[k-1]*(1-Math.cos(w*x)))/w}return t};
+    const at=q=>{let a=0,b=L;for(let i=0;i<32;i++){const m=(a+b)/2;cdf(m)<q?a=m:b=m}return (a+b)/2};
+    // 그래프는 잔물결이 안 보이게 조금 더 부드럽게 그린다
+    const end=at(.97),g=end/45,pts=range(0,90).map(i=>{const x=end*i/90;let t=1;for(let k=1;k<=K;k++){const w=2*Math.PI*k/L,s=Math.exp(-w*w*g*g/2);if(s<1e-4)break;t+=2*s*(A[k-1]*Math.cos(w*x)+B[k-1]*Math.sin(w*x))}return [x,Math.max(0,t)]}),top=Math.max(...pts.map(p=>p[1]));
+    return {at,mean,sd,pts:pts.map(([x,y])=>[x,y/top])}}
+
   // ── 큐브 ──────────────────────────────────────────────────────────────
   // 등급업 확률·보장 횟수: 공식 확률 안내(red·black·addi). 보장 횟수째에 반드시 오른다고 본다(한 번 더인지 [미확인])
   const GRADE=['레어','에픽','유니크','레전드리'];
@@ -94,5 +115,5 @@
     const give=r.slice(1).map(v=>W?cut(N*v/W):0),get=give.map(v=>Math.round(v*(1-f))),mine=N-sum(give),fair=W?N*r[0]*(1-f)/W:N;
     return {net:N,give,get,mine,err:Math.round(mine-fair)}}
 
-  window.CALC={DAY,iso,ms,LIB,party,monthly,lib,UP,BOOM,sfBase,step,spare,repair,star,GRADE,WAY,reset,tries,cube,REQ,CP,req,coupon,exp,SHARE,split};
+  window.CALC={DAY,iso,ms,LIB,party,monthly,lib,UP,BOOM,sfBase,step,spare,repair,star,luck,GRADE,WAY,reset,tries,cube,REQ,CP,req,coupon,exp,SHARE,split};
 })();

@@ -5,15 +5,16 @@
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#E4E9EB",
-  "theme_color": "#E4E9EB",
+  "background_color": "#17191d",
+  "theme_color": "#0e1013",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "shortcuts": [
-    { "name": "주간 보스 결산", "url": "index.html" },
-    { "name": "챌린저스 티어 플래너", "url": "challengers.html" },
+    { "name": "주간 보스 결산", "url": "boss.html" },
+    { "name": "캐릭터", "url": "character.html" },
+    { "name": "챌린저스", "url": "challengers.html" },
     { "name": "비밀금고", "url": "vault.html" },
     { "name": "가계부", "url": "calendar.html" }
   ]
