@@ -1,4 +1,4 @@
-// 두 페이지 공용: 테마, 공유 링크, 결과 이미지
+// 모든 페이지 공용: 테마, 닉네임 검색, 최근 본 캐릭터, 공유 링크, 결과 이미지
 (function(){
   const KEY='ms-theme';
   let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
@@ -19,7 +19,15 @@
   const last={};
   let toastEl=null,toastT=0;
 
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  // 최근 본 캐릭터 8명: [{n:닉네임,c:직업,w:월드,lv:레벨,t:본 시각}]
+  const SEEN='seen-v1';
+
   window.MS={
+    esc,
+    seen(){try{const a=JSON.parse(localStorage.getItem(SEEN)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.n==='string'&&x.n).slice(0,8):[]}catch(e){return []}},
+    see({n,c,w,lv}){if(!n)return;const a=[{n,c:c||'',w:w||'',lv:lv||0,t:Date.now()},...MS.seen().filter(x=>x.n!==n)].slice(0,8);
+      try{localStorage.setItem(SEEN,JSON.stringify(a))}catch(e){}drawSeen()},
     count(el,to,fmt,key){
       if(!el)return;const k=key||el.id;const from=k in last?last[k]:to;last[k]=to;
       const set=v=>{el.textContent=fmt(v)};
@@ -54,8 +62,9 @@
     stampIn(els){els.forEach(e=>{e.classList.remove('stamp-in');void e.offsetWidth;e.classList.add('stamp-in')})},
     face(b){return FACE[b]?`<img class="face" src="img/boss${FACE[b]}.png" alt="" width="26" height="26">`:`<span class="face" aria-hidden="true">${b[0]}</span>`},
     themeButton(btn){
+      if(!btn||btn._th)return;btn._th=true; // 페이지와 공용 코드가 둘 다 불러도 한 번만 건다
       const sync=()=>{const d=document.documentElement.dataset.theme==='dark';btn.setAttribute('aria-pressed',d);btn.setAttribute('aria-label',d?'밝은 화면으로':'어두운 화면으로');
-        document.querySelector('meta[name=theme-color]')?.setAttribute('content',d?'#0E141A':'#ECEFF2')};
+        document.querySelector('meta[name=theme-color]')?.setAttribute('content',d?'#0A1013':'#E4E9EB')};
       sync();
       btn.addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem(KEY,t)}catch(e){}sync()});
     },
@@ -78,4 +87,32 @@
       el.querySelector('[data-a=keep]').addEventListener('click',()=>{el.hidden=true;history.replaceState(null,'',location.pathname);onKeep()});
       el.querySelector('[data-a=close]').addEventListener('click',()=>{location.replace(location.pathname)});}
   };
+
+  window.UI={
+    // 캐릭터 한 줄: 닉네임, 직업, 월드, 레벨, 단추 속성(HTML), 둘째 줄(HTML, 없으면 월드 · 직업)
+    who:(n,c,w,lv,at='',x='')=>`<button class="pickrow who" type="button" ${at}><span class="av">${esc(String(c||n)[0])}</span><b>${esc(n)}</b><span class="amt">${+lv?'Lv.'+ +lv:''}</span><span class="n">${x||[w,c].filter(Boolean).map(esc).join(' · ')}</span></button>`,
+    face:b=>MS.face(b),
+    gems:a=>a.map(c=>`<i class="cr ${c}"></i>`).join(''),
+    n:v=>v.toLocaleString('ko-KR'),
+    press(btn){btn.parentNode.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',b===btn))}
+  };
+
+  // 상단 막대. 아직 새 틀이 아닌 페이지에는 검색칸이 없으니 있는 것만 건다
+  const $=id=>document.getElementById(id);
+  function drawSeen(){const L=$('fl');if(!L)return;const a=MS.seen();L.hidden=!a.length;L.innerHTML=a.map(x=>UI.who(x.n,x.c,x.w,x.lv,`data-n="${esc(x.n)}"`)).join('')}
+  function init(){
+    MS.themeButton($('theme'));
+    const F=$('find'),B=$('fb');if(!F)return;
+    const go=n=>{location.href='character.html?n='+encodeURIComponent(n)},inp=F.querySelector('input');
+    const open=o=>{F.classList.toggle('open',o);B?.setAttribute('aria-expanded',o)};
+    drawSeen();
+    F.addEventListener('submit',e=>{e.preventDefault();const n=inp.value.trim();n?go(n):inp.focus()});
+    F.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)go(b.dataset.n)});
+    B?.addEventListener('click',()=>{const o=!F.classList.contains('open');open(o);if(o)inp.focus()});
+    addEventListener('keydown',e=>{if(e.key==='Escape'&&F.contains(document.activeElement)){document.activeElement.blur();if(F.classList.contains('open')){open(false);B?.focus()}}});
+    addEventListener('click',e=>{if(!F.contains(e.target)&&!B?.contains(e.target))open(false)});
+    // 다른 탭에서 본 캐릭터도 보이게
+    addEventListener('storage',e=>{if(e.key===SEEN)drawSeen()});
+  }
+  document.readyState==='loading'?addEventListener('DOMContentLoaded',init):init();
 })();

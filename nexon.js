@@ -13,7 +13,7 @@
   const key=()=>text(read(KEY));
   function setKey(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}
 
-  class ApiError extends Error{constructor(kind){super({key:'API 키 확인',limit:'오늘 조회 한도 초과',rest:'넥슨 API 점검 중',net:'넥슨 연결 실패'}[kind]||'넥슨 연결 실패');this.kind=kind}}
+  class ApiError extends Error{constructor(kind){super({key:'API 키 확인',limit:'오늘 조회 한도 초과',rest:'넥슨 API 점검 중',nokey:'조회 서버 키 없음',net:'넥슨 연결 실패'}[kind]||'넥슨 연결 실패');this.kind=kind}}
   let slot=0;
   async function get(path,params={},signal){
     for(let n=0;;n++){
@@ -123,6 +123,7 @@
   async function looks(names,today,signal){const c=cache();
     for(const x of c.chars){if(!names.includes(x.name)||x.at===today)continue;
       const [b,e]=await Promise.all([get('/character/basic',{ocid:x.ocid},signal),get('/character/item-equipment',{ocid:x.ocid},signal)]);
+      x.md=bonus(list(e?.item_equipment).flatMap(i=>[1,2,3].flatMap(n=>[i?.['potential_option_'+n],i?.['additional_potential_option_'+n]])));
       x.img=look(b?.character_image);x.lv=+b?.character_level||x.lv;x.at=today;
       for(const i of list(e?.item_equipment)){const l=+i?.item_base_option?.base_equipment_level;if(l)c.lv[text(i.item_name)]=l}
       setCache(c)}
@@ -130,6 +131,12 @@
   async function events(signal){const r=await get('/notice-event',{},signal),c=cache(),day=v=>/^\d{4}-\d\d-\d\d/.exec(text(v))?.[0]||'';
     c.ev=list(r?.event_notice).map(x=>({t:text(x.title).replace(/^\[[^\]]*\]\s*-?\s*/,'').slice(0,60),u:/^https:\/\/maplestory\.nexon\.com\//.test(text(x.url))?text(x.url):'',s:day(x.date_event_start),e:day(x.date_event_end)})).filter(x=>x.t&&x.s&&x.e);
     setCache(c)}
+  // 장비 잠재·에디셔널 줄에서 [메소 획득량 %, 아이템 드롭률 %]를 더한다. 상한은 두지 않는다
+  const bonus=lines=>[/^메소 획득량\D*(\d+)%/,/^아이템 (?:드롭률|획득 확률)\D*(\d+)%/].map(re=>list(lines).reduce((t,l)=>t+(+re.exec(text(l))?.[1]||0),0));
+  // 가계부가 받아 둔 처치 현황에서 이번 주에 잡은 주간 보스: [[보스, 난이도]]
+  function killed(name,today){const m=new Map();
+    for(const [d,b] of Object.entries(cache().bs?.[name]||{}))if(d>=week(today)&&d<=today)for(const x of list(b)){const n=bossOf(x.content_name);if(P[n]&&flag(x.complete_flag))m.set(n,text(x.difficulty))}
+    return [...m]}
   // 닉네임 → {name,world,cls,lv,img}. 없는 닉네임이면 null
   const canLook=()=>!!(key()||NX.relay);
   async function lookup(name){let r;
@@ -140,9 +147,39 @@
     if(r.status===404)return null;
     const j=await r.json().catch(()=>null);if(!r.ok||!j?.name)throw new ApiError(j?.error==='limit'||j?.error==='rest'?j.error:'net');
     return {name:text(j.name),world:text(j.world),cls:text(j.cls),lv:+j.lv||0,img:look(j.img)}}
+  // ── 캐릭터 화면: 묶음(basic, gear, stat, skill, union, growth, rank, android)마다 따로 부르고 이 브라우저에 잠깐 저장한다 ─────
+  // 저장: {닉네임:{t:마지막에 쓴 시각, 묶음:[받은 시각, 자료], days:{날짜:[레벨, 경험치 %]|0}}}. 최근 12명, 7일
+  const CC='char-cache-v1',FRESH=6e5,ids={},going={};
+  const chars=()=>read(CC)||{},charOf=n=>chars()[n]||null,kept=(n,p)=>charOf(n)?.[p]?.[1]||null;
+  function keep(n,f){const c=chars(),x=c[n]||{};f(x);x.t=Date.now();c[n]=x;
+    write(CC,Object.fromEntries(Object.entries(c).filter(([,v])=>Date.now()-v.t<7*DAY).sort((a,b)=>b[1].t-a[1].t).slice(0,12)))}
+  const charMod=()=>import('./nexon-char.mjs');
+  async function direct(n,p,q){const m=await charMod(),ocid=ids[n]||=cache().chars.find(x=>x.name===n)?.ocid||text((await get('/id',{character_name:n}))?.ocid),d=ocid&&await m.load(p,get,ocid,q);
+    if(!d)delete ids[n];return d||null}
+  async function relayed(n,p,q,force){let r;
+    try{r=await fetch(`${NX.relay}/api/c?${new URLSearchParams({n,p,...q})}`,{referrerPolicy:'no-referrer',...(force?{cache:'reload'}:{})})}catch(e){throw new ApiError('net')}
+    const j=await r.json().catch(()=>null);
+    if(r.status===404&&j?.error==='none')return null;
+    if(!r.ok||j?.p!==p)throw new ApiError({limit:'limit',rest:'rest',key:'nokey'}[j?.error]||'net');
+    return j}
+  // 없는 닉네임이면 null. force: 저장본이 새것이어도 다시 받는다
+  function char(n,p,{force,...q}={}){
+    if(!/^[\p{L}\p{N}]{1,12}$/u.test(n))return Promise.resolve(null);
+    const c=charOf(n)?.[p];if(c&&!force&&Date.now()-c[0]<FRESH)return Promise.resolve(c[1]);
+    if(!canLook())return Promise.reject(new ApiError('nokey'));
+    return going[n+'\n'+p]||=(async()=>{const d=await(key()?direct(n,p,q):relayed(n,p,q,force));if(d){delete d.p;keep(n,x=>{x[p]=[Date.now(),d]})}return d})().finally(()=>{delete going[n+'\n'+p]})}
+  // 최근에 끝난 7일의 [날짜, 레벨, 경험치 %]. 받은 날은 다시 묻지 않는다
+  async function growth(n){const m=await charMod(),want=m.pastDays(),x=charOf(n),old=x?.days||{},late=Date.now()-(x?.growth?.[0]||0)<FRESH;
+    const need=want.reduce((k,d,i)=>old[d]||(old[d]===0&&(i||late))?k:i+1,0);
+    if(need){const r=await char(n,'growth',{force:1,k:need});if(!r)return null;
+      keep(n,x=>{x.days=Object.fromEntries(want.map(d=>[d,r.days.find(y=>y[0]===d)||[d,...(old[d]||[0,0])]]).map(([d,y])=>[d,y[1]?y.slice(1):0]));x.growth=[Date.now(),{}]})}
+    return known(n,want)}
+  const known=(n,want)=>{const o=charOf(n)?.days||{};return want.map(d=>[d,...(o[d]||[0,0])]).reverse()};
+  // 저장된 성장 기록만 (넥슨에 묻지 않는다)
+  const grown=async n=>{const w=(await charMod()).pastDays(),o=charOf(n)?.days;return o&&w.every(d=>d in o)?known(n,w):null};
   // 오늘 날짜를 넣으면 400이 온다. 오늘 것은 날짜 없이 묻는다
   const boss=(ocid,day,signal)=>get('/scheduler/character-state',day===new Date(Date.now()+9*36e5).toISOString().slice(0,10)?{ocid}:{ocid,date:day},signal);
 
-  // relay: 중계 서버 주소. 바꾸면 calendar.html의 connect-src도 바꾼다. 비어 있으면 키가 없는 사람의 닉네임은 이름으로만 쓴다
-  window.NX={relay:'https://mesaem.vercel.app',canLook,lookup,key,setKey,get,cache,setCache,roster,looks,events,boss,history,clears,fold,sfBase,sfCost,resetCost,inRange,flag,week,ApiError};
+  // relay: 중계 서버 주소. 바꾸면 calendar.html과 character.html의 connect-src도 바꾼다. 비어 있으면 키가 없는 사람의 닉네임은 이름으로만 쓴다
+  window.NX={relay:'https://mesaem.vercel.app',canLook,lookup,char,kept,growth,grown,bonus,killed,key,setKey,get,cache,setCache,roster,looks,events,boss,history,clears,fold,sfBase,sfCost,resetCost,inRange,flag,week,ApiError};
 })();

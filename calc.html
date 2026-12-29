@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>계산기 · 메샘</title>
+<meta name="theme-color" content="#E4E9EB">
+<meta name="description" content="메이플스토리 해방 날짜, 스타포스와 큐브 기댓값, 레벨 도달일, 보스 분배금을 계산합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asta+Sans:wght@400..700&family=Black+Han+Sans&display=swap">
+<link rel="stylesheet" href="ui.css">
+<script src="common.js"></script>
+<script src="qr.js"></script>
+<script src="calc.js"></script>
+<script src="drops.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="메샘">
+<style>
+.win.two{grid-template:"kinds sum" auto "work sum" minmax(0,1fr)/minmax(0,1fr) var(--sum)}
+.kinds{grid-area:kinds}.kinds .tab{height:100%;padding:0 12px;font-size:var(--f3)}.kinds .bar,.kinds{align-items:stretch}.kinds a{display:none}
+.kinds.bar{padding:0 4px;gap:0}
+/* 입력 묶음: 세로(.fm) 또는 한 줄(.fr) */
+.duo{display:grid;grid-template-columns:304px minmax(0,1fr);flex:1 1 0;min-height:0}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;align-content:start;border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:thin}
+.fm>.w{grid-column:1/-1}
+.fm .seg,.fr .seg{display:flex}.fm .seg button{flex:1;padding:0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fr{display:flex;align-items:end;gap:12px;padding:8px 12px 12px;border-bottom:1px solid var(--line);flex:none}.fr .fld{width:132px}.fr .sp{flex:1}
+.fld>span:first-child{white-space:nowrap}
+.res{display:flex;flex-direction:column;min-width:0;min-height:0}
+.scr{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
+.res .tbl :is(th,td):first-child{padding-left:12px}.res .tbl :is(th,td):last-child{padding-right:12px}
+.res .tbl .hit{background:var(--soft)}.res .tbl .hit td:first-child{font-weight:700}.res .tbl .dim td{color:var(--mut)}
+.gr{border-top:1px solid var(--line);flex:none}
+.log td b{font-weight:700}
+/* 해방 */
+.stg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line);flex:none}
+.st{background:var(--sheet);display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:8px;align-items:center;text-align:left;padding:8px;white-space:nowrap;line-height:1.3;font-size:var(--f1);color:var(--mut)}
+.st:hover{background:var(--well)}.st .cr{width:16px;grid-row:1/3}.st b{color:var(--ink);font-size:var(--f2);overflow:hidden;text-overflow:ellipsis}
+.st[aria-pressed=true]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--pick)}
+.wks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(84px,1fr);gap:1px;background:var(--line);overflow-x:auto;scrollbar-width:thin;flex:none}
+.wk{background:var(--sheet);padding:8px;font-size:var(--f1);line-height:1.35;color:var(--mut);white-space:nowrap}
+.wk b{display:block;color:var(--ink);font-size:var(--f2)}.wk .meter{margin-top:4px;display:block}
+.wk.end{background:var(--soft)}
+.blank{background:var(--sheet)}
+/* 큐브: 횟수별 누적 확률 */
+.cum{flex:1 1 0;min-height:120px;display:grid;grid-template-columns:repeat(var(--b),1fr);align-items:end;gap:2px;padding:20px 12px 0}
+.cum>span{display:flex;flex-direction:column;justify-content:end;height:100%;min-width:0;text-align:center;font-size:var(--f1);color:var(--mut);white-space:nowrap}
+.cum i{display:block;background:var(--edge);border-radius:2px 2px 0 0;min-height:1px}.cum .on i{background:var(--pick)}
+.cum b{color:var(--ink);line-height:1.4}.cum small{height:20px;line-height:20px;border-top:1px solid var(--edge)}
+/* 분배금 */
+.two4{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two4 .chip{justify-content:center;padding:0}
+.it{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) var(--h);gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);align-items:center}
+.nm2{height:28px!important;border-color:transparent;padding:0;background:none;max-width:120px}.mem small{color:var(--mut)}.nm2:hover{border-color:var(--edge)}
+.tbl .unit{width:88px;margin-left:auto}.tbl .unit .inp{height:26px}.tbl .unit i{line-height:26px}
+.full{font-size:var(--f1);color:var(--panel-mut)}
+.work>.bar{flex:none}
+.sv{grid-auto-flow:row;grid-template-columns:auto auto auto}.sv .go{grid-column:1/-1}
+.logs{max-height:141px;overflow-y:auto;scrollbar-width:thin;flex:none}
+.log .r+.r{padding-left:4px}
+.nx{font-size:var(--f1);color:var(--mut);padding:4px 12px;flex:none}.fm .nx{padding:0}
+.cum i{flex:none}.acts .url{grid-column:1/-1}.addp{padding:8px 12px}
+@media (min-width:1001px) and (max-width:1180px){
+  .duo{grid-template-columns:232px minmax(0,1fr)}.fm{padding:8px;gap:8px}.fm .seg button,.fm .chip{letter-spacing:-.06em}.fr{gap:8px;padding:8px;flex-wrap:wrap}.fr .seg{flex:1 0 100%}.fr>.seg button{flex:1}.fr .sp{display:none}.fr .fld{width:auto;flex:1 0 128px}.chips{gap:4px}.chip{padding:0 8px}
+  .res .tbl :is(th,td){padding:0 4px;letter-spacing:-.05em}.res .tbl :is(th,td):first-child{padding-left:8px}.res .tbl :is(th,td):last-child{padding-right:8px}
+  .st{padding:8px 4px;column-gap:4px;letter-spacing:-.06em}.st .cr{width:12px}.dn{padding:0 5px}.kinds .tab{padding:0 10px}.nm2{width:72px}.mem small{margin-left:0!important}
+}
+@media (min-width:1600px){.duo{grid-template-columns:420px minmax(0,1fr)}.fm{padding:20px;gap:16px}.fr{padding:12px 20px 16px}.st{padding:12px 16px}.wk{padding:12px}.tbl .unit .inp,.tbl .unit i{height:30px;line-height:30px}}
+@media (max-width:1000px){
+  .win.two .kinds{order:0;position:static;padding:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:var(--sheet);min-height:44px}
+  .kinds .tab,.kinds a{height:44px;padding:0 6px;flex:1 0 auto;font-size:var(--f2);letter-spacing:-.04em;display:grid;place-items:center;color:var(--mut)}.kinds .tab[aria-pressed=true]{color:var(--ink)}
+  .work{min-height:auto}.log td:nth-child(-n+2){white-space:normal;line-height:1.3}.duo{display:block;flex:none}.fm{border:0;border-bottom:1px solid var(--line);gap:12px 8px}
+  .fr{flex-wrap:wrap}.fr .fld{flex:1 0 40%;width:auto}.fr .chip,.fr>.seg{flex:1 0 100%;justify-content:center}.fr>.seg button{flex:1;padding:0}.fr .sp{display:none}
+  .stg{display:flex;overflow-x:auto;scrollbar-width:none}.st{flex:0 0 116px;min-height:52px}
+  .dn{flex:0 0 56px;padding:0}.wks{scrollbar-width:none}
+  .scr{flex:none;overflow:visible}.res .tbl :is(th,td){padding:0 5px;letter-spacing:-.05em;font-size:var(--f1);height:36px}.res .tbl .lo{display:none}
+  .logs{max-height:none}.cum{height:220px;flex:none}.it{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 44px}
+  .nm2{height:44px!important;width:68px}.mem small{display:none}.tbl .unit{width:64px}.tbl .unit .inp{height:44px}.tbl .unit i{line-height:44px}.mem td{height:52px!important}
+}
+@media (max-width:380px){.res .tbl .nar{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0 20 7.6 16.4 20H3.6L0 7.6z" fill="#F0B43C"/><path d="M10 0 20 7.6 10 10 0 7.6z" fill="#FFDF98"/></svg>메샘</a><nav class="nav" aria-label="도구"><a href="character.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>캐릭터</a><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 7-3.4 11H6.4L3 10zM3 10l9 3 9-3M12 13v8"/></svg>결산</a><a href="challengers.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12l-3 4 3 4H6"/></svg>챌린저스</a><a href="calendar.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2"/></svg>가계부</a><a href="calc.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 7h8v3H8zM8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01M16 17.5h.01"/></svg>계산기</a><a href="vault.html" class="pc">비밀금고</a></nav><p class="when" id="when" aria-live="off"></p><form class="find" id="find" role="search"><label class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input class="inp" type="search" placeholder="닉네임" aria-label="닉네임 검색" autocomplete="off" maxlength="12"></label><div class="fl" id="fl"></div></form><button class="theme fb" id="fb" type="button" aria-label="닉네임 검색" aria-controls="find" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><button class="theme" id="theme" type="button" aria-label="밝은·어두운 화면"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></header>
+<div class="sharedbar" id="sharedbar" hidden><span>공유받은 계산</span><button type="button" data-a="keep">내 계산으로 저장</button><button type="button" data-a="close">닫기</button></div>
+<main class="win two">
+  <div class="bar kinds" id="kinds" role="group" aria-label="계산기 종류"><button class="tab" type="button" data-k="lib">해방</button><button class="tab" type="button" data-k="sf">스타포스</button><button class="tab" type="button" data-k="cube">큐브</button><button class="tab" type="button" data-k="exp">경험치</button><button class="tab" type="button" data-k="split">분배금</button><a href="vault.html">비밀금고</a></div>
+  <section class="work" id="work" aria-label="입력"></section>
+  <aside class="sum" aria-label="결과">
+    <div class="sum-head"><div class="sum-t"><span id="t1"></span><span id="t2"></span></div><p class="sum-n" id="big"></p></div>
+    <div class="sum-g" id="sg"><div class="gauge" id="gauge" role="img"></div><div class="sum-c"><span id="c1"></span><span id="c2"></span></div></div>
+    <div class="sum-b" id="sb"></div>
+  </aside>
+</main>
+<script>
+{
+// 저장 'calc-v1': {k:보던 종류, lib, sf, cube, exp, split}. 입력칸 값은 적은 글자 그대로 둔다. 식과 수치는 calc.js
+const KEY='calc-v1',C=CALC,{DAY,iso,ms,LIB,GRADE,WAY}=C;
+const $=i=>document.getElementById(i),esc=MS.esc,n=v=>v.toLocaleString('ko-KR'),W=$('work'),rng=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
+const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{},arr=a=>Array.isArray(a)?a:[],read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const today=()=>iso(Date.now()+9*36e5),thu=k=>iso(ms(k)-((new Date(ms(k)).getUTCDay()+3)%7)*DAY);
+const N=(v,max=1e9)=>Math.min(max,Math.max(0,parseFloat(v)||0));
+const eok=(v,d=2)=>{const a=Math.abs(v),s=v<0?'−':'';return s+(a>=1e12?(a/1e12).toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2})+'조':a>=1e8?(a/1e8).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d})+'억':n(Math.round(a/1e4))+'만')};
+const big=t=>t.replace(/(억|만|조|일|회)$/,'<small>$1</small>'),md=k=>`${+k.slice(5,7)}/${+k.slice(8)}`,ymd=k=>`${+k.slice(0,4)}.${+k.slice(5,7)}.${+k.slice(8)}`,mdk=k=>`${+k.slice(5,7)}월 ${+k.slice(8)}일`,far=(k,d)=>d>300?ymd(k):md(k);
+
+// ── 저장값·공유값 정리: 아는 값만 남긴다 ─────────────────────────────────
+const one=(v,o,d)=>o.find(x=>String(x)===String(v))??d,dec=(v,d)=>/^\d{0,9}(\.\d{0,4})?$/.test(String(v??'x'))?String(v):d,int=(v,a,b,d)=>Number.isInteger(+v)&&v!==null&&v!==''&&+v>=a&&+v<=b?+v:d,day=(v,d)=>/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(ms(v))?v:d,str=(v,m,d='')=>typeof v==='string'?v.slice(0,m):d;
+const pick=(k,a)=>Object.fromEntries(a.map(([b,d,n=1])=>[b,{d,n,ok:0}])),HARD={gen:pick('gen',[['스우','하드'],['데미안','하드'],['루시드','하드'],['윌','하드'],['더스크','카오스'],['진 힐라','하드'],['듄켈','하드'],['검은 마법사','하드']]),
+  d1:pick('d1',[['선택받은 세렌','하드'],['감시자 칼로스','노멀'],['최초의 대적자','노멀'],['카링','노멀']]),d2:pick('d2',[['선택받은 세렌','익스트림'],['감시자 칼로스','카오스'],['최초의 대적자','하드'],['카링','하드'],['찬란한 흉성','하드'],['림보','노멀'],['발드릭스','노멀']])};
+// 보스는 번호 순서(LIB의 b)로 세 글자씩 [난이도+1, 인원, 완료]. 새 보스는 b 맨 뒤에만 추가한다
+const packP=(k,p)=>Object.keys(LIB[k].b).map(b=>p[b]?`${Object.keys(LIB[k].b[b]).indexOf(p[b].d)+1}${p[b].n}${p[b].ok?1:0}`:'000').join('');
+const cleanP=(k,v)=>{const o={};Object.entries(LIB[k].b).forEach(([b,D],i)=>{const x=typeof v==='string'?{d:Object.keys(D)[+v[i*3]-1],n:v[i*3+1],ok:+v[i*3+2]}:obj(v)[b];if(x&&D[x.d])o[b]={d:x.d,n:int(x.n,1,C.party(b),1),ok:x.ok?1:0}});return o};
+const CLEAN={
+  lib(o){const r={k:one(o.k,['gen','d1','d2'],'gen'),pass:o.pass?1:0,start:day(o.start,today()),end:day(o.end,'2027-03-17'),w:str(o.w,10),m:str(o.m,7),from:str(o.from,12)};
+    for(const k in LIB){const x=obj(o[k]);r[k]={at:int(x.at,0,LIB[k].st.length-1,0),have:dec(x.have,'0'),p:x.p===undefined?structuredClone(HARD[k]):cleanP(k,x.p)}}return r},
+  sf(o){const a=int(o.a,0,29,17);return {lv:one(o.lv,[150,160,200,250],250),a,b:int(o.b,a+1,30,Math.max(a+1,22)),price:dec(o.price,'25'),rep:dec(o.rep,''),back:one(o.back,['full','12'],'full'),mvp:one(o.mvp,[0,3,5,10],0),...Object.fromEntries(['pc','safe','ev30','evd','ev100'].map(k=>[k,o[k]?1:0]))}},
+  cube(o){const t=one(o.t,['p','a'],'p'),W=t==='a'?['ameso','addi']:['meso','black','red'],a=int(o.a,0,2,1),P=obj(o.price);return {t,way:one(o.way,W,W[0]),lv:one(o.lv,[1,160,200,250],200),a,b:int(o.b,a+1,3,3),used:dec(o.used,'0'),price:{black:dec(P.black,cubePrice(/블랙/)),red:dec(P.red,cubePrice(/레드/)),addi:dec(P.addi,cubePrice(/에디/))}}},
+  exp(o){const c=people()[0],lv=int(o.lv,200,299,c?c.lv:270);return {lv,pc:dec(o.pc,o.lv===undefined&&c?rateOf(c):'0'),to:int(o.to,lv+1,300,Math.min(300,Math.floor(lv/5)*5+5)),day:dec(o.day,'1'),cp:dec(o.cp,'0'),e269:dec(o.e269,'0'),e284:dec(o.e284,'0'),who:o.lv===undefined&&c?c.name:str(o.who,12)}},
+  split(o){const it=arr(o.it).filter(Array.isArray).slice(0,20).map(x=>[str(x[0],40),dec(x[1],'')]);return {it:it.length?it:[['','']],inp:one(o.inp,['sell','net'],'sell'),f1:one(o.f1,[3,5,0],5),way:one(o.way,['a3','a5','d5','no'],'a5'),n:one(o.n,[2,3,4,5,6],2),mode:one(o.mode,['even','rate'],'even'),nm:rng(0,5).map(i=>str(arr(o.nm)[i],12)),r:rng(0,5).map(i=>dec(arr(o.r)[i],'20'))}}};
+const HASH={해방:'lib',스타포스:'sf',큐브:'cube',경험치:'exp',분배금:'split'},NAME=Object.fromEntries(Object.entries(HASH).map(([a,b])=>[b,a]));
+const route=()=>{try{return HASH[decodeURIComponent(location.hash.slice(1))]}catch(e){}};
+
+// ── 다른 화면에서 가져오는 값 ──────────────────────────────────────────
+// 가계부(calendar-v1)의 큐브 개당 값, 넥슨에서 가져온 캐릭터와 최근 본 캐릭터의 레벨
+function cubePrice(re){const e=Object.entries(obj(obj(read('calendar-v1')).cube)).find(([k,v])=>re.test(k)&&v>0);return e?String(e[1]):''}
+function people(){const m=new Map();for(const x of [...arr(obj(read('nexon-cache-v1')).chars).map(x=>[x?.name,x?.lv]),...MS.seen().map(x=>[x.n,x.lv])])if(typeof x[0]==='string'&&x[0]&&+x[1]>=200&&+x[1]<300&&!m.has(x[0]))m.set(x[0],+x[1]);return [...m].slice(0,40).map(([name,lv])=>({name,lv}))}
+// 캐릭터 화면이 저장한 경험치 %(char-cache-v1). 같은 레벨일 때만 쓰고, 없으면 빈칸
+function rateOf(c){const b=obj(read('char-cache-v1'))[c.name]?.basic?.[1];return b&&+b.lv===c.lv&&Number.isFinite(b.rate)&&b.rate>=0&&b.rate<100?String(+b.rate.toFixed(3)):''}
+// 결산(boss-ledger-v1)에서 고른 보스와 이번 주 완료(boss-done-v1)
+const ledger=()=>arr(obj(read('boss-ledger-v1')).chars).filter(c=>c&&typeof c.name==='string'&&c.name&&Object.values(LIB).some(X=>Object.keys(cleanP('gen',c.pick)).length||Object.keys(cleanP('d1',c.pick)).length));
+function take(L,c){const D=obj(read('boss-done-v1')),done=arr(obj(D.d)[c.name]);L.from=c.name.slice(0,12);
+  for(const k in LIB){const p=cleanP(k,Object.fromEntries(Object.entries(obj(c.pick)).map(([b,x])=>[b,{...obj(x),ok:done.includes(b)&&(C.monthly(b)?D.m===today().slice(0,7):D.w===thu(today()))}])));if(Object.keys(p).length)L[k].p=p}}
+// 가계부 자동 기록 → [{t,c,kind,g,v,n,u,day}] 날짜순. 가계부에서 숨긴 기록은 뺀다
+function records(){const s=obj(read('calendar-v1')),out=[];
+  for(const d of Object.keys(obj(s.a)).sort())for(const a of arr(s.a[d]).filter(Array.isArray))if(!arr(obj(s.x)[d]).includes(a[0]+'\n'+a[1]))for(const x of arr(a[5]).filter(Array.isArray))out.push({t:String(x[0]),c:a[1],kind:String(a[0]),g:x[1],v:Math.abs(+x[2]||0)*1e4,n:+x[3]||0,u:+x[4]||0,day:d});
+  return {list:out,mvp:[3,5,10].includes(s.mvp)?s.mvp:0}}
+// 장비 레벨: 가계부가 배운 레벨, 없으면 세트 이름(nexon.js의 SETS와 같다)
+const SETS=[[/^(에테르넬|데스티니)/,250],[/^(아케인셰이드|제네시스|아스트라)/,200],[/^앱솔랩스/,160],[/^(파프니르|하이네스|이글아이|트릭스터|타일런트)/,150]];
+// 스타포스: 같은 장비가 이어서 올라간 날들을 하나로 묶고, 금액을 모르는 것과 안 오른 것은 뺀다
+function sfLog(){const {list,mvp}=records(),lv=obj(obj(read('nexon-cache-v1')).lv),run=[],last={};
+  for(const x of list){if(x.kind!=='sf'||!Array.isArray(x.g))continue;const id=x.c+'\n'+x.t,r=last[id];if(r&&r.b===x.g[0]){r.b=x.g[1];r.v+=x.v;r.n+=x.n;r.u+=x.u;r.day=x.day}else run.push(last[id]={...x,a:x.g[0],b:x.g[1]})}
+  return run.filter(r=>r.b>r.a&&r.b<=30&&!r.u&&r.v).map(r=>({...r,lv:+lv[r.t]||SETS.find(([q])=>q.test(r.t))?.[1]||0})).filter(r=>r.lv).sort((a,b)=>a.day<b.day?1:-1).slice(0,10).map(r=>[r.t,`★${r.a} → ${r.b}`,r.n,r.v,C.star({lv:r.lv,a:r.a,b:r.b,price:0,rep:0,back:'full',mvp}).meso])}
+// 큐브: 장비·등급마다 합치고, 1회 비용은 기록에서 구한다. 더 높은 등급에서 돌린 기록이 있으면 오른 것으로 본다
+function cubeLog(){const m=new Map(),pr=obj(obj(read('calendar-v1')).cube);
+  for(const x of records().list){const cb=x.kind.startsWith('cb:')?x.kind.slice(3):'',way=x.kind==='pt'?'meso':x.kind==='ad'?'ameso':/에디/.test(cb)?'addi':/블랙/.test(cb)?'black':/레드/.test(cb)?'red':'',g=GRADE.indexOf(x.g);if(!way||g<0)continue;
+    const id=[x.c,x.t,x.kind,g].join('\n'),r=m.get(id)||m.set(id,{t:x.t,c:x.c,way,g,v:0,n:0,u:0}).get(id);r.v+=cb?(+pr[cb]||0)*1e4*x.n:x.v;r.n+=x.n;r.u+=x.u;r.day=x.day}
+  const all=[...m.values()],add=w=>w==='ameso'||w==='addi';
+  return all.filter(r=>r.g<3&&!r.u&&r.v&&r.n).sort((a,b)=>a.day<b.day?1:-1).slice(0,10).map(r=>[r.t,(add(r.way)?'에디 ':'')+GRADE[r.g]+(all.some(y=>y.t===r.t&&y.c===r.c&&add(y.way)===add(r.way)&&y.g>r.g)?` → ${GRADE[r.g+1]}`:''),r.n,r.v,C.tries(WAY[r.way][1][r.g],WAY[r.way][2][r.g])*r.v/r.n])}
+
+// ── 화면 조각 ─────────────────────────────────────────────────────────
+const opt=(o,v)=>o.map(x=>{const [a,b]=Array.isArray(x)?x:[x,x];return `<option value="${esc(a)}"${String(a)===String(v)?' selected':''}>${esc(b)}</option>`}).join('');
+const seg=(k,o,v,l)=>`<div class="seg" role="group" aria-label="${l}">${o.map(x=>{const [a,b]=Array.isArray(x)?x:[x,x];return `<button type="button" data-s="${k}" data-v="${a}" aria-pressed="${String(a)===String(v)}">${b}</button>`}).join('')}</div>`;
+const sel=(k,o,v,l,t='')=>`<label class="fld ${t}"><span>${l}</span><select class="inp" data-f="${k}">${opt(o,v)}</select></label>`;
+const num=(k,v,l,u='',t='',ph='')=>`<label class="fld ${t}"><span>${l}</span><span class="unit"><input class="inp" data-f="${k}" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="${ph}" value="${esc(v)}"><i>${u}</i></span></label>`;
+const date=(k,v,l)=>`<label class="fld"><span>${l}</span><input class="inp" type="date" data-f="${k}" value="${v}" min="2020-01-01" max="2040-12-31"></label>`;
+const chip=(k,v,l)=>`<button class="chip" type="button" data-c="${k}" aria-pressed="${!!v}">${l}</button>`,fl=(l,h,w='w')=>`<div class="fld ${w}"><span>${l}</span>${h}</div>`;
+const kv=a=>a.map(([k,v,c=''])=>`<div class="kv"><span>${k}</span><b class="${c}">${v}</b></div>`).join(''),trio=(a,t='')=>`<div class="trio ${t}">${a.map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join('')}</div>`;
+const sec=(t,h)=>`<section>${t?`<p class="mut">${t}</p>`:''}${h}</section>`,sign=v=>`${v>0?'+':v<0?'−':''}${eok(Math.abs(v))}`,cls=v=>v>0?'out':v<0?'in':'';
+const acts=(x='',c='')=>`<div class="acts ${c}">${x}<button class="btn" type="button" data-a="link">링크 복사</button><button class="btn" type="button" data-a="img">이미지 저장</button><button class="btn" type="button" data-a="qr">QR</button><input class="inp url" id="url" readonly hidden aria-label="공유 링크"></div>`;
+const NEXON='<p class="nx">Data based on NEXON Open API</p>';
+const log=(h,r)=>r.length?`<div class="grp gr"><h2>가계부 기록</h2><span>실제 <b>${eok(r.reduce((t,x)=>t+x[3],0))}</b> · 기댓값 <b>${eok(r.reduce((t,x)=>t+x[4],0))}</b></span></div><div class="logs"><table class="tbl log"><tr><th>장비</th><th>${h}</th><th class="r lo">횟수</th><th class="r">실제 지출</th><th class="r">기댓값</th><th class="r">차이</th></tr>${r.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[1]}</td><td class="r lo">${n(x[2])}회</td><td class="r"><b>${eok(x[3])}</b></td><td class="r">${eok(x[4])}</td><td class="r"><b class="${cls(x[3]-x[4])}">${sign(x[3]-x[4])}</b></td></tr>`).join('')}</table></div>${NEXON}`:'';
+const out=(t1,t2,b,g,body)=>{$('t1').textContent=t1;$('t2').textContent=t2;$('big').innerHTML=big(b);$('sg').hidden=!g;if(g){$('gauge').style.setProperty('--n',g.n);$('gauge').style.setProperty('--nm',10);$('gauge').innerHTML=g.h;$('gauge').setAttribute('aria-label',g.l);$('c1').innerHTML=g.a;$('c2').textContent=g.b}$('sb').innerHTML=body};
+
+// ── 1. 해방 ───────────────────────────────────────────────────────────
+function lib(first){const L=S.lib,X=LIB[L.k],s=L[L.k],gen=L.k==='gen',o={k:L.k,at:s.at,have:N(s.have),start:L.start,pass:L.pass,end:L.end,p:s.p},r=C.lib(o),have=o.have,who=ledger(),left=r.end?Math.round((ms(r.end)-ms(today()))/DAY):0;
+  if(first)W.innerHTML=`<div class="fr" id="lf">${seg('k',[['gen','제네시스'],['d1','데스티니 1차'],['d2','데스티니 2차']],L.k,'해방 종류')}<span class="sp"></span>${who.length?sel('from',[['','직접 선택'],...who.map(c=>c.name.slice(0,12))],L.from,'결산 캐릭터'):''}${num('have',s.have,`보유 ${X.u}`)}${date('start',L.start,'시작일')}${gen?chip('pass',L.pass,'제네시스 패스')+date('end',L.end,'패스 종료일'):''}</div><div class="stg" id="stg"></div><div class="cells" id="bc" style="--rows:3"></div><div class="grp gr"><h2>주차별 진행</h2><span id="wt"></span></div><div class="wks" id="wks"></div>`;
+  $('stg').innerHTML=X.st.map(([b,q],i)=>{const v=i<s.at?1:i===s.at?Math.min(.96,have/q):0;return `<button class="st" type="button" data-at="${i}" aria-pressed="${i===s.at}"><i class="cr ${v===1?'on':v?'part':''}" style="--v:${v*100}%"></i><b>${b}</b><span>${n(q)}</span></button>`}).join('');
+  if(first)$('stg').scrollLeft=$('stg').children[s.at].offsetLeft-60;
+  const bs=Object.keys(X.b);
+  $('bc').innerHTML=bs.map(b=>{const p=s.p[b];return `<div class="boss${p?' on':''}" data-b="${b}">${MS.face(b)}<div class="bt"><span class="nm">${b}</span>${p?`<select aria-label="${b} 파티 인원">${opt(rng(1,C.party(b)).map(i=>[i,i+'명']),p.n)}</select><span class="amt">+${n(r.one(b))}</span>`:''}</div><div class="dfs">${Object.keys(X.b[b]).map(d=>`<button class="df" type="button" data-d="${d}" aria-pressed="${p?.d===d}">${d}</button>`).join('')}${p?`<button class="dn" type="button" aria-label="${b} ${C.monthly(b)?'이번 달':'이번 주'} 완료" aria-pressed="${!!p.ok}">완료</button>`:''}</div></div>`}).join('')+'<i class="blank"></i>'.repeat((3-bs.length%3)%3);
+  const wk=r.end?r.wk:r.wk.slice(0,12);
+  $('wt').innerHTML=r.end?`<b>${n(wk.length)}</b>주`:'';$('wks').innerHTML=wk.slice(0,120).map((x,i)=>`<div class="wk${r.end&&i===wk.length-1?' end':''}"><b>${i?far(x.t,(ms(x.t)-ms(L.start))/DAY):'이번 주'}</b>+${n(x.g)}<br>${n(x.h)}<span class="meter"><i style="width:${Math.min(100,x.h/r.goal*100)}%"></i></span></div>`).join('');
+  out(`${X.t} 해방`,r.end&&left>0?`${n(left)}일 남음`:'',r.end?mdk(r.end):'-',{n:X.st.length>4?8:10,l:`단계 ${X.st.length}개 중 ${s.at}개`,h:X.st.map((x,i)=>`<i class="cr ${i<s.at?'on':i===s.at?'part':''}" style="--v:${i===s.at?Math.min(96,have/x[1]*100):0}%"></i>`).join(''),a:`해방 단계 <b>${s.at}</b> / ${X.st.length}`,b:r.end?ymd(r.end):''},
+    trio([['주간 획득',n(r.week)],...(gen?[['월간 획득',n(r.month)]]:[]),[`남은 ${X.u}`,n(r.left)]])+sec('단계별 완료일',kv(X.st.slice(s.at).map(([b],i)=>[b,r.dt[i]?far(r.dt[i],(ms(r.dt[i])-ms(L.start))/DAY):'-'])))+sec('',kv([['한 주 평균',r.end?n(Math.round(r.left/r.wk.length)):'-'],['걸리는 기간',r.end?`${n(r.wk.length)}주`:'-']]))+acts())}
+
+// ── 2. 스타포스 ───────────────────────────────────────────────────────
+let sfRows,cubeRows;
+function sf(first){const F=S.sf;if(F.b<=F.a){F.b=F.a+1;first=1}const o={...F,price:N(F.price)*1e8,rep:F.rep===''?undefined:N(F.rep)*1e8},r=C.star(o),far=C.star({...o,b:Math.min(30,Math.max(F.b,F.a+10))}).rows,pc=v=>(v*100).toFixed(2)+'%',full=F.back==='full';
+  if(first){sfRows=sfLog();W.innerHTML=`<div class="duo"><div class="fm">${fl('장비 레벨',seg('lv',[150,160,200,250],F.lv,'장비 레벨'))}${sel('a',rng(0,29).map(i=>[i,'★'+i]),F.a,'현재')}${sel('b',rng(F.a+1,30).map(i=>[i,'★'+i]),F.b,'목표')}${num('price',F.price,'장비 가격','억',full?'':'w')}${full?num('rep',F.rep,'복구 메소(추정)','억','','구간별'):''}${fl('파괴 후 복구',seg('back',[['full','온전 복구'],['12','12성 복구']],F.back,'파괴 후 복구'))}${fl('MVP 할인',seg('mvp',[[0,'없음'],[3,'3%'],[5,'5%'],[10,'10%']],F.mvp,'MVP 할인'))}${fl('적용',`<div class="chips">${chip('safe',F.safe,'파괴방지')}${chip('pc',F.pc,'PC방 5%')}${chip('ev30',F.ev30,'비용 30% 할인')}${chip('evd',F.evd,'파괴 30% 감소')}${chip('ev100',F.ev100,'5·10·15성 100%')}</div>`)}</div><div class="res" id="res"></div></div>`}
+  let c=0;const top=document.querySelector('#res .scr')?.scrollTop||0;
+  $('res').innerHTML=`<div class="scr"><table class="tbl"><tr><th>구간</th><th class="r">성공</th><th class="r lo">실패</th><th class="r">파괴</th><th class="r">1회 비용</th><th class="r nar">구간 기댓값</th><th class="r">누적</th></tr>${far.map(x=>(c+=x.all,`<tr class="${x.s===F.b-1?'hit':x.s>=F.b?'dim':''}"><td>★${x.s} → ${x.s+1}</td><td class="r">${pc(x.p)}</td><td class="r mut lo">${pc(1-x.p-x.q)}</td><td class="r${x.q?' out':' mut'}">${pc(x.q)}</td><td class="r">${eok(x.c)}</td><td class="r nar">${eok(x.all)}</td><td class="r"><b>${eok(c)}</b></td></tr>`)).join('')}</table></div>`+log('구간',sfRows);
+  document.querySelector('#res .scr').scrollTop=top;
+  const alt=x=>{const v=C.star({...o,...x}).all-r.all;return [sign(v),cls(v)]},sw=(t,k)=>[`${t} ${F[k]?'끔':'켬'}`,...alt({[k]:F[k]?0:1})];
+  out('기대 메소',`★${F.a} → ${F.b}`,eok(r.all),null,trio([['평균 파괴',r.boom.toFixed(2)+'회'],['무파괴',(r.keep*100).toFixed(1)+'%'],['평균 시도',n(+r.tries.toFixed(1))+'회']])+sec('비용 구성',kv([['강화',eok(r.meso)],['장비·복구',eok(r.all-r.meso)]]))+sec('조건을 바꾸면',kv([sw('파괴방지','safe'),sw('비용 30% 할인','ev30'),sw('파괴 30% 감소','evd'),[full?'12성 복구':'온전 복구',...alt({back:full?'12':'full'})],...(F.b-1>F.a?[[`★${F.b-1}까지`,...alt({b:F.b-1})]]:[])]))+acts())}
+
+// ── 3. 큐브 ───────────────────────────────────────────────────────────
+function cube(first){const Q=S.cube,ways=Q.t==='a'?['ameso','addi']:['meso','black','red'];if(!ways.includes(Q.way)){Q.way=ways[0];first=1}if(Q.b<=Q.a){Q.b=Q.a+1;first=1}
+  const mes=Q.way.endsWith('meso'),r=C.cube({way:Q.way,a:Q.a,b:Q.b,used:N(Q.used),lv:Q.lv,price:mes?0:N(Q.price[Q.way])*1e4}),paid=mes||r.all>0,won=v=>paid?eok(v):'-';
+  if(first){cubeRows=cubeLog();W.innerHTML=`<div class="duo"><div class="fm">${fl('종류',seg('t',[['p','잠재능력'],['a','에디셔널']],Q.t,'종류'))}${fl('방식',seg('way',ways.map(w=>[w,WAY[w][0]]),Q.way,'방식'))}${mes?fl('장비 레벨',seg('lv',[[1,'~159'],[160,'160~199'],[200,'200~249'],[250,'250~']],Q.lv,'장비 레벨')):num('price',Q.price[Q.way],'큐브 1개 가격','만','w')}${sel('a',rng(0,2).map(i=>[i,GRADE[i]]),Q.a,'현재 등급')}${sel('b',rng(Q.a+1,3).map(i=>[i,GRADE[i]]),Q.b,'목표 등급')}${num('used',Q.used,'보장까지 쌓은 횟수','회','w')}</div><div class="res" id="res"></div></div>`}
+  const cu=r.cum,mob=matchMedia('(max-width:1000px)').matches,top=r.at(.999),step=Math.max(1,Math.ceil(top/(mob?8:14))),bars=rng(1,Math.ceil(top/step)).map(i=>i*step);
+  $('res').innerHTML=`<table class="tbl"><tr><th>등급</th><th class="r">확률</th><th class="r nar">보장</th><th class="r">기대 횟수</th><th class="r">1회 비용</th><th class="r">기댓값</th></tr>${r.rows.map(x=>`<tr class="${x.on?'hit':'dim'}"><td>${GRADE[x.g]} → ${GRADE[x.g+1]}</td><td class="r">${+(x.p*100).toFixed(4)}%</td><td class="r nar">${x.N}회</td><td class="r">${x.e.toFixed(1)}회</td><td class="r">${won(x.c)}</td><td class="r"><b>${won(x.all)}</b></td></tr>`).join('')}</table><div class="grp"><h2>횟수별 누적 확률</h2><span>${GRADE[Q.a]} → ${GRADE[Q.b]}</span></div><div class="cum" style="--b:${bars.length}">${bars.map(k=>{const v=cu[Math.min(k,cu.length-1)];return `<span class="${k>=r.tries&&k-step<r.tries?'on':''}"><b>${v>.995&&v<1-1e-9?'99':Math.round(v*100)}%</b><i style="height:calc((100% - 40px)*${v.toFixed(4)})"></i><small>${k}</small></span>`}).join('')}</div>`+log('등급',cubeRows);
+  out(paid?'기대 메소':'기대 횟수',`${GRADE[Q.a]} → ${GRADE[Q.b]}`,paid?eok(r.all):r.tries.toFixed(1)+'회',null,trio([['기대 횟수',r.tries.toFixed(1)+'회'],['보장 횟수',n(r.max)+'회'],...(paid?[['보장 메소',eok(r.maxAll,1)]]:[])])+(paid?sec('등급별',kv(r.use.map(x=>[`${GRADE[x.g]} → ${GRADE[x.g+1]}`,eok(x.all)]))):'')+sec('확률별 횟수',kv([.5,.8,.9,1].map(q=>[q*100+'%',`${n(r.at(q))}회`])))+acts())}
+
+// ── 4. 경험치 ─────────────────────────────────────────────────────────
+function exp(first){const V=S.exp;if(V.to<=V.lv){V.to=V.lv+1;first=1}const r=C.exp({lv:V.lv,pc:N(V.pc,100),day:N(V.day,1e4),cp:Math.floor(N(V.cp,1e6)),e269:Math.floor(N(V.e269,100)),e284:Math.floor(N(V.e284,100))}),T0=ms(today()),at=d=>d>36500?'-':ymd(iso(T0+d*DAY)),who=people(),cp=v=>v>0?n(Math.ceil(v))+'장':'-';
+  if(first)W.innerHTML=`<div class="duo"><div class="fm">${who.length?sel('who',[['','직접 입력'],...who.map(x=>[x.name,`${x.name} Lv.${x.lv}`])],V.who,'캐릭터','w'):''}${num('lv',V.lv,'현재 레벨')}${num('pc',V.pc,'경험치','%')}${num('to',V.to,'목표 레벨')}${num('day',V.day,'하루 획득','%')}${num('cp',V.cp,'상급 EXP 교환권','장','w')}${num('e269',V.e269,'성장의 비약 ~269','개')}${num('e284',V.e284,'성장의 비약 ~284','개')}${who.length?`<div class="w">${NEXON}</div>`:''}</div><div class="res" id="res"></div></div>`;
+  const g=r.rows[V.to-V.lv-1],top=document.querySelector('#res .scr')?.scrollTop||0,ok=g.days<=36500;
+  $('res').innerHTML=`<div class="grp"><h2>레벨별 도달일</h2></div><div class="scr"><table class="tbl"><tr><th>레벨</th><th class="r">필요 경험치</th><th class="r">누적</th><th class="r lo">교환권 환산</th><th class="r">남은 일수</th><th class="r">도달일</th></tr>${r.rows.map(x=>`<tr class="${x.lv===V.to?'hit':x.lv>V.to?'dim':''}"><td>Lv.${x.lv}</td><td class="r">${eok(x.need)}</td><td class="r">${eok(x.all)}</td><td class="r lo">${cp(x.cp)}</td><td class="r">${isFinite(x.days)?n(x.days)+'일':'-'}</td><td class="r">${x.days?at(x.days):'보유량'}</td></tr>`).join('')}</table></div>`;
+  document.querySelector('#res .scr').scrollTop=top;
+  out(`Lv.${V.to} 도달일`,ok?`${n(g.days)}일 남음`:'',ok?mdk(iso(T0+g.days*DAY)):'-',null,trio([['지금',`Lv.${V.lv}`],['경험치',N(V.pc,100).toFixed(2)+'%'],['목표',`Lv.${V.to}`]])+sec('',kv([['도달일',ok?at(g.days):'-'],['필요 경험치',eok(g.all)],['하루 획득',eok(r.day)],['교환권 환산',cp(g.cp)]]))+sec('보유량 모두 쓰면',kv([['도달 레벨',`Lv.${r.lv}${r.lv<300?` ${r.pc.toFixed(2)}%`:''}`],['얻는 경험치',eok(r.got)]]))+acts())}
+
+// ── 5. 분배금 ─────────────────────────────────────────────────────────
+const nameOf=i=>esc(S.split.nm[i]||(i?`파티원 ${i}`:'파티장'));
+const share=(Z,sell)=>C.split({sell,f1:Z.inp==='net'?0:Z.f1,f2:C.SHARE[Z.way],n:Z.n,r:Z.mode==='rate'?Z.r:null}),pay=x=>Math.round(N(x[1],1e6)*1e8);
+function split(first){const Z=S.split,sell=Z.it.reduce((t,x)=>t+pay(x),0),r=share(Z,sell),k=Z.n,f1=Z.inp==='net'?0:Z.f1;
+  if(first)W.innerHTML=`<div class="duo"><div class="fm">${fl('입력',seg('inp',[['sell','판매가'],['net','받은 금액']],Z.inp,'입력'))}${Z.inp==='sell'?fl('판매 수수료',seg('f1',[[3,'3%'],[5,'5%'],[0,'0%']],Z.f1,'판매 수수료')):''}${fl('나눠 줄 때 수수료',`<div class="two4">${[['a3','옥션 3%'],['a5','옥션 5%'],['d5','직접 교환 5%'],['no','없음']].map(([a,b])=>`<button class="chip" type="button" data-s="way" data-v="${a}" aria-pressed="${a===Z.way}">${b}</button>`).join('')}</div>`)}${fl('인원',seg('n',[2,3,4,5,6],Z.n,'인원'))}${fl('나누기',seg('mode',[['even','균등'],['rate','비율']],Z.mode,'나누기'))}</div><div class="res"><div class="grp"><h2>아이템</h2><span id="ic"></span></div><div class="scr" id="its">${Z.it.map((x,i)=>`<div class="it" data-i="${i}"><input class="inp" data-t value="${esc(x[0])}" maxlength="40" autocomplete="off" aria-label="아이템 이름" placeholder="아이템"><span class="unit"><input class="inp" data-m inputmode="decimal" maxlength="12" autocomplete="off" value="${esc(x[1])}" aria-label="금액"><i>억</i></span><button class="ico" type="button" data-del aria-label="삭제"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}<div class="addp"><button class="btn" type="button" data-add>아이템 추가</button></div></div><div class="grp gr"><h2>파티원</h2></div><table class="tbl mem" id="mem"><tr><th>이름</th>${Z.mode==='rate'?'<th class="r">비율</th>':''}<th class="r">줄 금액</th><th class="r lo">수수료</th><th class="r">받는 금액</th></tr>${rng(0,k-1).map(i=>`<tr class="${i?'':'hit'}"><td><input class="inp nm2" data-n="${i}" value="${esc(Z.nm[i])}" maxlength="12" autocomplete="off" placeholder="${i?`파티원 ${i}`:'파티장'}" aria-label="이름">${i?'':'<small>파티장</small>'}</td>${Z.mode==='rate'?`<td class="r"><span class="unit"><input class="inp" data-r="${i}" inputmode="decimal" maxlength="6" value="${esc(Z.r[i])}" aria-label="비율"><i>%</i></span></td>`:''}<td class="r"></td><td class="r mut lo"></td><td class="r"><b></b></td></tr>`).join('')}</table></div></div>`;
+  const E=v=>sell?eok(v):'-',M=v=>sell?n(v):'-';
+  $('ic').innerHTML=`${Z.it.length}개 <b>${E(sell)}</b>`;
+  [...$('mem').rows].slice(1).forEach((t,i)=>{const c=[...t.cells].slice(-3);c[0].textContent=i?M(r.give[i-1]):'-';c[1].textContent=i?M(r.give[i-1]-r.get[i-1]):'-';c[2].firstChild.textContent=M(i?r.get[i-1]:r.mine)});
+  const same=Z.mode==='even';
+  out(same?'1인당 보낼 금액':'보낼 금액 합',`파티원 ${k-1}명`,E(same?r.give[0]:r.give.reduce((a,b)=>a+b,0)),null,trio([['내 몫',E(r.mine)],same?['파티원 수령',E(r.get[0])]:['파티원 수령 합',E(r.get.reduce((a,b)=>a+b,0))]],'two')+sec('보낼 금액',kv(r.give.map((v,i)=>[nameOf(i+1),M(v)])))+sec('',kv([...(Z.inp==='sell'?[['판매가',E(sell)],['판매 수수료',!sell?'-':f1?`−${eok(sell-r.net)}`:'0',sell&&f1?'out':'']]:[]),['나눌 메소',E(r.net)],['오차',sell?`${n(r.err)}메소`:'-']]))+acts(`<button class="btn go" type="button" data-a="drop">가계부에 기록</button>`,'sv'));mark()}
+// 가계부에 적은 입력과 드랍 id는 'calc-v1'의 rec=[{sig,ids}]에 둔다. 다른 탭과 어긋나지 않게 늘 저장된 것을 읽는다
+const man=v=>Math.round(v/1e4),priced=Z=>Z.it.filter(x=>pay(x)>0);
+const sigOf=Z=>JSON.stringify([priced(Z).map(x=>[x[0].trim()||'아이템',man(pay(x))]),Z.inp==='net'?0:Z.f1,C.SHARE[Z.way],Z.n,Z.mode==='rate'?Z.r.slice(0,Z.n).map(Number):0]);
+const recs=()=>arr(obj(read(KEY)).rec).filter(r=>r&&typeof r.sig==='string'&&Array.isArray(r.ids));
+// 지금 입력으로 적었고 가계부에 아직 남은 id (아이템 순서, 없으면 null)
+function kept(Z){if(typeof DROPS==='undefined')return [];const sig=sigOf(Z),have=new Set(DROPS.list().map(x=>x.id)),r=recs().find(r=>r.sig===sig);return priced(Z).map((x,i)=>have.has(r?.ids[i])?r.ids[i]:null)}
+const isDone=Z=>{const k=kept(Z);return k.length>0&&k.every(Boolean)};
+function mark(){const b=$('sb').querySelector('[data-a=drop]');if(!b||S.k!=='split')return;const d=isDone(S.split);b.disabled=d||!priced(S.split).length;b.textContent=d?'기록됨':'가계부에 기록'}
+// 아이템마다 드랍 기록 하나. 금액은 만 단위 정수. 가계부에 남아 있는 것은 다시 적지 않는다
+function record(){const Z=S.split,list=priced(Z);
+  if(typeof DROPS==='undefined'){MS.toast('기록 실패',true);return}
+  const old=kept(Z);if(!list.length||old.every(Boolean)){mark();return}
+  const ids=list.map((x,i)=>old[i]||DROPS.add({date:today(),item:x[0].trim()||'아이템',b:'',diff:'',party:'',seller:'나',n:Z.n,price:man(pay(x)),sellFee:Z.inp==='net'?0:Z.f1,shareFee:C.SHARE[Z.way],mine:man(share(Z,pay(x)).mine),with:rng(1,Z.n-1).map(i=>Z.nm[i]||`파티원 ${i}`),paid:[]}));
+  const sig=sigOf(Z),o=obj(read(KEY));o.rec=[{sig,ids},...recs().filter(r=>r.sig!==sig)].slice(0,30);
+  try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+  mark();MS.toast(ids.every(Boolean)?'기록됨':'기록 실패',!ids.every(Boolean))}
+
+// ── 시작, 종류 바꾸기 ──────────────────────────────────────────────────
+const FN={lib,sf,cube,exp,split},K=Object.keys(FN);
+const old=obj(read(KEY)),sh=MS.shared(),given=sh&&sh.c===1&&K.includes(sh.k)?sh:null;let viewOnly=!!given;
+const S={k:one(old.k,K,'lib')};for(const k of K)S[k]=CLEAN[k](obj(old[k]));
+if(!old.lib){const a=ledger(),B=obj(read('boss-ledger-v1')),i=arr(B.chars)[B.active|0]?.name,c=a.find(x=>x.name===i)||a[0];if(c)take(S.lib,c)}
+if(given){S.k=given.k;S[given.k]=CLEAN[given.k](obj(given.s))}else S.k=route()||S.k;
+const save=()=>{if(viewOnly)return;const rec=recs();try{localStorage.setItem(KEY,JSON.stringify(rec.length?{...S,rec}:S))}catch(e){}};
+// 주가 바뀌면 완료를 비우고, 지난 시작일은 오늘로
+function fresh(){const L=S.lib,t=today(),w=thu(t),m=t.slice(0,7);if(viewOnly&&given.k==='lib')return;
+  for(const k in LIB)for(const [b,p] of Object.entries(L[k].p))if(C.monthly(b)?L.m&&L.m!==m:L.w&&L.w!==w)p.ok=0;
+  L.w=w;L.m=m;if(L.start<t)L.start=t}
+fresh();
+// 다시 그려도 누르던 곳을 잃지 않는다
+const hold=()=>{const a=document.activeElement;if(!W.contains(a))return ()=>{};const D=a.dataset,b=a.closest('[data-b]')?.dataset.b,q=D.s?`[data-s="${D.s}"][data-v="${D.v}"]`:D.c?`[data-c="${D.c}"]`:D.f?`[data-f="${D.f}"]`:D.at?`[data-at="${D.at}"]`:b?`[data-b="${b}"] `+(D.d?`[data-d="${D.d}"]`:a.matches('select')?'select':'.dn'):'';return ()=>q&&W.querySelector(q)?.focus({preventScroll:true})};
+const draw=f=>{const back=hold();FN[S.k](f);back();save()};
+const go=()=>{document.querySelectorAll('#kinds .tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.k));document.title=`${NAME[S.k]} 계산기 · 메샘`;W.innerHTML='';draw(1)};
+$('kinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){S.k=b.dataset.k;if(!viewOnly)history.replaceState(null,'','#'+NAME[S.k]);go()}});
+addEventListener('hashchange',()=>{if(/^#s=/.test(location.hash)){location.reload();return}const k=route();if(k&&k!==S.k){S.k=k;go()}});
+
+W.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,X=S[S.k],bs=b.closest('[data-b]')?.dataset.b,s=S.lib[S.lib.k];
+  if(D.s){X[D.s]=isNaN(D.v)||D.s==='back'?D.v:+D.v;draw(1)}
+  else if(D.c){X[D.c]=X[D.c]?0:1;b.setAttribute('aria-pressed',!!X[D.c]);draw()}
+  else if(D.at){s.at=+D.at;draw()}
+  else if(D.d){if(s.p[bs]?.d===D.d)delete s.p[bs];else s.p[bs]={d:D.d,n:s.p[bs]?.n||1,ok:s.p[bs]?.ok||0};draw()}
+  else if(b.matches('.dn')){s.p[bs].ok=s.p[bs].ok?0:1;draw()}
+  else if('del' in D){X.it.splice(+b.closest('.it').dataset.i,1);if(!X.it.length)X.it.push(['','']);draw(1)}
+  else if('add' in D){if(X.it.length>=20)return;X.it.push(['','']);draw(1);const a=W.querySelectorAll('[data-t]');a[a.length-1].focus()}});
+W.addEventListener('input',e=>{const t=e.target,X=S[S.k],f=t.dataset.f;if(t.matches('select'))return;
+  if(t.inputMode==='decimal'){const v=t.value.replace(/[^\d.]/g,'').replace(/(\..*)\./,'$1');if(v!==t.value)t.value=v}
+  if(f==='lv'||f==='to'){const v=int(t.value,f==='lv'?200:X.lv+1,f==='lv'?299:300,0);if(!v)return;X[f]=v;if(f==='lv')X.who='';if(X.to<=X.lv){X.to=X.lv+1;W.querySelector('[data-f=to]').value=X.to}if(f==='lv'&&W.querySelector('[data-f=who]'))W.querySelector('[data-f=who]').value='';draw()}
+  else if(t.type==='date'){if(day(t.value,'')&&t.value>='2020'&&t.value<'2041'){X[f]=t.value;draw()}}
+  else if(f==='have'){S.lib[S.lib.k].have=t.value;draw()}
+  else if(f==='price'&&S.k==='cube'){X.price[X.way]=t.value;draw()}
+  else if(f){X[f]=t.value;draw()}
+  else if('m' in t.dataset){X.it[+t.closest('.it').dataset.i][1]=t.value;draw()}
+  else if('t' in t.dataset){X.it[+t.closest('.it').dataset.i][0]=t.value;draw()}
+  else if(t.dataset.n){X.nm[+t.dataset.n]=t.value;draw()}
+  else if(t.dataset.r){X.r[+t.dataset.r]=t.value;draw()}});
+W.addEventListener('change',e=>{const t=e.target,X=S[S.k],f=t.dataset.f;
+  if(f==='lv'||f==='to'){t.value=X[f];return}
+  if(!t.matches('select'))return;const bs=t.closest('[data-b]')?.dataset.b;
+  if(bs){S.lib[S.lib.k].p[bs].n=+t.value;draw()}
+  else if(f==='from'){const c=ledger().find(x=>x.name.slice(0,12)===t.value);if(c)take(X,c);else X.from='';draw(1)}
+  else if(f==='who'){const c=people().find(x=>x.name===t.value);X.who=c?c.name:'';if(c){X.lv=c.lv;X.pc=rateOf(c);if(X.to<=X.lv)X.to=X.lv+1}draw(1)}
+  else if(f){X[f]=+t.value;draw(1)}});
+
+// ── 공유: 보고 있는 종류만 담는다 ────────────────────────────────────────
+const shareURL=()=>{const o={...S[S.k]};if(S.k==='lib'){for(const k in LIB)if(k!==o.k)delete o[k];o[o.k]={...o[o.k],p:packP(o.k,o[o.k].p)};delete o.from;delete o.w;delete o.m}if(S.k==='exp')delete o.who;return MS.link({c:1,k:S.k,s:o})};
+// 결과 이미지는 오른쪽 결과 칸을 그대로 옮긴다
+async function image(){try{await document.fonts.ready}catch(e){}
+  const row=[...$('sb').querySelectorAll('.trio>span,.kv,p.mut')].map(e=>e.matches('p')?[e.textContent]:e.matches('.kv')?[e.firstChild.textContent,e.lastChild.textContent]:[e.firstChild.textContent,e.querySelector('b').textContent]);
+  const F='"Asta Sans","Malgun Gothic",sans-serif',H=72+56+150+(S.k==='lib'?64:16)+row.length*52+48,[cv,x]=MS.canvas(H);let y=72;
+  x.fillStyle='#FFFFFF';x.font=`44px "Black Han Sans",${F}`;x.fillText($('t1').textContent,72,y+40);
+  x.fillStyle='#A5C1C9';x.font='28px '+F;x.textAlign='right';x.fillText($('t2').textContent||ymd(today()),1008,y+38);x.textAlign='left';y+=56;
+  x.fillStyle='#F0B43C';x.font=`120px "Black Han Sans",${F}`;x.fillText($('big').textContent,72,y+124);y+=150;
+  if(S.k==='lib'){x.fillStyle='#FFFFFF';x.font='30px '+F;x.fillText($('c1').textContent,72,y+34);x.textAlign='right';x.fillText($('c2').textContent,1008,y+34);x.textAlign='left';y+=64}else y+=16;
+  for(const [a,b] of row){if(b===undefined){x.fillStyle='#F0B43C';x.font='28px '+F;x.fillText(a,72,y+34)}else{x.fillStyle='#A5C1C9';x.font='30px '+F;x.fillText(a,72,y+34);x.fillStyle='#FFFFFF';x.textAlign='right';x.fillText(b,1008,y+34);x.textAlign='left'}y+=52}
+  MS.toast(await MS.saveImage(cv,`${NAME[S.k]}계산.png`)==='shared'?'공유됨':'이미지 저장됨')}
+$('sb').addEventListener('click',async e=>{const a=e.target.closest('[data-a]')?.dataset.a;
+  if(a==='link'){const u=shareURL(),ok=await MS.copy(u);if(!ok){$('url').value=u;$('url').hidden=false;$('url').select()}MS.toast(ok?'링크 복사됨':'링크 복사 실패',!ok)}
+  else if(a==='qr')MS.qr(shareURL());else if(a==='img')image();else if(a==='drop')record()});
+
+// 다른 탭에서 지우거나 적고 돌아오면 단추를 다시 맞춘다
+for(const e of ['storage','focus','pageshow'])addEventListener(e,mark);
+document.addEventListener('visibilitychange',mark);
+matchMedia('(max-width:1000px)').addEventListener('change',()=>{if(S.k==='cube')draw()});
+
+const clock=()=>{const now=Date.now()+9*36e5,t=ms(thu(today()))+7*DAY-now,m=Math.ceil(t/6e4),d=Math.floor(m/1440);$('when').innerHTML=`<span class="l">주간 초기화까지 </span><span class="s">초기화 </span><b>${d?d+'일 ':''}${Math.floor(m/60)%24}시간 ${m%60}분</b>`};
+clock();setInterval(clock,30000);
+if(viewOnly)MS.sharedBar($('sharedbar'),{onKeep(){viewOnly=false;fresh();save();history.replaceState(null,'','#'+NAME[S.k])}});
+go();
+}
+</script>
+</body>
+</html>
