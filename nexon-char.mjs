@@ -57,7 +57,8 @@ const PARTS={
       sym:list(y?.symbol).map(x=>[text(x?.symbol_name),num(x?.symbol_level),num(x?.symbol_force)]).filter(x=>x[0])}},
   // 공격대, 아티팩트, 챔피언 (3건). 챔피언의 닉네임은 담지 않는다
   async union(get,ocid){const r=await soft(get('/user/union-raider',{ocid})),a=await soft(get('/user/union-artifact',{ocid})),c=await soft(get('/user/union-champion',{ocid})),say=v=>list(v).map(x=>text(x?.stat??x)).filter(Boolean);
-    return {raid:say(r?.union_raider_stat),occ:say(r?.union_occupied_stat),n:list(r?.union_block).length,art:list(a?.union_artifact_effect).map(x=>[text(x?.name),num(x?.level)]).filter(x=>x[0]),champ:list(c?.union_champion).map(x=>[text(x?.champion_grade),text(x?.champion_class)]),badge:say(c?.champion_badge_total_info)}},
+    const pre=r?.['union_raider_preset_'+num(r?.use_preset_no)],at=k=>list(r?.[k]).length?r[k]:list(pre?.[k]); // 바깥이 비어 오면 쓰는 중인 프리셋에서 읽는다
+    return {raid:say(at('union_raider_stat')),occ:say(at('union_occupied_stat')),n:at('union_block').length,art:list(a?.union_artifact_effect).map(x=>[text(x?.name),num(x?.level)]).filter(x=>x[0]),champ:list(c?.union_champion).map(x=>[text(x?.champion_grade),text(x?.champion_class)]),badge:say(c?.champion_badge_total_info)}},
   // 끝난 날 k개의 레벨과 경험치 % (k건). 오늘 것은 basic에 있다
   async growth(get,ocid,{k}){const days=[];for(const date of pastDays(k)){const b=await soft(get('/character/basic',{ocid,date}));days.push([date,num(b?.character_level),num(b?.character_exp_rate)])}return {days}}
 };

@@ -121,7 +121,7 @@
 .grow .btn{height:20px;padding:0 8px;font-size:var(--f1);margin-left:16px}.grow .grp p{margin-left:auto}
 .lnk{color:var(--panel-ink);text-decoration:underline;text-underline-offset:3px;font-weight:700}
 .wait{padding:24px;text-align:center;color:var(--mut)}
-.cols .kv.t{align-items:start;padding:2px 0}.cols .kv.t>b{white-space:normal;text-align:right;font-weight:400}
+.cols .kv.t{align-items:start;padding:2px 0}.cols .kv.t>:first-child{flex:none}.cols .kv.t>b{white-space:normal;text-align:right;font-weight:400}
 .tbl.ex :is(th,td){letter-spacing:-.04em}
 @media (min-width:1001px){.sum .det{overflow:hidden auto;scrollbar-width:thin;min-height:0;align-content:start}}
 @media (max-width:1000px){.ask{padding:16px 12px}.start .tiles{grid-template-columns:1fr}.lnk{min-height:44px}.grow .grp{height:48px!important}.grow .btn{height:44px;margin-left:8px}.start .scroll{overflow:visible}}
@@ -165,6 +165,8 @@ const G={레전드리:'L',유니크:'U',에픽:'E',레어:'R'};
 const pic=(u,f)=>u?`<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-f="${esc(f)}">`:esc(f);
 // 넥슨 그림을 못 불러오면 글자로 바꾼다
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.f!==undefined)i.replaceWith(i.dataset.f)},true);
+// 넥슨 그림 서버가 가끔 256x256 빈 그림을 준다. 주소에 값을 붙여 한 번 더 받고, 그래도 비었으면 글자로 바꾼다
+document.addEventListener('load',e=>{const i=e.target;if(i.tagName!=='IMG'||i.dataset.f===undefined||i.naturalWidth!==256||i.naturalHeight!==256)return;if(/\?/.test(i.src))i.replaceWith(i.dataset.f);else i.src+='?v=1'},true);
 const stat=k=>D.basic?.stat.find(x=>x[0]===k)?.[1]??'';
 const val=v=>/^-?\d+$/.test(v)?n(+v):v; // 1234 → 1,234
 const PCT=/데미지$|무시$|확률$|드롭률$|획득량$|획득$|지속시간|숙련도|미적용$|\(%\)/;
@@ -172,8 +174,9 @@ const show=(k,v)=>v===''?'-':PCT.test(k)&&!/%$/.test(v)?v+'%':val(v);
 // 주 능력치: 데몬어벤져는 HP, 나머지는 가장 높은 능력치
 const main=()=>D.basic?.cls==='데몬어벤져'?'최대 HP':['STR','DEX','INT','LUK'].reduce((a,b)=>(+stat(b)||0)>(+stat(a)||0)?b:a),atk=()=>main()==='INT'?'마력':'공격력';
 const sum=(l,re)=>l.reduce((t,x)=>t+(+(re.exec(x)||[])[1]||0),0);
-function brief(l){const m=main(),A=[['크뎀',/^크리티컬 데미지\D*(\d+)%/],['보공',/^보스 몬스터\D*(\d+)%/],[atk()==='마력'?'마':'공',new RegExp(`^${atk()}\\D*(\\d+)%`)],['',new RegExp(`^(?:${m}|올스탯)\\D*(\\d+)%`)],['메획',/^메소 획득량\D*(\d+)%/],['드롭',/^아이템 드롭률\D*(\d+)%/],['방무',/^몬스터 방어율 무시\D*(\d+)%/]].map(([k,re])=>[k,sum(l,re)]);
-  const top=A[0][1]?A[0]:A[1][1]?A[1]:A[4][1]?A[4]:A[5][1]?A[5]:A[2][1]>A[3][1]?A[2]:A[3][1]?A[3]:A[6];return top[1]?`${top[0]}${top[1]}<s>%</s>`:''}
+function brief(l){const m=main(),A=[['크뎀',/^크리티컬 데미지\D*(\d+)%/],['보공',/^보스 몬스터\D*(\d+)%/],[atk()==='마력'?'마':'공',new RegExp(`^${atk()}\\D*(\\d+)%`)],['',new RegExp(`^(?:${m}|올스탯)\\D*(\\d+)%`)],['메획',/^메소 획득량\D*(\d+)%/],['드롭',/^아이템 드롭률\D*(\d+)%/],['방무',/^몬스터 방어율 무시\D*(\d+)%/]].map(([k,re])=>[k,sum(l,re)]),cd=sum(l,/재사용 대기시간 -(\d+)초/);
+  if(cd>1||cd&&!A[3][1])return `쿨${cd}초`;
+  const top=A[0][1]?A[0]:A[1][1]?A[1]:A[4][1]?A[4]:A[5][1]?A[5]:A[2][1]>A[3][1]?A[2]:A[3][1]?A[3]:A[6];return top[1]?top[0]+top[1]+(top[0]?'':'<s>%</s>'):''}
 const row=(x,k)=>x.v.find(r=>r[0]===k)||[];
 const add=x=>{const a=row(x,main())[3],b=row(x,'올스탯%')[3];return [a?'+'+n(a):'',b?`올${b}%`:''].filter(Boolean).join(' ')};
 const mark=g=>G[g]?`<i class="g" data-g="${G[g]}">${G[g]}</i>`:'',tile=(g,l)=>G[g]?`<span>${mark(g)}<em>${brief(l)}</em></span>`:'';
@@ -223,6 +226,8 @@ const lv=(a,m)=>a.map(([k,v,x=''])=>`<div class="lv"><span title="${esc(k)}">${e
 const cols=a=>`<div class="cols" style="--c:${a.length}">${a.map(c=>`<div>${c.map(([h,b])=>`<h3>${h}</h3>${b}`).join('')}</div>`).join('')}</div>`;
 // 'STR 100 증가' → ['STR','+100']. 숫자로 끝나지 않는 글은 그대로 둔다
 const eff=t=>{const m=/^(.+?)\s*\+?([\d.,]+%?)\s*(증가|감소)?$/.exec(t);return m&&!/\d,/.test(m[1])?[m[1],(m[3]==='감소'?'-':'+')+m[2]]:[t,'']};
+// 공격대원 효과: 이름이 같은 숫자는 더한다. 방어율 무시는 곱으로 쌓여 더하지 않는다
+function total(l){const m=new Map(),o=[];for(const [k,v] of l.map(eff)){const x=/^([+-])([\d.]+)(%?)$/.exec(v),id=k+(x?.[1]||'')+(x?.[3]||'');if(!x||/방어율 무시/.test(k)){o.push([k,v]);continue}if(!m.has(id))o.push(m.set(id,[k,0,x]).get(id));m.get(id)[1]+=+x[2]}return o.map(r=>r.length===3?[r[0],r[2][1]+n(+r[1].toFixed(2))+r[2][3]]:r)}
 const BASE='HP,MP,STR,DEX,INT,LUK,공격력,마력,최대 스탯공격력,최소 스탯공격력,방어력,공격 속도,스탠스,상태이상 내성,이동속도,점프력'.split(','),bare=k=>k.replace(/ ?증가$/,'');
 const TABS={st:'stat',sk:'skill',un:'union'},hold=p=>`<p class="wait">${esc(bad[p]||(wait.has(p)||wait.has('basic')?'불러오는 중':'-'))}</p>`;
 function body(){
@@ -242,7 +247,7 @@ function body(){
      x?[['하이퍼 스탯',lv(x.hyper.map(([k,l,t])=>[bare(k),l,eff(t)[1]]))],['어빌리티',kv(x.ab.map(([g,v])=>[g,v])).replaceAll('class="kv"','class="kv t"')]]:[['하이퍼 스탯',hold('stat')]]])}
   else if(view==='sk'){const x=D.skill;if(!x)O.innerHTML=hold('skill');else{const [arc,aut]=[x.sym.filter(s=>/^아케인/.test(s[0])),x.sym.filter(s=>!/^아케인/.test(s[0]))].map(a=>a.map(([k,l,f])=>[k.replace(/^.*?심볼\s*:\s*/,''),l,f?'+'+n(f):'']));
     O.innerHTML=cols([[['HEXA 스킬',lv(x.hexa,30)],['HEXA 스탯',x.hs.map(c=>kv(c.map(([k,l],i)=>[(i?'':'메인 ')+bare(k),'Lv.'+l]))).join('')||kv([])]],[['5차 스킬',lv(x.v)]],[['아케인 심볼',lv(arc)],['어센틱 심볼',lv(aut)]],[['링크 스킬',kv(x.link.map(([k,l])=>[k,'Lv.'+l]))]]])}}
-  else{const x=D.union,u=D.basic?.union;if(!x)O.innerHTML=hold('union');else O.innerHTML=cols([[['유니온',kv([['레벨',u?n(u[0]):'-'],['등급',u?.[1]||'-'],['공격대원',x.n+'명'],['아티팩트','Lv.'+(u?.[2]||0)],['챔피언',x.champ.length+'명']])],['챔피언',kv(x.champ.map(([g,c])=>[c,g]))],['휘장 효과',kv(x.badge.map(eff))]],[['아티팩트',lv(x.art.map(([k,l])=>{const e=eff(k);return [e[0],l,e[1]]}))],['공격대 점령 효과',kv(x.occ.map(eff))]],[['공격대원 효과',kv(x.raid.map(eff))]]])}
+  else{const x=D.union,u=D.basic?.union;if(!x)O.innerHTML=hold('union');else O.innerHTML=cols([[['유니온',kv([['레벨',u?n(u[0]):'-'],['등급',u?.[1]||'-'],...(x.n?[['공격대원',x.n+'명']]:[]),['아티팩트','Lv.'+(u?.[2]||0)],['챔피언',x.champ.length+'명']])],['챔피언',kv(x.champ.map(([g,c])=>[c,g]))],['휘장 효과',kv(x.badge.map(eff))]],[['아티팩트',lv(x.art.map(([k,l])=>{const e=eff(k);return [e[0],l,e[1]]}))],...(x.occ.length?[['공격대 점령 효과',kv(x.occ.map(eff))]]:[])],[['공격대원 효과',kv(total(x.raid))]]])}
   O.scrollTop=at}
 function det(){const E=worn();let x=E[sel];const o=$('det');
   if(!x&&!(sel==='안드로이드'&&!D.android)){const k=SLOT.find(k=>E[k]);if(k&&sel!==k&&view==='eq'){sel=k;return body(),det()}}
