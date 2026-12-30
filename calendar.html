@@ -290,12 +290,15 @@ const face=(name,pic)=>`<span class="av" aria-hidden="true">${pic?UI.look(pic):e
 const X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',big=v=>won(v).replace(/^[+−]/,'<i>$&</i>').replace(/(억|만)$/,'<small>$1</small>');
 
 // ── 그림 ──────────────────────────────────────────────────────────────
-// 항목 이름 → 아이템 그림(common.js의 UI.item), 보스 기록과 드랍은 보스 얼굴. 모르는 이름은 번 것이면 메소, 쓴 것이면 메소 주머니
+// 항목 이름 → 아이템 그림(common.js의 UI.item), 보스 기록은 보스 얼굴, 드랍은 아이템 그림. 모르는 이름은 번 것이면 메소, 쓴 것이면 메소 주머니
 const dotOf=(t,v)=>UI.dot(UI.item(t,v<0?'bag':'meso')),mug=(b,at)=>UI.bf({b,ok:true,...(at?{at}:{})}),bossOf=g=>typeof g==='string'?g.replace(/ (이지|노멀|하드|카오스|익스트림)$/,''):'';
+// 드랍에서 보스 얼굴을 쓸 때: 보스를 골랐고 아이템 그림을 모를 때(이름 없음, 그냥 상자·장비)만
+const faceOf=(t,b)=>['','box','gear'].includes(UI.item(t,''))?b||'':'';
 // 기록 한 줄의 그림: 보스면 얼굴, 아니면 작은 그림
-const pic1=(r,t=r.t)=>{const b=r.auto?.startsWith('bs')||t===AUTO.bs?r.D?.[0]?.t||(r.D||r.t===t?'':r.t):t===DROP?bossOf(r.D?r.D[0]?.g:r.g):'';return b?mug(b):t===DROP?UI.dot(UI.item(r.D?r.D[0]?.t:r.t)):dotOf(t,r.v)};
-function pics(R){const B=new Map(),I=new Set();for(const r of R){const bs=r.auto?.startsWith('bs');if((bs||r.drop)&&r.D?.length)for(const d of r.D){const b=bs?d.t:bossOf(d.g);b?B.set(b,Math.max(B.get(b)||0,d.v)):I.add(r.drop?UI.dot(UI.item(d.t)):dotOf(r.t,1))}else I.add(dotOf(r.t,r.v))}
-  return [...B].sort((a,b)=>b[1]-a[1]).slice(0,I.size?5:6).map(x=>mug(x[0])).concat([...I]).slice(0,8).join('')}
+const pic1=(r,t=r.t)=>{const d=r.D?r.D[0]||{}:r,b=r.auto?.startsWith('bs')||t===AUTO.bs?r.D?.[0]?.t||(r.D||r.t===t?'':r.t):t===DROP?faceOf(d.t,bossOf(d.g)):'';return b?mug(b):t===DROP?UI.dot(UI.item(d.t)):dotOf(t,r.v)};
+// 하루 칸의 그림: 보스와 드랍을 금액이 큰 순서로 먼저, 나머지는 뒤에
+function pics(R){const B=new Map(),I=new Set();for(const r of R){const bs=r.auto?.startsWith('bs');if((bs||r.drop)&&r.D?.length)for(const d of r.D){const b=bs?d.t:faceOf(d.t,bossOf(d.g)),h=b?mug(b):r.drop?UI.dot(UI.item(d.t)):'';h?B.set(h,Math.max(B.get(h)||0,d.v)):I.add(dotOf(r.t,1))}else I.add(dotOf(r.t,r.v))}
+  return [...B].sort((a,b)=>b[1]-a[1]).slice(0,I.size?5:6).map(x=>x[0]).concat([...I]).slice(0,8).join('')}
 
 function render(){head();if(view==='cal')grid();else if(view==='set')setup();else if(view==='drop')drops();else table();view==='drop'?dropSide():side();if($('pop').open)popup();if($('dp').open)dropForm();left()}
 
@@ -371,7 +374,7 @@ const md=k=>(k.slice(0,4)===now.slice(0,4)?'':k.slice(0,4)+'.')+`${+k.slice(5,7)
 const stat=o=>o.price===null?'보유':o.n===1?'개인':o.seller===ME?`${o.n-DROPS.state(o).left}/${o.n}`:DROPS.state(o).done?'받음':'대기';
 // 정산 동그라미: 내가 팔았으면 나 포함 사람 수, 남이 팔았으면 하나
 const pips=o=>o.price===null||o.n===1?'':`<i>${o.seller===ME?Array.from({length:o.n},(_,i)=>`<u${i<o.n-DROPS.state(o).left?' class="on"':''}></u>`).join(''):`<u${DROPS.state(o).done?' class="on"':''}></u>`}</i>`;
-const dropPic=(b,t)=>b?mug(b):`<span class="bf ok">${UI.dot(UI.item(t))}</span>`;
+const dropPic=(b,t)=>faceOf(t,b)?mug(b):`<span class="bf ok">${UI.dot(UI.item(t))}</span>`;
 function drops(){$('pane').className='pane dpn';
   paint($('pane'),`<div class="dbar"><div class="seg" role="group" aria-label="거르기">${FL.map((t,i)=>`<button type="button" data-df="${i}" aria-pressed="${i===df}">${t}</button>`).join('')}</div><button class="btn go" type="button" data-nd="1">드랍 추가</button></div><ul class="drops">${dropList().map(o=>`<li class="dr" data-dr="${esc(o.id)}">${dropPic(o.b,o.item)}<div class="nm"><button type="button" data-dr="${esc(o.id)}" title="${esc(o.item)}">${esc(o.item)}</button><small>${md(DROPS.day(o))} ${esc(UI.nick(o.b))}${o.diff?`<span class="dfl" data-d="${esc(o.diff)}">${esc(o.diff)}</span>`:''}</small></div><div class="pty" title="${esc(o.party)}">${esc(o.party)||(o.n===1?'혼자':'파티')}<small>${o.seller===ME?'내가 판매':esc(o.seller)+' 판매'}</small></div><div class="stt${waits(o)?' wait':''}">${pips(o)}${stat(o)}</div><div class="prc r">${o.price===null?'-':num(o.price)}<small>판매가</small></div><div class="amt2"><b class="in">${o.price===null?'-':won(o.mine)}</b><small>내 몫</small></div></li>`).join('')}</ul>`)}
 function dropSide(){const L=dropList(),t={mine:0,recv:0,pay:0,done:0},G=new Map();
