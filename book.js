@@ -1,7 +1,7 @@
 // 가계부 기록 읽기와 합계. 가계부(calendar.html)와 홈(index.html)이 같이 쓴다. 저장 모양은 calendar.html 맨 위 주석에 있다. drops.js 다음에 부른다
 (function(){
   const KEY='calendar-v1',PARTY='party-v1',DROP='드랍',ME=DROPS.ME,LEDGER='boss-ledger-v1',DAY=864e5,KST=9*36e5,EOK=10000,MAXV=99999*EOK,MAXI=20,MAXN=20,MAXE=50;
-  const SOL='솔 에르다 조각',AUTO={bs:'주간 보스',sf:'스타포스',pt:'잠재 재설정',ad:'에디 재설정',so:'소울 재설정'};
+  const SOL='솔 에르다 조각',AUTO={bs:'주간 보스',sf:'스타포스',pt:'잠재 재설정',ad:'에디잠재 재설정',so:'소울 재설정'};
   const EV={'2026-12-17':'챌린저스 시즌5','2026-12-23':'다이아 1회 마감','2026-12-30':'다이아 2회 마감','2027-01-06':'다이아 3회 마감','2027-01-13':'다이아 4회 마감','2027-01-20':'비밀금고 종료','2027-01-21':'직업 변경권','2027-02-18':'하보크','2027-03-18':'챌린저스 종료'};
   const uid=()=>Math.random().toString(36).slice(2,9),str=(v,n=MAXN)=>typeof v==='string'?v.trim().slice(0,n):'',obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{},arr=a=>Array.isArray(a)?a:[];
   const iso=t=>new Date(t).toISOString().slice(0,10),ms=k=>Date.parse(k+'T00:00:00Z'),today=()=>iso(Date.now()+KST),plus=(k,n)=>iso(ms(k)+n*DAY);

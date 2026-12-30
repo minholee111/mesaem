@@ -179,7 +179,7 @@ button.rc:hover .bw i{filter:brightness(1.2)}button.rc[aria-expanded=true] .k{co
 <script>
 {
 // 저장 'calc-v1': {k:보던 종류, lib, sf, cube, exp, split}. 입력칸 값은 적은 글자 그대로 둔다. 식과 수치는 calc.js
-const KEY='calc-v1',C=CALC,{DAY,iso,ms,LIB,GRADE,WAY}=C;
+const KEY='calc-v1',C=CALC,{DAY,iso,ms,LIB,GRADE,WAY}=C,WN={meso:'잠재 재설정',ameso:'에디잠재 재설정',black:'카르마 블큐',addi:'카르마 화에큐'};
 const $=i=>document.getElementById(i),esc=MS.esc,n=v=>v.toLocaleString('ko-KR'),W=$('work'),rng=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
 const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{},arr=a=>Array.isArray(a)?a:[],read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const today=()=>iso(Date.now()+9*36e5),thu=k=>iso(ms(k)-((new Date(ms(k)).getUTCDay()+3)%7)*DAY);
@@ -198,7 +198,7 @@ const CLEAN={
   lib(o){const r={k:one(o.k,['gen','d1','d2'],'gen'),pass:o.pass?1:0,start:day(o.start,today()),end:day(o.end,'2027-03-17'),w:str(o.w,10),m:str(o.m,7),from:str(o.from,12)};
     for(const k in LIB){const x=obj(o[k]);r[k]={at:int(x.at,0,LIB[k].st.length-1,0),have:dec(x.have,'0'),p:x.p===undefined?structuredClone(HARD[k]):cleanP(k,x.p)}}return r},
   sf(o){const a=int(o.a,0,29,17);return {lv:one(o.lv,[150,160,200,250],250),a,b:int(o.b,a+1,30,Math.max(a+1,22)),price:dec(o.price,'25'),rep:dec(o.rep,''),back:one(o.back,['full','12'],'full'),mvp:one(o.mvp,[0,3,5,10],0),...Object.fromEntries(['pc','safe','ev30','evd','ev100'].map(k=>[k,o[k]?1:0]))}},
-  cube(o){const t=one(o.t,['p','a'],'p'),W=t==='a'?['ameso','addi']:['meso','black','red'],a=int(o.a,0,2,1),P=obj(o.price);return {t,way:one(o.way,W,W[0]),lv:one(o.lv,[1,160,200,250],200),a,b:int(o.b,a+1,3,3),used:dec(o.used,'0'),price:{black:dec(P.black,cubePrice(/블랙/)),red:dec(P.red,cubePrice(/레드/)),addi:dec(P.addi,cubePrice(/에디/))}}},
+  cube(o){const t=one(o.t,['p','a'],'p'),W=t==='a'?['ameso','addi']:['meso','black'],a=int(o.a,0,2,1),P=obj(o.price);return {t,way:one(o.way,W,W[0]),lv:one(o.lv,[1,160,200,250],200),a,b:int(o.b,a+1,3,3),used:dec(o.used,'0'),price:{black:dec(P.black,cubePrice('black')),addi:dec(P.addi,cubePrice('addi'))}}},
   exp(o){const c=people()[0],lv=int(o.lv,200,299,c?c.lv:270);return {lv,pc:dec(o.pc,o.lv===undefined&&c?rateOf(c):'0'),to:int(o.to,lv+1,300,Math.min(300,Math.floor(lv/5)*5+5)),day:dec(o.day,'1'),cp:dec(o.cp,'0'),e269:dec(o.e269,'0'),e284:dec(o.e284,'0'),who:o.lv===undefined&&c?c.name:str(o.who,12)}},
   split(o){const it=arr(o.it).filter(Array.isArray).slice(0,20).map(x=>[str(x[0],40),dec(x[1],'')]);return {it:it.length?it:[['','']],inp:one(o.inp,['sell','net'],'sell'),f1:one(o.f1,[3,5,0],5),way:one(o.way,['a3','a5','d5','no'],'a5'),n:one(o.n,[2,3,4,5,6],2),mode:one(o.mode,['even','rate'],'even'),nm:rng(0,5).map(i=>str(arr(o.nm)[i],12)),r:rng(0,5).map(i=>dec(arr(o.r)[i],'20'))}}};
 const HASH={해방:'lib',스타포스:'sf',큐브:'cube',경험치:'exp',분배금:'split'},NAME=Object.fromEntries(Object.entries(HASH).map(([a,b])=>[b,a]));
@@ -206,7 +206,9 @@ const route=()=>{try{return HASH[decodeURIComponent(location.hash.slice(1))]}cat
 
 // ── 다른 화면에서 가져오는 값 ──────────────────────────────────────────
 // 가계부(calendar-v1)의 큐브 개당 값, 넥슨에서 가져온 캐릭터와 최근 본 캐릭터의 레벨
-function cubePrice(re){const e=Object.entries(obj(obj(read('calendar-v1')).cube)).find(([k,v])=>re.test(k)&&v>0);return e?String(e[1]):''}
+// 큐브 이름 → 확률이 같은 방식. 수상한·브론즈·실버·골드 큐브는 확률이 달라 비교하지 않는다
+function cubeWay(t){return /수상한|브론즈|프라임/.test(t)?'':/에디/.test(t)?'addi':/블랙/.test(t)?'black':''}
+function cubePrice(w){const e=Object.entries(obj(obj(read('calendar-v1')).cube)).find(([k,v])=>cubeWay(k)===w&&v>0);return e?String(e[1]):''}
 function people(){const m=new Map();for(const x of [...arr(obj(read('nexon-cache-v1')).chars).map(x=>[x?.name,x?.lv]),...MS.seen().map(x=>[x.n,x.lv])])if(typeof x[0]==='string'&&x[0]&&+x[1]>=200&&+x[1]<300&&!m.has(x[0]))m.set(x[0],+x[1]);return [...m].slice(0,40).map(([name,lv])=>({name,lv}))}
 // 캐릭터 화면이 저장한 경험치 %(char-cache-v1). 같은 레벨일 때만 쓰고, 없으면 빈칸
 function rateOf(c){const b=obj(read('char-cache-v1'))[c.name]?.basic?.[1];return b&&+b.lv===c.lv&&Number.isFinite(b.rate)&&b.rate>=0&&b.rate<100?String(+b.rate.toFixed(3)):''}
@@ -226,7 +228,7 @@ function sfLog(){const {list,mvp}=records(),lv=obj(obj(read('nexon-cache-v1')).l
   return run.filter(r=>r.b>r.a&&r.b<=30&&!r.u&&r.v).map(r=>({...r,lv:+lv[r.t]||SETS.find(([q])=>q.test(r.t))?.[1]||0})).filter(r=>r.lv).sort((a,b)=>a.day<b.day?1:-1).slice(0,10).map(r=>[r.t,`★${r.a} → ${r.b}`,r.n,r.v,C.star({lv:r.lv,a:r.a,b:r.b,price:0,rep:0,back:'full',mvp}).meso])}
 // 큐브: 장비·등급마다 합치고, 1회 비용은 기록에서 구한다. 더 높은 등급에서 돌린 기록이 있으면 오른 것으로 본다
 function cubeLog(){const m=new Map(),pr=obj(obj(read('calendar-v1')).cube);
-  for(const x of records().list){const cb=x.kind.startsWith('cb:')?x.kind.slice(3):'',way=x.kind==='pt'?'meso':x.kind==='ad'?'ameso':/에디/.test(cb)?'addi':/블랙/.test(cb)?'black':/레드/.test(cb)?'red':'',g=GRADE.indexOf(x.g);if(!way||g<0)continue;
+  for(const x of records().list){const cb=x.kind.startsWith('cb:')?x.kind.slice(3):'',way=x.kind==='pt'?'meso':x.kind==='ad'?'ameso':cubeWay(cb),g=GRADE.indexOf(x.g);if(!way||g<0)continue;
     const id=[x.c,x.t,x.kind,g].join('\n'),r=m.get(id)||m.set(id,{t:x.t,c:x.c,way,g,v:0,n:0,u:0}).get(id);r.v+=cb?(+pr[cb]||0)*1e4*x.n:x.v;r.n+=x.n;r.u+=x.u;r.day=x.day}
   const all=[...m.values()],add=w=>w==='ameso'||w==='addi';
   return all.filter(r=>r.g<3&&!r.u&&r.v&&r.n).sort((a,b)=>a.day<b.day?1:-1).slice(0,10).map(r=>[r.t,(add(r.way)?'에디 ':'')+GRADE[r.g]+(all.some(y=>y.t===r.t&&y.c===r.c&&add(y.way)===add(r.way)&&y.g>r.g)?` → ${GRADE[r.g+1]}`:''),r.n,r.v,C.tries(WAY[r.way][1][r.g],WAY[r.way][2][r.g])*r.v/r.n])}
@@ -245,7 +247,7 @@ function rail(k){if(got[k]&&!(same[k](got[k])&&mineOf(k).includes(got[k])))got[k
   return (own.length>1?own.map((c,i)=>`<button class="hd" type="button" data-me="${i}" aria-pressed="${i===me}" aria-label="${esc(c.n)}" title="${esc(c.n)}">${UI.look(c.img)}</button>`).join('')+'<i class="gap"></i>':'')
     +L.map((x,i)=>`<button class="slot ${GC[x.g]||''}" type="button" data-gi="${i}" aria-pressed="${x===got[k]}" aria-label="${esc(x.n)}" title="${esc(x.n)}">${x.sf?`<span class="star">${x.sf}</span>`:''}<span class="box">${x.i?`<img src="${esc(x.i)}" alt="" data-t="${esc(x.s)}" referrerpolicy="no-referrer">`:esc(x.s.slice(0,2))}</span></button>`).join('')}
 function wear(k,x){got[k]=x;const X=S[k];if(k==='sf'){X.lv=LV4(x.l);X.a=Math.min(29,x.sf);if(X.b<=X.a||X.b<22&&X.a<22)X.b=Math.max(22,X.a+1)}else{X.lv=CLV(x.l);X.a=Math.min(2,Math.max(0,GRADE.indexOf(x.g)));if(X.b<=X.a)X.b=X.a+1}}
-const bigSlot=(k,star,c)=>{const x=got[k];return `<div class="big-i"><div class="slot xl ${c}">${star?`<span class="star">★${star}</span>`:''}<span class="box">${x?.i?`<img src="${esc(x.i)}" alt="" data-t="${esc(x.s)}" referrerpolicy="no-referrer">`:x?esc(x.s):UI.dot(k==='sf'?'star':'c-black')}</span></div>${x?`<p title="${esc(x.n)}">${esc(x.n)}</p>`:''}</div>`};
+const bigSlot=(k,star,c)=>{const x=got[k];return `<div class="big-i"><div class="slot xl ${c}">${star?`<span class="star">★${star}</span>`:''}<span class="box">${x?.i?`<img src="${esc(x.i)}" alt="" data-t="${esc(x.s)}" referrerpolicy="no-referrer">`:x?esc(x.s):UI.dot(k==='sf'?'star':UI.item(WN[S.cube.way]))}</span></div>${x?`<p title="${esc(x.n)}">${esc(x.n)}</p>`:''}</div>`};
 // 못 받은 장비 그림은 부위 글자로. 넥슨이 가끔 주는 빈 그림(256x256)은 한 번 더 받는다
 const noPic=i=>{i.replaceWith(i.dataset.t.slice(0,i.closest('.xl')?9:2))};
 document.addEventListener('error',e=>{if(e.target.matches?.('.box img:not(.dot)'))noPic(e.target)},true);
@@ -306,11 +308,11 @@ function sf(first){const F=S.sf;if(F.b<=F.a){F.b=F.a+1;first=1}const o={...F,pri
   out('평균 메소',`${F.a}성 → ${F.b}성`,eok(r.all),[['터질 횟수',times(r.boom)+'번'],['중앙값',wide(md5)],['운 나쁘면 (상위 90%)',wide(bad),'out'],['안 터질 확률',(r.keep*100).toFixed(1)+'%'],['강화 횟수',n(+r.tries.toFixed(1))+'번'],['운 좋으면 (상위 10%)',eok(good)],['강화',eok(r.meso)],['템값·복구',eok(rep)]],3)}
 
 // ── 3. 큐브 ───────────────────────────────────────────────────────────
-function cube(first){const Q=S.cube,ways=Q.t==='a'?['ameso','addi']:['meso','black','red'];if(!ways.includes(Q.way)){Q.way=ways[0];first=1}if(Q.b<=Q.a){Q.b=Q.a+1;first=1}
+function cube(first){const Q=S.cube,ways=Q.t==='a'?['ameso','addi']:['meso','black'];if(!ways.includes(Q.way)){Q.way=ways[0];first=1}if(Q.b<=Q.a){Q.b=Q.a+1;first=1}
   const mes=Q.way.endsWith('meso'),r=C.cube({way:Q.way,a:Q.a,b:Q.b,used:N(Q.used),lv:Q.lv,price:mes?0:N(Q.price[Q.way])*1e4}),paid=mes||r.all>0,won=(v,d)=>paid?eok(v,d):'-',gc=g=>GC[GRADE[g]];
   if(first){cubeRows=cubeLog();const R=rail('cube');W.innerHTML=`<div class="lc cb">${R?`<div class="rail" role="group" aria-label="내 장비">${R}</div>`:''}<section class="hero"><div class="art">${bigSlot('cube',0,gc(Q.a))}<div class="ft"><div class="fcn ${gc(Q.a)}"><select class="inp" data-f="a" aria-label="지금 등급">${opt(rng(0,2).map(i=>[i,GRADE[i]]),Q.a)}</select>${pm('a',Q.a,0,2)}</div>${ARROW}<div class="fcn ${gc(Q.b)}"><select class="inp" data-f="b" aria-label="목표 등급">${opt(rng(Q.a+1,3).map(i=>[i,GRADE[i]]),Q.b)}</select>${pm('b',Q.b,Q.a+1,3)}</div></div></div><div class="rs" id="sb">${GO}<div id="ns"></div></div></section><div class="gls" id="gls"></div>
 <div class="btm one fill"><section class="bk" id="cum"></section></div></div>
-<aside class="op" aria-label="조건">${fl('잠재',seg('t',[['p','윗잠'],['a','에디']],Q.t,'잠재'))}${fl('돌리는 방식',seg('way',ways.map(w=>[w,{meso:'메소',ameso:'메소',black:'블랙',red:'레드',addi:'에디 큐브'}[w]]),Q.way,'돌리는 방식'))}${mes?fl('장비 레벨',seg('lv',[[1,'159 이하'],[160,'160~199'],[200,'200~249'],[250,'250 이상']],Q.lv,'장비 레벨','g2')):num('price',Q.price[Q.way],'큐브 값','만')}${num('used',Q.used,'이미 돌린 횟수','번')}${shr()}</aside>`}
+<aside class="op" aria-label="조건">${fl('잠재',seg('t',[['p','윗잠'],['a','에디']],Q.t,'잠재'))}${fl('돌리는 방식',seg('way',ways.map(w=>[w,WN[w]]),Q.way,'돌리는 방식'))}${mes?fl('장비 레벨',seg('lv',[[1,'159 이하'],[160,'160~199'],[200,'200~249'],[250,'250 이상']],Q.lv,'장비 레벨','g2')):num('price',Q.price[Q.way],'큐브 값','만')}${num('used',Q.used,'이미 돌린 횟수','번')}${shr()}</aside>`}
   $('gls').innerHTML=r.rows.map(x=>`<div class="gl ${gc(x.g+1)}${x.on?' on':''}"><b>${GRADE[x.g]} → ${GRADE[x.g+1]}</b><span class="v">${paid?won(x.all):x.e.toFixed(1)+'번'}</span><span><small>확률</small>${+(x.p*100).toFixed(4)}%</span><span><small>평균</small>${x.e.toFixed(1)}번</span><span><small>무조건</small>${x.N}번</span><span><small>한 번에</small>${won(x.c)}</span></div>`).join('');
   const cu=r.cum,mob=matchMedia('(max-width:1000px)').matches,top=r.at(.999),step=Math.max(1,Math.ceil(top/(mob?6:14))),bars=rng(1,Math.ceil(top/step)).map(i=>i*step);
   $('cum').innerHTML=side2(cubeRows,'몇 번 돌리면 뜰까',`<div class="road cum" style="--rw:40px">${bars.map(k=>{const v=cu[Math.min(k,cu.length-1)],h=k>=r.tries&&k-step<r.tries;return `<div class="rc on${h?' now':''}"><span class="bw"><span>${v>.995&&v<1-1e-9?'99':Math.round(v*100)}%</span><i style="--v:${v.toFixed(4)}"></i></span><span class="k">${k}번</span></div>`}).join('')}</div>`);
@@ -372,7 +374,7 @@ function fresh(){const L=S.lib,t=today(),w=thu(t),m=t.slice(0,7);if(viewOnly&&gi
   L.w=w;L.m=m;if(L.start<t)L.start=t}
 fresh();
 own=gears();if(!viewOnly&&!old.sf){const x=mineOf('sf').filter(x=>x.sf<22).sort((a,b)=>b.l-a.l||b.sf-a.sf)[0];if(x)wear('sf',x)}if(!viewOnly&&!old.cube){const x=mineOf('cube').find(x=>x.g!=='레전드리');if(x)wear('cube',x)}
-$('kinds').innerHTML=[['sf',UI.dot('star')],['cube',UI.dot('c-black')],['lib','<img src="img/boss25.webp" alt="">'],['exp',UI.dot('exp')],['split',UI.dot('bag')]].map(([k,p])=>`<button class="kd" type="button" data-k="${k}">${p}<span>${NAME[k]}</span></button>`).join('');
+$('kinds').innerHTML=[['sf',UI.dot('star')],['cube',UI.dot('v-black')],['lib','<img src="img/boss25.webp" alt="">'],['exp',UI.dot('exp')],['split',UI.dot('bag')]].map(([k,p])=>`<button class="kd" type="button" data-k="${k}">${p}<span>${NAME[k]}</span></button>`).join('');
 // 다시 그려도 누르던 곳을 잃지 않는다
 const hold=()=>{const a=document.activeElement;if(!W.contains(a))return ()=>{};const D=a.dataset,b=a.closest('[data-b]')?.dataset.b,q=D.s?`[data-s="${D.s}"][data-v="${D.v}"]`:D.c?`[data-c="${D.c}"]`:D.f?`[data-f="${D.f}"]`:D.pm?`[data-pm="${D.pm}"][data-by="${D.by}"]`:D.gi?`[data-gi="${D.gi}"]`:D.me?`[data-me="${D.me}"]`:D.tb?`[data-tb="${D.tb}"]`:D.at?`[data-at="${D.at}"]`:b?`[data-b="${b}"] `+(D.d?`[data-d="${D.d}"]`:a.matches('select')?'select':a.matches('.bf')?'.bf':'.dn'):'',x=W.querySelector('.rail')?.scrollLeft;return ()=>{if(x)W.querySelector('.rail')?.scrollTo(x,0);if(q&&document.activeElement===document.body)W.querySelector(q)?.focus({preventScroll:true})}};
 const draw=f=>{MS.tip();const back=hold();FN[S.k](f);back();save()};
