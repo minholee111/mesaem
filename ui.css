@@ -168,8 +168,8 @@ svg{display:block}
 :where(.slot){--c:var(--mut);--e:var(--slot-e);--d:var(--slot-d)}
 .slot{position:relative;display:block;width:var(--cw,122px);text-align:center;font-weight:700;color:var(--ink)}
 .box{height:var(--ch);border-radius:12px;border:var(--bd) solid var(--e);background:radial-gradient(circle at 50% 42%,var(--d),var(--slot) 78%);display:grid;place-items:center;overflow:hidden;font-size:var(--fo);color:var(--dim)}
-.box img{image-rendering:pixelated;transform:scale(var(--k));display:block}
-.slot.xl{width:var(--bw,205px)}.slot.xl .box{height:var(--bh)}.slot.xl .box img{transform:scale(var(--kb))}
+.box img:where(:not(.dot)){image-rendering:pixelated;transform:scale(var(--k));display:block}
+.slot.xl{width:var(--bw,205px)}.slot.xl .box{height:var(--bh)}.slot.xl .box img:where(:not(.dot)){transform:scale(var(--kb))}
 .slot:is(button):hover .box{filter:brightness(1.15)}
 .slot[aria-expanded=true] .box{outline:2px solid var(--ink);outline-offset:1px}
 .slot:focus-visible{outline:0}.slot:focus-visible .box{outline:3px solid var(--hot);outline-offset:2px}
@@ -181,7 +181,7 @@ svg{display:block}
 /* ── 보스 얼굴 ── */
 .faces{display:grid;grid-template-columns:repeat(var(--bn,6),minmax(0,1fr));gap:7px}
 .bf{position:relative;display:block;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--slot-d)}
-.bf img{display:block;width:100%;height:100%}
+.bf img{display:block;width:100%;height:100%}.bf.ok .dot{padding:11%;object-fit:contain}
 .bf span{display:grid;place-items:center;height:100%;font-size:var(--fh);color:var(--ink)}
 .bf:not(.ok) img,.bf:not(.ok) span{filter:grayscale(.5) brightness(.5)}
 [data-theme=light] .bf:not(.ok) img{filter:grayscale(.5);opacity:.45}
@@ -519,8 +519,8 @@ button.bf:hover{box-shadow:0 0 0 2px var(--hot)}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 @media (prefers-reduced-motion:no-preference){.df,.chip,.pickrow,.boss,.btn{transition:background-color .12s,color .12s}.gauge .cr{transition:background-color .2s}}
 
-/* ── 작은 그림 UI.dot(이름): meso star cube exp bag sword crystal frag box note soul. 크기는 --ds ── */
-.dot{width:var(--ds,32px);height:var(--ds,32px);flex:none;display:block}
+/* ── 아이템 그림 UI.dot(이름): img/item/이름.webp. 크기는 --ds ── */
+.dot{width:var(--ds,32px);height:var(--ds,32px);flex:none;display:block;object-fit:contain}
 
 /* ══ 보스 칸 .bc: boss.html과 challengers.html이 같이 쓴다. 그림이 칸을 채우고, 고르면 테두리가 그 난이도 색이 된다 ══
    <div class="bc on" data-b="스우" data-on="하드"><button class="fc">UI.pic(b)</button><div class="cp"><b class="nm">UI.nick(b)</b><span class="am">값</span></div>(<select>)<div class="ds"><button class="dv" data-d="하드" aria-pressed>하드</button>…</div></div>

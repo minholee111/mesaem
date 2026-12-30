@@ -108,14 +108,14 @@
 .pane.dpn{display:flex;flex-direction:column;overflow:hidden}
 .drops{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:grid;align-content:start;gap:8px}
 .dr{display:grid;grid-template-columns:var(--bz,68px) minmax(0,1.5fr) minmax(0,1fr) 88px minmax(84px,auto) minmax(112px,auto);gap:0 18px;align-items:center;background:var(--card);border-radius:12px;overflow:hidden;padding-right:20px;white-space:nowrap;cursor:pointer;font-size:var(--f);min-height:var(--bz,68px)}
-.dr:hover{background:var(--pill)}.dr>.bf{width:var(--bz,68px);border-radius:0}.dr>.bf .dot{--ds:46px;margin:11px auto}
+.dr:hover{background:var(--pill)}.dr>.bf{width:var(--bz,68px);border-radius:0}
 .dr>div{min-width:0;line-height:1.35}.dr small{display:block;font-size:max(15px,calc(var(--f) - 1px));font-weight:400;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
 .dr .nm button{display:block;width:100%;text-align:left;font-weight:700;font-size:calc(var(--ft) + 1px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dr .pty{overflow:hidden;text-overflow:ellipsis}.dr .amt2{text-align:right}.dr .amt2 b{font-size:calc(var(--ft) + 4px)}
 .stt{display:grid;justify-items:center;gap:4px;font-size:var(--f)}.stt i{display:flex;gap:4px}.stt u{width:13px;height:13px;border-radius:50%;background:var(--track);box-shadow:inset 0 0 0 2px var(--slot-e)}.stt u.on{background:var(--posb);box-shadow:none}.stt.wait{color:var(--hot-t)}
 .dfl{font-size:15px;padding:0 7px;margin-left:6px}
-@media (min-width:1400px) and (min-height:760px){:root{--bz:82px}.dr>.bf .dot{margin:18px auto}}
-@media (min-width:1560px) and (min-height:850px){:root{--bz:94px}.dr{gap:0 26px}.dr>.bf .dot{--ds:60px;margin:17px auto}}
+@media (min-width:1400px) and (min-height:760px){:root{--bz:82px}}
+@media (min-width:1560px) and (min-height:850px){:root{--bz:94px}.dr{gap:0 26px}}
 /* 설정 */
 .set{display:grid;grid-template:minmax(0,1fr)/repeat(4,minmax(0,1fr));gap:12px;overflow:hidden}
 .set>div{background:var(--card);border-radius:var(--r2);padding:14px;overflow:auto;scrollbar-width:thin;font-size:16px}
@@ -149,7 +149,7 @@
 #dform{display:flex;flex-direction:column;min-height:0;overflow:auto;scrollbar-width:thin}
 .dtop{display:grid;grid-template-columns:230px minmax(0,1fr);flex:none}
 .dart{position:relative;background:#1d1429 url(img/cave.webp) 74% 100%/cover;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center;white-space:nowrap}
-.dart .bf{width:112px;border-radius:14px;border:3px solid #ffb347;background:#17131f}.dart .dot{--ds:72px;margin:17px auto}.dart>b{font-size:27px;line-height:1.1;color:#ffb347}.dart small{font-size:15px;font-weight:400;display:block}.dart .give{background:#0b0d10c0;border-radius:8px;padding:4px 12px;font-weight:400}
+.dart .bf{width:112px;border-radius:14px;border:3px solid #ffb347;background:#17131f}.dart>b{font-size:27px;line-height:1.1;color:#ffb347}.dart small{font-size:15px;font-weight:400;display:block}.dart .give{background:#0b0d10c0;border-radius:8px;padding:4px 12px;font-weight:400}
 .df3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 12px;padding:14px}.df3 .fld{color:var(--mut);font-weight:400;gap:3px}
 .df3 .top2{display:flex;justify-content:space-between;align-items:center}.eq{display:flex;gap:10px}.eq button{color:var(--mut);font-size:15px}.eq [aria-pressed=true]{color:var(--hot-t);font-weight:700;box-shadow:0 2px 0 var(--hot-t)}
 .matl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 12px;padding:0 14px 12px;flex:none;border-top:2px solid var(--bg);padding-top:12px}
@@ -181,12 +181,12 @@
   .pop{max-height:calc(100dvh - 24px)}.pop-h h2{font-size:20px}#pn{font-size:19px;margin:0}.cols{display:block;overflow:auto}.pt{display:grid;grid-template-columns:1fr 1fr;flex:none;padding:6px 14px 0}.pt .tab{height:46px;font-size:18px}
   .pop[data-tab="1"] [data-s="-1"].col,.pop[data-tab="-1"] [data-s="1"].col{display:none}.col+.col{border:0}.col h3{display:none}.ents{overflow:visible}
   .ents>li{grid-template-columns:minmax(0,1fr) 44px}.back{min-height:44px}.chip{height:44px}
-  .pop .pop-h{flex-wrap:wrap;padding:4px 8px}.pop .memo{order:9;flex:1 0 100%;height:44px;margin:0;border-bottom:0;border-top:2px solid var(--bg)}
+  .pop .pop-h{flex-wrap:wrap;padding:4px 6px;gap:0}.pop-h .sp{min-width:0}.pop-h h2{font-size:18px;letter-spacing:-.04em}#pn{font-size:18px;letter-spacing:-.05em}.pop .memo{order:9;flex:1 0 100%;height:44px;margin:0;border-bottom:0;border-top:2px solid var(--bg)}
   .evs{max-height:96px;padding-block:0}.evs>*{line-height:44px}
-  .dtop{display:block}.dart{flex-direction:row;justify-content:flex-start;gap:14px;text-align:left}.dart .bf{width:72px}.dart .dot{--ds:50px;margin:8px auto}.dart .give{padding:2px 8px;margin-left:auto}
+  .dtop{display:block}.dart{flex-direction:row;justify-content:flex-start;gap:14px;text-align:left}.dart .bf{width:72px}.dart .give{padding:2px 8px;margin-left:auto}
   .df3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.matl{grid-template-columns:minmax(0,1fr)}.eq button{min-height:44px;min-width:36px;margin:-13px 0}.df-b .sp{display:none}.df-b .btn{flex:1;padding:0;min-width:0!important}
 }
-@media (max-width:380px){.pop .pop-h{padding:4px;gap:0}.pop-h .sp{min-width:0}.pop-h h2{font-size:17px;letter-spacing:-.05em}#pn{font-size:16px;letter-spacing:-.06em}.pop-h .ico{width:44px}.f.s3{grid-template-columns:1fr 1fr}.f.s3 label{grid-column:1/-1;line-height:1.4}.dart .give{white-space:normal}.dbar .seg button{padding:0 10px}.d{padding-inline:1px}.d .no{padding-left:3px}.d .m{letter-spacing:-.11em}}
+@media (max-width:380px){.pop .pop-h{padding:4px}.pop-h h2{font-size:17px;letter-spacing:-.05em}#pn{font-size:16px;letter-spacing:-.06em}.pop-h .ico{width:44px}.f.s3{grid-template-columns:1fr 1fr}.f.s3 label{grid-column:1/-1;line-height:1.4}.dart .give{white-space:normal}.dbar .seg button{padding:0 10px}.d{padding-inline:1px}.d .no{padding-left:3px}.d .m{letter-spacing:-.11em}}
 </style>
 </head>
 <body>
@@ -290,12 +290,11 @@ const face=(name,pic)=>`<span class="av" aria-hidden="true">${pic?UI.look(pic):e
 const X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',big=v=>won(v).replace(/^[+−]/,'<i>$&</i>').replace(/(억|만)$/,'<small>$1</small>');
 
 // ── 그림 ──────────────────────────────────────────────────────────────
-// 항목 이름 → 작은 그림, 보스 기록과 드랍은 보스 얼굴. 다른 항목은 번 것이면 동전, 쓴 것이면 종이
-const DOTS=[[AUTO.bs,'crystal'],[SOL,'frag'],[/드랍|템|장비|경매|옥션/,'box'],[/스타|강화/,'star'],[/큐브|잠재|에디/,'cube'],[/소울/,'soul'],[/사냥|재획/,'sword'],[/경험치|레벨|비약/,'exp'],[/분배|파티/,'bag']];
-const dotOf=(t,v)=>UI.dot(DOTS.find(([k])=>typeof k==='string'?k===t:k.test(t))?.[1]||(v<0?'note':'meso')),mug=(b,at)=>UI.bf({b,ok:true,...(at?{at}:{})}),bossOf=g=>typeof g==='string'?g.replace(/ (이지|노멀|하드|카오스|익스트림)$/,''):'';
+// 항목 이름 → 아이템 그림(common.js의 UI.item), 보스 기록과 드랍은 보스 얼굴. 모르는 이름은 번 것이면 메소, 쓴 것이면 메소 주머니
+const dotOf=(t,v)=>UI.dot(UI.item(t,v<0?'bag':'meso')),mug=(b,at)=>UI.bf({b,ok:true,...(at?{at}:{})}),bossOf=g=>typeof g==='string'?g.replace(/ (이지|노멀|하드|카오스|익스트림)$/,''):'';
 // 기록 한 줄의 그림: 보스면 얼굴, 아니면 작은 그림
-const pic1=(r,t=r.t)=>{const b=r.auto?.startsWith('bs')||t===AUTO.bs?r.D?.[0]?.t||(r.D?'':r.t):t===DROP?bossOf(r.D?r.D[0]?.g:r.g):'';return b?mug(b):dotOf(t,r.v)};
-function pics(R){const B=new Map(),I=new Set();for(const r of R){const bs=r.auto?.startsWith('bs');if((bs||r.drop)&&r.D?.length)for(const d of r.D){const b=bs?d.t:bossOf(d.g);b?B.set(b,Math.max(B.get(b)||0,d.v)):I.add(dotOf(r.t,1))}else I.add(dotOf(r.t,r.v))}
+const pic1=(r,t=r.t)=>{const b=r.auto?.startsWith('bs')||t===AUTO.bs?r.D?.[0]?.t||(r.D||r.t===t?'':r.t):t===DROP?bossOf(r.D?r.D[0]?.g:r.g):'';return b?mug(b):t===DROP?UI.dot(UI.item(r.D?r.D[0]?.t:r.t)):dotOf(t,r.v)};
+function pics(R){const B=new Map(),I=new Set();for(const r of R){const bs=r.auto?.startsWith('bs');if((bs||r.drop)&&r.D?.length)for(const d of r.D){const b=bs?d.t:bossOf(d.g);b?B.set(b,Math.max(B.get(b)||0,d.v)):I.add(r.drop?UI.dot(UI.item(d.t)):dotOf(r.t,1))}else I.add(dotOf(r.t,r.v))}
   return [...B].sort((a,b)=>b[1]-a[1]).slice(0,I.size?5:6).map(x=>mug(x[0])).concat([...I]).slice(0,8).join('')}
 
 function render(){head();if(view==='cal')grid();else if(view==='set')setup();else if(view==='drop')drops();else table();view==='drop'?dropSide():side();if($('pop').open)popup();if($('dp').open)dropForm();left()}
@@ -372,9 +371,9 @@ const md=k=>(k.slice(0,4)===now.slice(0,4)?'':k.slice(0,4)+'.')+`${+k.slice(5,7)
 const stat=o=>o.price===null?'보유':o.n===1?'개인':o.seller===ME?`${o.n-DROPS.state(o).left}/${o.n}`:DROPS.state(o).done?'받음':'대기';
 // 정산 동그라미: 내가 팔았으면 나 포함 사람 수, 남이 팔았으면 하나
 const pips=o=>o.price===null||o.n===1?'':`<i>${o.seller===ME?Array.from({length:o.n},(_,i)=>`<u${i<o.n-DROPS.state(o).left?' class="on"':''}></u>`).join(''):`<u${DROPS.state(o).done?' class="on"':''}></u>`}</i>`;
-const dropPic=b=>b?mug(b):`<span class="bf ok">${UI.dot('box')}</span>`;
+const dropPic=(b,t)=>b?mug(b):`<span class="bf ok">${UI.dot(UI.item(t))}</span>`;
 function drops(){$('pane').className='pane dpn';
-  paint($('pane'),`<div class="dbar"><div class="seg" role="group" aria-label="거르기">${FL.map((t,i)=>`<button type="button" data-df="${i}" aria-pressed="${i===df}">${t}</button>`).join('')}</div><button class="btn go" type="button" data-nd="1">드랍 추가</button></div><ul class="drops">${dropList().map(o=>`<li class="dr" data-dr="${esc(o.id)}">${dropPic(o.b)}<div class="nm"><button type="button" data-dr="${esc(o.id)}" title="${esc(o.item)}">${esc(o.item)}</button><small>${md(DROPS.day(o))} ${esc(UI.nick(o.b))}${o.diff?`<span class="dfl" data-d="${esc(o.diff)}">${esc(o.diff)}</span>`:''}</small></div><div class="pty" title="${esc(o.party)}">${esc(o.party)||(o.n===1?'혼자':'파티')}<small>${o.seller===ME?'내가 판매':esc(o.seller)+' 판매'}</small></div><div class="stt${waits(o)?' wait':''}">${pips(o)}${stat(o)}</div><div class="prc r">${o.price===null?'-':num(o.price)}<small>판매가</small></div><div class="amt2"><b class="in">${o.price===null?'-':won(o.mine)}</b><small>내 몫</small></div></li>`).join('')}</ul>`)}
+  paint($('pane'),`<div class="dbar"><div class="seg" role="group" aria-label="거르기">${FL.map((t,i)=>`<button type="button" data-df="${i}" aria-pressed="${i===df}">${t}</button>`).join('')}</div><button class="btn go" type="button" data-nd="1">드랍 추가</button></div><ul class="drops">${dropList().map(o=>`<li class="dr" data-dr="${esc(o.id)}">${dropPic(o.b,o.item)}<div class="nm"><button type="button" data-dr="${esc(o.id)}" title="${esc(o.item)}">${esc(o.item)}</button><small>${md(DROPS.day(o))} ${esc(UI.nick(o.b))}${o.diff?`<span class="dfl" data-d="${esc(o.diff)}">${esc(o.diff)}</span>`:''}</small></div><div class="pty" title="${esc(o.party)}">${esc(o.party)||(o.n===1?'혼자':'파티')}<small>${o.seller===ME?'내가 판매':esc(o.seller)+' 판매'}</small></div><div class="stt${waits(o)?' wait':''}">${pips(o)}${stat(o)}</div><div class="prc r">${o.price===null?'-':num(o.price)}<small>판매가</small></div><div class="amt2"><b class="in">${o.price===null?'-':won(o.mine)}</b><small>내 몫</small></div></li>`).join('')}</ul>`)}
 function dropSide(){const L=dropList(),t={mine:0,recv:0,pay:0,done:0},G=new Map();
   for(const o of L){const s=DROPS.state(o);t.mine+=o.mine;t.recv+=s.recv;t.pay+=s.pay;t.done+=+s.done;if(o.price!==null){const k=o.party||(o.n===1?'혼자':'파티');G.set(k,(G.get(k)||0)+o.mine)}}
   // 30개가 넘으면 비율로 채운다
@@ -382,7 +381,7 @@ function dropSide(){const L=dropList(),t={mine:0,recv:0,pay:0,done:0},G=new Map(
   panel(FL[df],'내 몫',t.mine,gem.map(x=>`<i${x?' class="on"':''}></i>`).join(''),'dn2',`드랍 ${L.length}개 중 정산 ${t.done}개`,`<span>정산 <b>${t.done}</b> / ${L.length}</span><span>${L.length-t.done}개 남음</span>`);
   paint($('io'),[['받을 돈',t.recv,'in'],['줄 돈',-t.pay,'out']].map(([t,v,c])=>`<span>${t}<b class="${c}">${won(v)}</b></span>`).join(''));
   paint($('its'),G.size?'<p class="lb">파티마다</p>'+[...G].sort((a,b)=>b[1]-a[1]).map(([t,v])=>`<div class="kv2"><span>${esc(t)}</span><b class="in">${won(v)}</b>${long(v,top)}</div>`).join(''):'');
-  const W=L.filter(waits);paint($('who'),W.length?'<p class="lb">정산 남음</p>'+W.map(o=>{const s=DROPS.state(o),v=s.recv||-s.pay;return `<button class="ln bs" type="button" data-dr="${esc(o.id)}" title="${esc(o.item)}">${dropPic(o.b)}<span>${esc(o.item)}</span><b class="${cls(v)}">${won(v)}</b></button>`}).join(''):'')}
+  const W=L.filter(waits);paint($('who'),W.length?'<p class="lb">정산 남음</p>'+W.map(o=>{const s=DROPS.state(o),v=s.recv||-s.pay;return `<button class="ln bs" type="button" data-dr="${esc(o.id)}" title="${esc(o.item)}">${dropPic(o.b,o.item)}<span>${esc(o.item)}</span><b class="${cls(v)}">${won(v)}</b></button>`}).join(''):'')}
 
 // 드랍 팝업. 적는 중인 값은 dr에 둔다. who: 0이면 내가 판매, 1부터 파티원 순서. sent: 파티원에게 보냄, got: 내가 받음
 function openDrop(id){const o=id&&DROPS.list().find(x=>x.id===id);if(id&&!o)return;const names=o?DROPS.people(o):[];
@@ -397,7 +396,7 @@ function dropForm(){const v=parse(dr.price),s=v?share(v):null,n=dr.names.length+
   const with0=(a,v,t)=>a.some(x=>x[0]===v)?a:[...a,[v,t]],eok=(k,v,x='')=>`<span class="unit"><input class="inp" data-f="${k}" value="${esc(v)}" maxlength="16" ${x}><i>억</i></span>`;
   const known=BOSSES.some(([x,g])=>x===b&&g.includes(d));
   $('dh').textContent=dr.id?'드랍 수정':'드랍 추가';
-  paint($('dform'),`<div class="dtop"><div class="dart">${dropPic(b)}<b>${!v?'보유':dr.eq?num(s.mine):num(parse(dr.mine))}<small>내 몫</small></b>${n>1&&s&&dr.eq?`<span class="give">1인당 <b>${full(s.give)}</b></span>`:''}</div><div class="df3">${f('날짜',`<input class="inp" type="date" data-f="date" value="${dr.date}" required>`)}${f('아이템',`<input class="inp" id="di" data-f="item" value="${esc(dr.item)}" maxlength="40" list="dl">`)}${f('보스',`<select class="inp" data-f="bd"><option value="">-</option>${BOSSES.map(([x,g])=>`<optgroup label="${x}">${g.map(d=>`<option value="${x+'\n'+d}"${dr.bd===x+'\n'+d?' selected':''}>${x} ${d}</option>`).join('')}</optgroup>`).join('')}${dr.bd&&!known?`<option value="${esc(dr.bd)}" selected>${esc(dr.bd.replace('\n',' '))}</option>`:''}</select>`)}
+  paint($('dform'),`<div class="dtop"><div class="dart">${dropPic(b,dr.item)}<b>${!v?'보유':dr.eq?num(s.mine):num(parse(dr.mine))}<small>내 몫</small></b>${n>1&&s&&dr.eq?`<span class="give">1인당 <b>${full(s.give)}</b></span>`:''}</div><div class="df3">${f('날짜',`<input class="inp" type="date" data-f="date" value="${dr.date}" required>`)}${f('아이템',`<input class="inp" id="di" data-f="item" value="${esc(dr.item)}" maxlength="40" list="dl">`)}${f('보스',`<select class="inp" data-f="bd"><option value="">-</option>${BOSSES.map(([x,g])=>`<optgroup label="${x}">${g.map(d=>`<option value="${x+'\n'+d}"${dr.bd===x+'\n'+d?' selected':''}>${x} ${d}</option>`).join('')}</optgroup>`).join('')}${dr.bd&&!known?`<option value="${esc(dr.bd)}" selected>${esc(dr.bd.replace('\n',' '))}</option>`:''}</select>`)}
 ${f('캐릭터',sel('char',with0([['','공통'],...st.chars.map(c=>[c.t,c.t])],dr.char,dr.char),dr.char))}${f('파티',sel('party',with0([['','개인'],...[...new Set(T.list.map(p=>p.name))].map(x=>[x,x])],dr.party,dr.party),dr.party))}${f('인원',sel('n',[1,2,3,4,5,6].map(x=>[x,x+'명']),n))}
 ${f('판매가',eok('price',dr.price,'placeholder="보유"'))}${f('판매일',`<input class="inp" type="date" data-f="sold" value="${v?soldDay():''}"${v?'':' disabled'}>`)}${f('판매자',sel('who',[[0,ME],...dr.names.map((t,i)=>[i+1,mateName(t,i)])],dr.who,n<2?'disabled':''))}
 ${f('판매 수수료',sel('sell',with0([[5,'5%'],[3,'3%'],[0,'없음']],dr.sell,dr.sell+'%'),dr.sell))}${f('분배 수수료',sel('share',with0([[5,'5%'],[3,'3%'],[0,'없음']],dr.share,dr.share+'%'),dr.share,n<2?'disabled':''))}<div class="fld"><span class="top2"><label for="dm">내 몫</label><span class="eq" role="group" aria-label="분배"><button type="button" data-eq="1" aria-pressed="${dr.eq}">N빵</button><button type="button" data-eq="0" aria-pressed="${!dr.eq}">직접</button></span></span><span class="unit"><input class="inp" id="dm" data-f="mine" value="${dr.eq?s?s.mine/EOK:'':esc(dr.mine)}" maxlength="16"${dr.eq?' readonly':''}><i>억</i></span></div></div></div>

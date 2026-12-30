@@ -110,9 +110,9 @@ const DIGIT=[2904,1880,2376,2644,2223,2639,2831,1917,2419,2619];
 const {N,LEN,T0,END,cur,endOf}=SEASON.vault; // 회차 시각은 season.js
 const BAND={gold:[.8,1],dia:[.45,1.05]};
 const DAY=864e5,MAX=9999999,PICK=15;
-// 금고 그림: 넥슨 공식 이벤트 페이지(News/Event/1430)
+// 금고와 상품 그림: 넥슨 공식 이벤트 페이지(News/Event/1430)
 const art=k=>`<img src="img/vault-${k}.webp" alt="" width="264" height="264" decoding="sync">`;
-const PIC={gold:['box','frag','exp','soul','cube','star','cube'],dia:['bag','sword','bag','sword','star']};
+const PIC={gold:['v-key','v-sel','v-exp','v-flame','v-black','medal','v-addi'],dia:['v-fleur','v-sky','v-branche','v-night','v-vvip']};
 const KEY='vault-pick-v1',$=id=>document.getElementById(id),fmt=v=>v.toLocaleString('ko-KR');
 
 const int=v=>{v=Number(v);return Number.isInteger(v)&&v>=1&&v<=MAX?v:0};

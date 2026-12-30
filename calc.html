@@ -245,11 +245,11 @@ function rail(k){if(got[k]&&!(same[k](got[k])&&mineOf(k).includes(got[k])))got[k
   return (own.length>1?own.map((c,i)=>`<button class="hd" type="button" data-me="${i}" aria-pressed="${i===me}" aria-label="${esc(c.n)}" title="${esc(c.n)}">${UI.look(c.img)}</button>`).join('')+'<i class="gap"></i>':'')
     +L.map((x,i)=>`<button class="slot ${GC[x.g]||''}" type="button" data-gi="${i}" aria-pressed="${x===got[k]}" aria-label="${esc(x.n)}" title="${esc(x.n)}">${x.sf?`<span class="star">${x.sf}</span>`:''}<span class="box">${x.i?`<img src="${esc(x.i)}" alt="" data-t="${esc(x.s)}" referrerpolicy="no-referrer">`:esc(x.s.slice(0,2))}</span></button>`).join('')}
 function wear(k,x){got[k]=x;const X=S[k];if(k==='sf'){X.lv=LV4(x.l);X.a=Math.min(29,x.sf);if(X.b<=X.a||X.b<22&&X.a<22)X.b=Math.max(22,X.a+1)}else{X.lv=CLV(x.l);X.a=Math.min(2,Math.max(0,GRADE.indexOf(x.g)));if(X.b<=X.a)X.b=X.a+1}}
-const bigSlot=(k,star,c)=>{const x=got[k];return `<div class="big-i"><div class="slot xl ${c}">${star?`<span class="star">★${star}</span>`:''}<span class="box">${x?.i?`<img src="${esc(x.i)}" alt="" data-t="${esc(x.s)}" referrerpolicy="no-referrer">`:x?esc(x.s):UI.dot(k==='sf'?'star':'cube')}</span></div>${x?`<p title="${esc(x.n)}">${esc(x.n)}</p>`:''}</div>`};
+const bigSlot=(k,star,c)=>{const x=got[k];return `<div class="big-i"><div class="slot xl ${c}">${star?`<span class="star">★${star}</span>`:''}<span class="box">${x?.i?`<img src="${esc(x.i)}" alt="" data-t="${esc(x.s)}" referrerpolicy="no-referrer">`:x?esc(x.s):UI.dot(k==='sf'?'star':'c-black')}</span></div>${x?`<p title="${esc(x.n)}">${esc(x.n)}</p>`:''}</div>`};
 // 못 받은 장비 그림은 부위 글자로. 넥슨이 가끔 주는 빈 그림(256x256)은 한 번 더 받는다
 const noPic=i=>{i.replaceWith(i.dataset.t.slice(0,i.closest('.xl')?9:2))};
-document.addEventListener('error',e=>{if(e.target.matches?.('.box img'))noPic(e.target)},true);
-document.addEventListener('load',e=>{const i=e.target;if(i.matches?.('.box img')&&i.naturalWidth===256&&i.naturalHeight===256)i.src.includes('?v=1')?noPic(i):i.src+='?v=1'},true);
+document.addEventListener('error',e=>{if(e.target.matches?.('.box img:not(.dot)'))noPic(e.target)},true);
+document.addEventListener('load',e=>{const i=e.target;if(i.matches?.('.box img:not(.dot)')&&i.naturalWidth===256&&i.naturalHeight===256)i.src.includes('?v=1')?noPic(i):i.src+='?v=1'},true);
 
 // ── 화면 조각 ─────────────────────────────────────────────────────────
 const opt=(o,v)=>o.map(x=>{const [a,b]=Array.isArray(x)?x:[x,x];return `<option value="${esc(a)}"${String(a)===String(v)?' selected':''}>${esc(b)}</option>`}).join('');
@@ -332,9 +332,9 @@ const tipOf=(h,a)=>`<h3>${h}</h3>${a.map(([k,v])=>`<p><span>${k}</span>${v}</p>`
 const nameOf=i=>esc(S.split.nm[i]||(i?`파티원 ${i}`:'파티장'));
 const share=(Z,sell)=>C.split({sell,f1:Z.inp==='net'?0:Z.f1,f2:C.SHARE[Z.way],n:Z.n,r:Z.mode==='rate'?Z.r:null}),pay=x=>Math.round(N(x[1],1e6)*1e8);
 function split(first){const Z=S.split,sell=Z.it.reduce((t,x)=>t+pay(x),0),r=share(Z,sell),k=Z.n,f1=Z.inp==='net'?0:Z.f1,rate=Z.mode==='rate',look=MS.looker();
-  if(first)W.innerHTML=`<div class="lc"><section class="hero sp"><div class="art"><div class="big-i">${UI.dot('box')}</div><div class="ft x" id="nx"></div></div><div class="rs" id="sb">${GO}<div id="ns"></div><div class="mix" id="mix"></div></div></section>
+  if(first)W.innerHTML=`<div class="lc"><section class="hero sp"><div class="art"><div class="big-i">${UI.dot(UI.item(Z.it[0]?.[0]))}</div><div class="ft x" id="nx"></div></div><div class="rs" id="sb">${GO}<div id="ns"></div><div class="mix" id="mix"></div></div></section>
 <div class="ppl" id="mem" style="--pn:${k}">${rng(0,k-1).map(i=>`<div class="pp${i?'':' me2'}" data-i="${i}"><div class="pic">${UI.look(Z.nm[i]?look(Z.nm[i]).img:'')}</div><div class="in2"><input class="inp nm2" data-n="${i}" value="${esc(Z.nm[i])}" maxlength="12" autocomplete="off" placeholder="${i?`파티원 ${i}`:'파티장'}" aria-label="이름">${rate?`<span class="unit"><input class="inp" data-r="${i}" inputmode="decimal" maxlength="6" value="${esc(Z.r[i])}" aria-label="비율"><i>%</i></span>`:''}<b></b><small></small><small></small></div></div>`).join('')}</div>
-<section class="bk fill"><div class="hd2"><h2>먹은 템</h2><span id="ic"></span></div><div class="its" id="its">${Z.it.map((x,i)=>`<div class="it" data-i="${i}">${UI.dot('box')}<input class="inp" data-t value="${esc(x[0])}" maxlength="40" autocomplete="off" aria-label="아이템 이름" placeholder="아이템"><span class="unit"><input class="inp" data-m inputmode="decimal" maxlength="12" autocomplete="off" value="${esc(x[1])}" aria-label="금액"><i>억</i></span><button class="ico" type="button" data-del aria-label="삭제"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}<button class="addp" type="button" data-add>템 추가</button></div></section></div>
+<section class="bk fill"><div class="hd2"><h2>먹은 템</h2><span id="ic"></span></div><div class="its" id="its">${Z.it.map((x,i)=>`<div class="it" data-i="${i}">${UI.dot(UI.item(x[0]))}<input class="inp" data-t value="${esc(x[0])}" maxlength="40" autocomplete="off" aria-label="아이템 이름" placeholder="아이템"><span class="unit"><input class="inp" data-m inputmode="decimal" maxlength="12" autocomplete="off" value="${esc(x[1])}" aria-label="금액"><i>억</i></span><button class="ico" type="button" data-del aria-label="삭제"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}<button class="addp" type="button" data-add>템 추가</button></div></section></div>
 <aside class="op" aria-label="조건">${fl('인원',seg('n',[2,3,4,5,6],Z.n,'인원'))}${fl('나누기',seg('mode',[['even','N빵'],['rate','비율']],Z.mode,'나누기'))}${fl('적는 금액',seg('inp',[['sell','판매가'],['net','받은 돈']],Z.inp,'적는 금액'))}${Z.inp==='sell'?fl('판매 수수료',seg('f1',[[3,'3%'],[5,'5%'],[0,'0%']],Z.f1,'판매 수수료')):''}${fl('나눠 줄 때 수수료',seg('way',[['a3','옥션 3%'],['a5','옥션 5%'],['d5','교환 5%'],['no','없음']],Z.way,'나눠 줄 때 수수료','g2'))}${shr('<button class="btn go" type="button" data-a="drop">가계부에 기록</button>')}</aside>`;
   const E=v=>sell?eok(v):'-',M=v=>sell?n(v):'-',same=!rate,cost=sell-r.net+r.give.reduce((t,v,i)=>t+v-r.get[i],0);
   $('ic').innerHTML=`${Z.it.length}개 <b>${E(sell)}</b>`;$('nx').innerHTML=`<p><small>${Z.inp==='net'?'받은 돈':'판매가'}</small><b>${E(sell)}</b></p>${ARROW}<p><small>수수료 떼고</small><b>${E(r.net)}</b></p>`;
@@ -372,7 +372,7 @@ function fresh(){const L=S.lib,t=today(),w=thu(t),m=t.slice(0,7);if(viewOnly&&gi
   L.w=w;L.m=m;if(L.start<t)L.start=t}
 fresh();
 own=gears();if(!viewOnly&&!old.sf){const x=mineOf('sf').filter(x=>x.sf<22).sort((a,b)=>b.l-a.l||b.sf-a.sf)[0];if(x)wear('sf',x)}if(!viewOnly&&!old.cube){const x=mineOf('cube').find(x=>x.g!=='레전드리');if(x)wear('cube',x)}
-$('kinds').innerHTML=[['sf',UI.dot('star')],['cube',UI.dot('cube')],['lib','<img src="img/boss25.webp" alt="">'],['exp',UI.dot('exp')],['split',UI.dot('bag')]].map(([k,p])=>`<button class="kd" type="button" data-k="${k}">${p}<span>${NAME[k]}</span></button>`).join('');
+$('kinds').innerHTML=[['sf',UI.dot('star')],['cube',UI.dot('c-black')],['lib','<img src="img/boss25.webp" alt="">'],['exp',UI.dot('exp')],['split',UI.dot('bag')]].map(([k,p])=>`<button class="kd" type="button" data-k="${k}">${p}<span>${NAME[k]}</span></button>`).join('');
 // 다시 그려도 누르던 곳을 잃지 않는다
 const hold=()=>{const a=document.activeElement;if(!W.contains(a))return ()=>{};const D=a.dataset,b=a.closest('[data-b]')?.dataset.b,q=D.s?`[data-s="${D.s}"][data-v="${D.v}"]`:D.c?`[data-c="${D.c}"]`:D.f?`[data-f="${D.f}"]`:D.pm?`[data-pm="${D.pm}"][data-by="${D.by}"]`:D.gi?`[data-gi="${D.gi}"]`:D.me?`[data-me="${D.me}"]`:D.tb?`[data-tb="${D.tb}"]`:D.at?`[data-at="${D.at}"]`:b?`[data-b="${b}"] `+(D.d?`[data-d="${D.d}"]`:a.matches('select')?'select':a.matches('.bf')?'.bf':'.dn'):'',x=W.querySelector('.rail')?.scrollLeft;return ()=>{if(x)W.querySelector('.rail')?.scrollTo(x,0);if(q&&document.activeElement===document.body)W.querySelector(q)?.focus({preventScroll:true})}};
 const draw=f=>{MS.tip();const back=hold();FN[S.k](f);back();save()};
@@ -406,7 +406,7 @@ W.addEventListener('input',e=>{const t=e.target,X=S[S.k],f=t.dataset.f;if(t.matc
   else if(f==='price'&&S.k==='cube'){X.price[X.way]=t.value;draw()}
   else if(f){X[f]=t.value;draw()}
   else if('m' in t.dataset){X.it[+t.closest('.it').dataset.i][1]=t.value;draw()}
-  else if('t' in t.dataset){X.it[+t.closest('.it').dataset.i][0]=t.value;draw()}
+  else if('t' in t.dataset){const r=t.closest('.it'),i=+r.dataset.i,s=`img/item/${UI.item(t.value)}.webp`;X.it[i][0]=t.value;r.querySelector('.dot').src=s;if(!i)W.querySelector('.big-i .dot').src=s;draw()}
   else if(t.dataset.n){X.nm[+t.dataset.n]=t.value;draw()}
   else if(t.dataset.r){X.r[+t.dataset.r]=t.value;draw()}});
 W.addEventListener('change',e=>{const t=e.target,X=S[S.k],f=t.dataset.f;
