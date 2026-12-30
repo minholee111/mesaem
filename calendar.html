@@ -148,7 +148,7 @@
 #dp{width:min(980px,calc(100vw - 24px))}
 #dform{display:flex;flex-direction:column;min-height:0;overflow:auto;scrollbar-width:thin}
 .dtop{display:grid;grid-template-columns:230px minmax(0,1fr);flex:none}
-.dart{position:relative;background:#1d1429 url(img/cave.png) 74% 100%/cover;image-rendering:pixelated;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center;white-space:nowrap}
+.dart{position:relative;background:#1d1429 url(img/cave.webp) 74% 100%/cover;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center;white-space:nowrap}
 .dart .bf{width:112px;border-radius:14px;border:3px solid #ffb347;background:#17131f}.dart .dot{--ds:72px;margin:17px auto}.dart>b{font-size:27px;line-height:1.1;color:#ffb347}.dart small{font-size:15px;font-weight:400;display:block}.dart .give{background:#0b0d10c0;border-radius:8px;padding:4px 12px;font-weight:400}
 .df3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 12px;padding:14px}.df3 .fld{color:var(--mut);font-weight:400;gap:3px}
 .df3 .top2{display:flex;justify-content:space-between;align-items:center}.eq{display:flex;gap:10px}.eq button{color:var(--mut);font-size:15px}.eq [aria-pressed=true]{color:var(--hot-t);font-weight:700;box-shadow:0 2px 0 var(--hot-t)}
@@ -290,10 +290,10 @@ const face=(name,pic)=>`<span class="av" aria-hidden="true">${pic?UI.look(pic):e
 const X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',big=v=>won(v).replace(/^[+−]/,'<i>$&</i>').replace(/(억|만)$/,'<small>$1</small>');
 
 // ── 그림 ──────────────────────────────────────────────────────────────
-// 항목 이름 → 도트 그림, 보스 기록과 드랍은 보스 얼굴. 다른 항목은 번 것이면 동전, 쓴 것이면 종이
+// 항목 이름 → 작은 그림, 보스 기록과 드랍은 보스 얼굴. 다른 항목은 번 것이면 동전, 쓴 것이면 종이
 const DOTS=[[AUTO.bs,'crystal'],[SOL,'frag'],[/드랍|템|장비|경매|옥션/,'box'],[/스타|강화/,'star'],[/큐브|잠재|에디/,'cube'],[/소울/,'soul'],[/사냥|재획/,'sword'],[/경험치|레벨|비약/,'exp'],[/분배|파티/,'bag']];
 const dotOf=(t,v)=>UI.dot(DOTS.find(([k])=>typeof k==='string'?k===t:k.test(t))?.[1]||(v<0?'note':'meso')),mug=(b,at)=>UI.bf({b,ok:true,...(at?{at}:{})}),bossOf=g=>typeof g==='string'?g.replace(/ (이지|노멀|하드|카오스|익스트림)$/,''):'';
-// 기록 한 줄의 그림: 보스면 얼굴, 아니면 도트
+// 기록 한 줄의 그림: 보스면 얼굴, 아니면 작은 그림
 const pic1=(r,t=r.t)=>{const b=r.auto?.startsWith('bs')||t===AUTO.bs?r.D?.[0]?.t||(r.D?'':r.t):t===DROP?bossOf(r.D?r.D[0]?.g:r.g):'';return b?mug(b):dotOf(t,r.v)};
 function pics(R){const B=new Map(),I=new Set();for(const r of R){const bs=r.auto?.startsWith('bs');if((bs||r.drop)&&r.D?.length)for(const d of r.D){const b=bs?d.t:bossOf(d.g);b?B.set(b,Math.max(B.get(b)||0,d.v)):I.add(dotOf(r.t,1))}else I.add(dotOf(r.t,r.v))}
   return [...B].sort((a,b)=>b[1]-a[1]).slice(0,I.size?5:6).map(x=>mug(x[0])).concat([...I]).slice(0,8).join('')}

@@ -8,8 +8,8 @@
   const b64e=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
   const b64d=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const bin=atob(s);return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))};
 
-  // 보스 얼굴: 게임 보스 목록 아이콘. 없는 보스는 첫 글자
-  const FACE={"자쿰":1,"피에르":4,"반반":5,"블러디퀸":6,"벨룸":7,"매그너스":10,"스우":13,"데미안":15,"루시드":19,"파풀라투스":22,"윌":23,"진 힐라":24,"검은 마법사":25,"더스크":26,"듄켈":27,"선택받은 세렌":28,"가디언 엔젤 슬라임":29,"감시자 칼로스":30,"카링":31,"림보":33,"발드릭스":34,"최초의 대적자":35,"찬란한 흉성":37,"유피테르":38};
+  // 보스 얼굴: 게임 보스 창 일러스트에서 얼굴만 자른 240x240. 없는 보스는 첫 글자
+  const FACE={"자쿰":1,"피에르":4,"반반":5,"블러디퀸":6,"벨룸":7,"반 레온":8,"아카이럼":9,"매그너스":10,"스우":13,"데미안":15,"루시드":19,"파풀라투스":22,"윌":23,"진 힐라":24,"검은 마법사":25,"더스크":26,"듄켈":27,"선택받은 세렌":28,"가디언 엔젤 슬라임":29,"감시자 칼로스":30,"카링":31,"림보":33,"발드릭스":34,"최초의 대적자":35,"찬란한 흉성":37,"유피테르":38,"힐데":101,"메이린":102,"벨로나":103};
 
   const NICK={"가디언 엔젤 슬라임":"가엔슬","선택받은 세렌":"세렌","감시자 칼로스":"칼로스","최초의 대적자":"대적자","찬란한 흉성":"흉성","검은 마법사":"검마","파풀라투스":"파풀","블러디퀸":"블퀸"};
 
@@ -99,7 +99,7 @@
     },
     // 새로 찍힌 도장만 크게 떨어지며 찍힌다
     stampIn(els){els.forEach(e=>{e.classList.remove('stamp-in');void e.offsetWidth;e.classList.add('stamp-in')})},
-    face(b){return FACE[b]?`<img class="face" src="img/boss${FACE[b]}.png" alt="" width="26" height="26">`:`<span class="face" aria-hidden="true">${b[0]}</span>`},
+    face(b){return FACE[b]?`<img class="face" src="img/boss${FACE[b]}.webp" alt="" width="26" height="26">`:`<span class="face" aria-hidden="true">${b[0]}</span>`},
     themeButton(btn){
       if(!btn||btn._th)return;btn._th=true; // 페이지와 공용 코드가 둘 다 불러도 한 번만 건다
       const sync=()=>{const d=document.documentElement.dataset.theme==='dark';btn.setAttribute('aria-pressed',d);btn.setAttribute('aria-label',d?'밝은 화면으로':'어두운 화면으로');
@@ -137,12 +137,12 @@
     // 캐릭터 그림(없으면 사람 모양)
     look:u=>`<span class="look" aria-hidden="true">${u?`<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">`:MAN}</span>`,
     // 보스 얼굴 하나. at: 단추 속성(있으면 누르는 단추), t: 마우스를 올리면 나오는 글
-    bf:({b,ok,t=b,at=''})=>`<${at?'button type="button" '+at+` aria-pressed="${!!ok}"`:'span'} class="bf${ok?' ok':''}" title="${esc(t)}" aria-label="${esc(b)}">${FACE[b]?`<img src="img/boss${FACE[b]}.png" alt="">`:`<span>${esc(b[0])}</span>`}</${at?'button':'span'}>`,
+    bf:({b,ok,t=b,at=''})=>`<${at?'button type="button" '+at+` aria-pressed="${!!ok}"`:'span'} class="bf${ok?' ok':''}" title="${esc(t)}" aria-label="${esc(b)}">${FACE[b]?`<img src="img/boss${FACE[b]}.webp" alt="">`:`<span>${esc(b[0])}</span>`}</${at?'button':'span'}>`,
     // 캐릭터 한 줄: 닉네임, 직업, 월드, 레벨, 단추 속성(HTML), 둘째 줄(HTML, 없으면 월드 · 직업)
     who:(n,c,w,lv,at='',x='')=>`<button class="pickrow who" type="button" ${at}><span class="av">${esc(String(c||n)[0])}</span><b>${esc(n)}</b><span class="amt">${+lv?'Lv.'+ +lv:''}</span><span class="n">${x||[w,c].filter(Boolean).map(esc).join(' · ')}</span></button>`,
     face:b=>MS.face(b),
     // 보스 칸(.bc)에 채우는 그림과 줄인 이름. 없는 보스는 첫 글자
-    pic:b=>FACE[b]?`<img src="img/boss${FACE[b]}.png" alt="">`:`<span aria-hidden="true">${esc(b[0])}</span>`,
+    pic:b=>FACE[b]?`<img src="img/boss${FACE[b]}.webp" alt="">`:`<span aria-hidden="true">${esc(b[0])}</span>`,
     nick:b=>NICK[b]||b,
     gems:a=>a.map(c=>`<i class="cr ${c}"></i>`).join(''),
     n:v=>v.toLocaleString('ko-KR'),
@@ -171,13 +171,21 @@
   document.readyState==='loading'?addEventListener('DOMContentLoaded',init):init();
 })();
 
-// ── 도트 그림 (직접 그린 16x16). 계산기 단추, 가계부 항목, 비밀금고에 쓴다. UI.dot('meso') → <svg class="dot">. 두 글자씩 [개수(36진수), 색]
+// ── 작은 그림 (직접 그린 64x64 벡터). 계산기 단추, 가계부 항목, 비밀금고에 쓴다. UI.dot('meso') → <svg class="dot">. '~'는 검은 테두리 선
 (function(){
-  const C={k:'#1b1522',w:'#ffffff',y:'#ffd23f',o:'#f0962a',d:'#a85510',g:'#8fe04a',G:'#3f8f2a',b:'#6cc4ff',B:'#2a62b8',p:'#c99bff',P:'#7a3fd0',r:'#ff7a66',R:'#b02a35',s:'#dfe5ee',S:'#8d97a8',n:'#6b4326',N:'#a96f3c',v:'#4b2f78'};
-  const D={meso:'5.6k8.2k6y2k5.1k2y3w3y2o1k3.1k1y2w7y2o1k2.1k1y1w3y2o4y1o1k1.1k1y1w3y1o2d1o3y2o2k1y1w2y1o4d1o2y2o2k3y1o2d2y2d1o1y1o1d2k3y1o2d2y2d1o1y1o1d2k4y1o4d1o2y1o1d2k5y1o2d1o3y1o1d1k1.1k5y2o3y2o1k2.1k1o8y2o1d1k3.1k2o4y3o1d1k5.2k2o4d2k8.6k5.',star:'7.2kd.1k2y1kc.1k2y1kb.1k1y1w2y1ka.1k1y1w1y1o1k6.4k2y1w1y2o3k2.1k5y2w2y4o1k2.1k2y3w4y2o1d1k3.1k2y1w4y2o1d1k5.1k6y1o2k6.1k6y2o1k5.1k4y1o2y2o1k5.1k2y2o1k4o1k4.1k1y2o2k1.2k2o1d1k3.1k1o2k5.2k1d1k4.1k9.1k3.',cube:'7.2kc.2k2p2k8.2k2p2w2p2k5.1k2p2w2p2w2p1k3.1k1p2w6p2w1p1k2.1k2P1p2w2p2w2p1v1k2.1k1P1p2P1p2w2p3v1k2.1k1P3p2P2p2v1P1v1k2.1k1P1p1w2p1P1p2v2P1v1k2.1k1P5p1P1v3P1v1k2.1k1P4p1w1P1v1P1w1P1v1k3.1k2P3p1P1v2P1v1k5.2k2P1p1P3v1k8.2k2P1v2kb.3km.',exp:'6.4kb.1k4N1ka.1k1n2N1n1ka.1k4s1ka.1k1s2g1s1k9.1k1s3g1G1s1k7.1k1s1g1w2g2G1s1k5.1k1s1g1w4g2G1s1k3.1k1s1g1w3g1w2g2G1s1k2.1k1s9g1G1s1k2.1k1s2g1w4g1w1g1G1s1k2.1k1s1G7g2G1s1k3.1k1s2G3g3G1s1k5.1k8s1k7.8kk.',bag:'4.2k3.2k8.1k2N3k2N1k6.1k1N2y3N2y1N1k6.1k2N4y2N1k7.1k6o1k7.2k6N2k5.1k2N2y5N1n1k3.1k2N1y7N2n1k2.1k4N4y2N2n1k1.1k4N1y1w3y1o2N2n2k4N5y1o2N2n2k4N5y1o2N2n1k1.1k4N4o2N2n1k2.1k1n8N3n1k3.2k8n2k6.8k4.',sword:'c.2kd.1k2s1kb.1k1s1w1s1ka.1k1s1w1s1S1k9.1k1s1w1s1S1k9.1k1s1w1s1S1k5.1k3.1k1s1w1s1S1k5.1k1o1k1.1k1s1w1s1S1k6.1k1y1o1k1s1w1s1S1k8.1k1y1o1w1s1S1ka.1k1y1o1S1ka.1k2N1y1o1k9.1k2N2k1y1o1k7.1k1n1N1k2.1k1o1k7.1k1n1k4.1k9.1ke.',crystal:'m.4ka.2k4r2k7.1k2r2w2r2R1k5.1k1r2w5r2R1k3.1k9r3R1k2.1k4R1w4R3v1k3.1k1r2R1w1r3R2v1k4.1k2r1R1w2r1R3v1k5.1k1r2R2r1R2v1k6.1k2r1R1w1r1R2v1k7.1k1r1R1w1R2v1k9.1k1r2R1v1kb.1k2R1kd.2kn.',frag:'7.2kd.1k2b1kb.1k1b2w1b1k9.1k1b2w2b1B1k7.1k1b2w3b2B1k5.1k1b2w4b3B1k4.1k1b1w2b1p2b3B1k4.1k3b2p1b4B1k4.1k2b4p3B1P1k5.1k2b2p3B1P1k6.1k2b2p2B2P1k7.1k1b1p2B2P1k9.1k1p1B2P1kb.1k2P1kd.2kn.',box:'j.ak5.1kaN1k3.1k2N1w6N3n1k2.1kaN2n1k2.1k5N2o3N2n1k2.1k4y1o2y1o2y2o1k2.1k4n1o2y1o4n1k2.1k4N4o1n1N2n1k2.1k5N2o3N2n1k2.1kaN2n1k2.1kaN2n1k2.1kcn1k3.cky.',note:'i.ak5.1kas1k4.1k1s7w1s1S1s1k3.1k1s1w4S2w1s2S1s1k2.1k1saw1s1k2.1k1s1w7S2w1s1k2.1k1saw1s1k2.1k1s1w6S3w1s1k2.1k1saw1s1k2.1k1s1w7S2w1s1k2.1k1saw1s1k2.1k1s1w4S5w1s1k2.1kbs1S1k3.cki.',soul:'7.2kd.1k2b1kb.1k2b1k1.1k9.1k3b2k1b1k7.1k1b1w2b1k2b1k7.1k1b2w5b1k5.1k2b3w5b1k4.1k1b5w3b1B1k3.1k2b1w1k2w1k1w2b1B1k3.1k2b1w1k2w1k1w2b1B1k3.1k2b6w1b2B1k4.1k2b4w2b1B1k5.1k1B6b2B1k6.2k5B2k9.5km.'};
-  const made={};
-  // 색마다 가로줄을 모아 한 도형으로 만든다. w: 한 줄 칸 수
-  UI.draw=(t,w=16)=>{const p={};let i=0;for(let k=0;k<t.length;k+=2){let n=parseInt(t[k],36);const c=t[k+1];while(n){const x=i%w,m=Math.min(n,w-x);if(c!=='.')p[c]=(p[c]||'')+`M${x} ${i/w|0}h${m}v1h-${m}z`;i+=m;n-=m}}
-    return `<svg class="dot" viewBox="0 0 ${w} ${i/w}" shape-rendering="crispEdges" aria-hidden="true">${Object.entries(p).map(([c,d])=>`<path fill="${C[c]}" d="${d}"/>`).join('')}</svg>`};
-  UI.dot=n=>made[n]||=UI.draw(D[n]||D.note);
+  const L=' stroke="#1b1522" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  const D={
+    meso:'<circle cx="32" cy="32" r="27" fill="#e58a1f"~/><circle cx="31" cy="30.5" r="23.5" fill="#ffc62e"/><circle cx="31.5" cy="31.5" r="18" fill="#f2a324"/><circle cx="31" cy="30.5" r="17" fill="#ffdc5c"/><polygon points="31.0,19.0 34.1,26.8 42.4,27.3 35.9,32.6 38.1,40.7 31.0,36.2 23.9,40.7 26.1,32.6 19.6,27.3 27.9,26.8" fill="#d87a16" stroke="#d87a16" stroke-width="3" stroke-linejoin="round"/><path d="M12 24a21 21 0 0 1 12-13" fill="none" stroke="#fff6cf" stroke-width="4" stroke-linecap="round"/>',
+    star:'<polygon points="32.0,6.0 39.6,23.5 58.6,25.3 44.4,38.0 48.5,56.7 32.0,47.0 15.5,56.7 19.6,38.0 5.4,25.3 24.4,23.5" fill="#ffc62e"~ style="stroke-width:6"/><polygon points="32.0,6.0 39.6,23.5 58.6,25.3 44.4,38.0 48.5,56.7 32.0,47.0 15.5,56.7 19.6,38.0 5.4,25.3 24.4,23.5" fill="#ffd23f" stroke="#ffd23f" stroke-width="1.5" stroke-linejoin="round"/><path d="M32 34L32 6 39.6 23.5 58.6 25.3 44.4 38 48.5 56.7 32 47z" fill="#f5a623"/><path d="M32 34L58.6 25.3 44.4 38z M32 34L48.5 56.7 32 47z" fill="#e08a18"/><path d="M29.5 13L25 25.5 12.5 27.5" fill="none" stroke="#fff3bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+    cube:'<path d="M32 4L57 17.5V46L32 60 7 46V17.5z" fill="#8a4fe0"~/><path d="M32 5.5L55.5 18 32 31 8.5 18z" fill="#d9b8ff"/><path d="M8.5 19L31.3 32V58L8.5 45.3z" fill="#a56bf2"/><path d="M55.5 19L32.7 32V58l22.8-12.7z" fill="#6a34bd"/><path d="M32 11L44 17.8 32 24.5 20 17.8z" fill="#f4e8ff"/><path d="M14 29l11.5 6.5v13L14 42z" fill="#c799ff"/><path d="M50 29l-11.5 6.5v13L50 42z" fill="#8d55dc"/><path d="M8.5 18L32 31.5 55.5 18M32 31.5V58" fill="none" stroke="#4b2388" stroke-width="2"/>',
+    exp:'<path d="M25 6h14v15c10 3.5 17 11 17 20.5C56 53 46 60 32 60S8 53 8 41.5C8 32 15 24.5 25 21z" fill="#e9f3f7"~/><path d="M12 38c6-4 13 2 20 0s13-4 20 0c1.5 11-7 18.5-20 18.5S10.5 49 12 38z" fill="#7fdb3a"/><path d="M52 38c1.5 11-7 18.5-20 18.5-5 0-9.3-1.1-12.6-3C38 55 46 48 46.5 36.5c2 0 4 .5 5.5 1.5z" fill="#4faf22"/><circle cx="25" cy="46" r="3.5" fill="#d3ff9e"/><circle cx="34" cy="50" r="2.2" fill="#d3ff9e"/><circle cx="33" cy="43" r="1.8" fill="#d3ff9e"/><path d="M15.5 34c1.5-4 5-7 9-8.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="22.5" y="4" width="19" height="9" rx="3" fill="#a8703d"~/><path d="M26 7.5h7" stroke="#dba871" stroke-width="2.5" stroke-linecap="round"/>',
+    bag:'<path d="M22 21C10 29 6 38 6 46c0 9 9 14 26 14s26-5 26-14c0-8-4-17-16-25z" fill="#b9793c"~/><path d="M43 23c10 8 13 16 13 23 0 8-8 12.5-24 12.5-4 0-7.5-.3-10.5-.8C43 56 49 42 40 22z" fill="#8f5626"/><path d="M20 8c4 2.5 6-2 12-2s8 4.5 12 2c1 5-2 9-4 13H24c-2-4-5-8-4-13z" fill="#d29552"~/><path d="M21 21.5h22" stroke="#ffcf4a" stroke-width="5.5" stroke-linecap="round"/><circle cx="31" cy="42" r="10.5" fill="#ffd23f" stroke="#6b3d16" stroke-width="2.5"/><polygon points="31.0,36.0 32.7,40.2 37.2,40.5 33.8,43.4 34.8,47.8 31.0,45.4 27.2,47.8 28.2,43.4 24.8,40.5 29.3,40.2" fill="#d87a16"/><path d="M14 40c1-4 3-7.5 6-10.5" fill="none" stroke="#e7b77b" stroke-width="3.5" stroke-linecap="round"/>',
+    sword:'<path d="M56 5L59 8 57 22 28 47 17 36 42 7z" fill="#e8eef6"~/><path d="M57 7L56 21 28 45.5 22.5 40z" fill="#9fb0c6"/><path d="M52 12L24 40" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M12 32l5-4 19 19-4 5z" fill="#ffc62e"~/><path d="M22 41l1 1L11 54l-1-1z" stroke="#1b1522" stroke-width="12" stroke-linecap="round"/><path d="M21.5 42.5L11 53" stroke="#8a4b22" stroke-width="7" stroke-linecap="round"/><circle cx="9.5" cy="54.5" r="5.5" fill="#e23f52"~/>',
+    crystal:'<path d="M32 3L50 20 46 47 32 61 18 47 14 20z" fill="#1fa8e8"~/><path d="M32 4.5L48.5 20.5 32 27 15.5 20.5z" fill="#c4f3ff"/><path d="M15.5 21L31.5 27.5V58.5L19.2 46.3z" fill="#58cdf7"/><path d="M48.5 21L32.5 27.5V58.5L44.8 46.3z" fill="#1474bd"/><path d="M32 4.5V27L15.5 20.5z" fill="#fff" opacity=".55"/><path d="M20.5 27l6 2.5v15z" fill="#d6f7ff"/>',
+    frag:'<path d="M24 60L10 45 17 20 30 12 37 38z" fill="#8f7bff"~/><path d="M38 60l-8-14 9-25 15 12 1 17z" fill="#4f8dff"~/><path d="M17.5 21.5L29 14 23 38z" fill="#e4dcff"/><path d="M29.5 15L35.5 38 24.5 58 23.5 38z" fill="#6a4fe0"/><path d="M39.5 23.5L46 38 38 57 32 46z" fill="#a5cbff"/><path d="M40.5 23.5L53 33.5 53.5 49 39.5 57.5 47 38z" fill="#2f5fd0"/><polygon points="50.0,3.5 51.8,10.2 58.5,12.0 51.8,13.8 50.0,20.5 48.2,13.8 41.5,12.0 48.2,10.2" fill="#ffffff"/>',
+    box:'<path d="M6 28h52v27a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#a8652e"~/><path d="M6 28C6 14 14 7 24 7h16c10 0 18 7 18 21z" fill="#c98343"~/><path d="M42 9c9 1 14.5 8 14.5 17.5H48C48 18 46 12 42 9zM48 30h8.5v24.5H48z" fill="#7d4519"/><path d="M12 24c1-7 5-11.5 11-12.5" fill="none" stroke="#edb87c" stroke-width="3.5" stroke-linecap="round"/><path d="M15 8.5V58M49 8.5V58" stroke="#ffc62e" stroke-width="5"/><path d="M6 29h52" stroke="#1b1522" stroke-width="4"/><path d="M25 23h14v12c0 4-3 7-7 7s-7-3-7-7z" fill="#ffd23f"~/><circle cx="32" cy="31" r="2.6" fill="#1b1522"/><path d="M32 31v5" stroke="#1b1522" stroke-width="2.6" stroke-linecap="round"/>',
+    note:'<path d="M13 5h28l12 12v42H13z" fill="#f3f5fa"~/><path d="M41 5v12h12z" fill="#b9c4d6"~/><path d="M21 26h24M21 35h24M21 44h15" stroke="#8d97a8" stroke-width="4" stroke-linecap="round"/><path d="M21 16h11" stroke="#ff9d3b" stroke-width="4" stroke-linecap="round"/>',
+    soul:'<path d="M33 3c3 9 19 17 19 35 0 13-9 22-20 22S12 51 12 38c0-8 4-13 8-18 0 5 1 8 4 9 0-11 4-18 9-26z" fill="#3f8fe8"~/><path d="M33 17c2 7 12 12 12 24 0 9-6 15-13 15s-13-5-13-14c0-4 2-7 4-9 1 3 3 5 5 5 0-8 2-15 5-21z" fill="#7fd0ff"/><path d="M33 32c1 4 6 7 6 13 0 5-3 9-7 9s-7-3-7-8c0-6 6-8 8-14z" fill="#eafaff"/>'};
+  UI.draw=(t,w=64)=>`<svg class="dot" viewBox="0 0 ${w} ${w}" aria-hidden="true">${t.replace(/~/g,L)}</svg>`;
+  UI.dot=n=>UI.draw(D[n]||D.note);
 })();

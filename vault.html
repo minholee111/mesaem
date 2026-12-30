@@ -18,7 +18,7 @@
 :root{--h:42px;--nz:clamp(26px,2.3vw,40px)}
 .me .stage{height:auto;background-size:cover;background-position:78% 100%;padding:14px var(--mi) 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:center;white-space:nowrap}
 .me .stage::before{content:"";position:absolute;inset:0;background:#100a1980}.stage>*{position:relative}
-.vlt{width:clamp(96px,7.4vw,140px);aspect-ratio:1}.vlt>svg{width:100%;height:100%}
+.vlt{width:clamp(96px,7.4vw,140px);aspect-ratio:1}.vlt>img{width:100%;height:100%;object-fit:cover;border-radius:12px;box-shadow:0 0 0 3px #0007}
 #rd{display:block;font-size:calc(var(--fb)*1.3);line-height:1.1}#rd small{font-size:max(15px,.45em);font-weight:400;color:#d4d9e1;margin-left:2px}#rd small+small{margin-left:8px}
 .dl small{display:block;font-size:var(--f);font-weight:400;color:#d4d9e1;margin-top:6px}.dl b{font-size:calc(var(--fs) + 4px);line-height:1.2;color:#ffb347;letter-spacing:-.04em}
 .pz{display:flex;align-items:center;gap:12px;font-size:var(--fh);line-height:1.25;--ds:44px;min-height:46px}
@@ -110,8 +110,8 @@ const DIGIT=[2904,1880,2376,2644,2223,2639,2831,1917,2419,2619];
 const {N,LEN,T0,END,cur,endOf}=SEASON.vault; // 회차 시각은 season.js
 const BAND={gold:[.8,1],dia:[.45,1.05]};
 const DAY=864e5,MAX=9999999,PICK=15;
-// 금고 도트. 문 색(!@#)만 금고에 따라 바꾼다
-const ART='x.uk2.1kss1k2.1k1sbS4kcS1k2.1k1s1S1k1s5S4k2@4k5S1s1k2S1k2.1k1s6S2ka@2k7S1k2.1k1s5S2k2@1k1@4k1@1k2@2k6S1k2.1k1s4S2k3@2k3!1@2k3@2k5S1k2.1k1s3S2k2@2k3!2w3@2k2#2k4S1k2.1k1s3S1k2@1k5!2w5@1k2#1k4S1k2.1k1s2S1k3@1k3!2k2w2k3@1k3#1k3S1k2.1k1s2S1k1@2k3!2k1@2w1@2k3@2k1#1k3S1k2.1k1s2S1k2@1k2!2k2@2w2@2k2@1k2#1k3S1k2.1k1s1S2k1@1k3!1k2@4k2@1k1@2#1k1#2k2S1k2.1k1s1S1k2@1k1!5w1k2w1k5s1#1k2#1k2S1k2.1k1s1S1k2@1k1!5w1k2w1k5s1#1k2#1k2S1k2.1k1s1S2k1@1k3@1k2@4k1@1#1k3#1k1#2k2S1k2.1k1s2S1k2@1k2@2k2@2s1@1#2k2#1k2#1k3S1k2.1k1s2S1k1@2k3@2k1@2s1#2k3#2k1#1k3S1k2.1k1s2S1k3@1k3@2k2s2k3#1k3#1k3S1k2.1k1s3S1k2@1k5@2s5#1k2#1k4S1k2.1k1s3S2k1@1#2k2@1#2s3#2k2#2k4S1k2.1k1s4S2k3#2k4#2k3#2k5S1k2.1k1s5S2k2#1k1#4k1#1k2#2k6S1k2.1k1s6S2ka#2k7S1k2.1k1s1S1k1s5S4k2#4k5S1s1k2S1k2.1k1sbS4kcS1k2.1k1srS1k2.uk5.5ke.5k8.5ke.5kz.1.',INK={gold:'yod',dia:'wbB'},art=k=>UI.draw(ART.replace(/(.)(.)/g,(m,n,c)=>/[!@#]/.test(c)?n+INK[k]['!@#'.indexOf(c)]:m),32);
+// 금고 그림: 넥슨 공식 이벤트 페이지(News/Event/1430)
+const art=k=>`<img src="img/vault-${k}.webp" alt="" width="264" height="264" decoding="sync">`;
 const PIC={gold:['box','frag','exp','soul','cube','star','cube'],dia:['bag','sword','bag','sword','star']};
 const KEY='vault-pick-v1',$=id=>document.getElementById(id),fmt=v=>v.toLocaleString('ko-KR');
 

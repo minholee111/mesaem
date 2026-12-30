@@ -122,7 +122,7 @@ svg{display:block}
 
 /* ── 왼쪽 프로필 판 ── */
 .me{border-radius:var(--r2);overflow:hidden;background:var(--card);display:flex;flex-direction:column;min-height:0}
-.stage{height:var(--stage);flex:none;position:relative;overflow:hidden;background:#2a1f3b url(img/cave.png) 78% 100%/auto calc(var(--stage)*1.66);image-rendering:pixelated;color:#fff}
+.stage{height:var(--stage);flex:none;position:relative;overflow:hidden;background:#2a1f3b url(img/cave.webp) 78% 100%/auto calc(var(--stage)*1.66);color:#fff}
 .stage-tag{position:absolute;left:var(--mi);top:14px;z-index:1;font-size:16px;line-height:1.3;background:#000b;border-radius:6px;padding:3px 10px;max-width:calc(100% - 2*var(--mi));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stage-btn{position:absolute;right:12px;top:10px;z-index:1;width:36px;height:36px;border-radius:50%;background:#000b;display:grid;place-items:center}
 .stage-btn:hover{background:#000}
@@ -183,8 +183,8 @@ svg{display:block}
 .bf{position:relative;display:block;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--slot-d)}
 .bf img{display:block;width:100%;height:100%}
 .bf span{display:grid;place-items:center;height:100%;font-size:var(--fh);color:var(--ink)}
-.bf:not(.ok) img,.bf:not(.ok) span{filter:grayscale(1) brightness(.42)}
-[data-theme=light] .bf:not(.ok) img{filter:grayscale(1) brightness(.9);opacity:.38}
+.bf:not(.ok) img,.bf:not(.ok) span{filter:grayscale(.5) brightness(.5)}
+[data-theme=light] .bf:not(.ok) img{filter:grayscale(.5);opacity:.45}
 [data-theme=light] .bf:not(.ok) span{filter:none;opacity:.5}
 button.bf:hover{box-shadow:0 0 0 2px var(--hot)}
 .bf.new{animation:ms-pop .35s cubic-bezier(.2,.8,.3,1.3)}
@@ -213,7 +213,7 @@ button.bf:hover{box-shadow:0 0 0 2px var(--hot)}
 .strip a{min-width:0;padding:clamp(9px,1.7vh,18px) clamp(12px,1.3vw,22px);white-space:nowrap;border-left:2px solid var(--bg)}.strip a:first-child{border:0}.strip a:hover{background:var(--pill)}
 .strip small{display:block;font-size:max(15px,calc(var(--f) - 1px));font-weight:400;color:var(--mut);line-height:1.35;overflow:hidden;text-overflow:ellipsis}
 .strip b{display:block;font-size:calc(var(--fs) + 5px);line-height:1.3;overflow:hidden;text-overflow:ellipsis}.strip .go-n{color:var(--dim)}
-.strip .pt{display:flex;align-items:center;gap:12px}.strip .pt .bf{width:var(--pz,54px);flex:none}.strip .pt .fs{display:flex;gap:5px}.strip .pt div{min-width:0}
+.strip .pt{display:flex;align-items:center;gap:12px}.strip .pt .bf{width:var(--pz,54px);flex:none}.strip .pt .fs{display:flex;gap:5px}.strip .pt div{min-width:0}.strip .pt>div:last-child{flex:1}.strip .emb{width:var(--pz,54px);height:var(--pz,54px);flex:none}[data-theme=light] .strip .emb{filter:drop-shadow(0 0 1px #24304a)}
 .strip .mt{height:7px;border-radius:4px;background:var(--slot-d);margin-top:7px;overflow:hidden}.strip .mt i{display:block;height:100%;background:var(--hot)}
 [data-theme=light] .strip .mt{background:var(--track)}
 .nums{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:clamp(6px,1.5vh,16px) 12px}
@@ -233,7 +233,7 @@ button.bf:hover{box-shadow:0 0 0 2px var(--hot)}
 .mates{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .mate-c{display:flex;flex-direction:column;text-align:center;border-radius:var(--r2);background:var(--card);padding-bottom:12px;overflow:hidden;min-width:0;font-size:var(--f);font-weight:700}
 .mate-c:hover{background:var(--pill)}
-.mate-c .pic{flex:none;position:relative;height:var(--mh,130px);background:#2a1f3b url(img/cave.png) 60% 100%/auto 180%;image-rendering:pixelated;--k:1.5;--y:160px;margin-bottom:8px}
+.mate-c .pic{flex:none;position:relative;height:var(--mh,130px);background:#2a1f3b url(img/cave.webp) 60% 100%/auto 180%;--k:1.5;--y:160px;margin-bottom:8px}
 .mate-c .pic .look svg{fill:#6d5d94}
 .mate-c b{display:block;font-size:var(--fh);overflow:hidden;text-overflow:ellipsis;padding:0 8px;white-space:nowrap}
 .mate-c small{display:block;font-size:max(15px,calc(var(--f) - 1px));color:var(--mut);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
@@ -519,7 +519,7 @@ button.bf:hover{box-shadow:0 0 0 2px var(--hot)}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 @media (prefers-reduced-motion:no-preference){.df,.chip,.pickrow,.boss,.btn{transition:background-color .12s,color .12s}.gauge .cr{transition:background-color .2s}}
 
-/* ── 도트 그림 UI.dot(이름): meso star cube exp bag sword crystal frag box note soul. 크기는 --ds ── */
+/* ── 작은 그림 UI.dot(이름): meso star cube exp bag sword crystal frag box note soul. 크기는 --ds ── */
 .dot{width:var(--ds,32px);height:var(--ds,32px);flex:none;display:block}
 
 /* ══ 보스 칸 .bc: boss.html과 challengers.html이 같이 쓴다. 그림이 칸을 채우고, 고르면 테두리가 그 난이도 색이 된다 ══
@@ -534,9 +534,9 @@ button.bf:hover{box-shadow:0 0 0 2px var(--hot)}
 .fc>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%}
 .fc>span{display:grid;place-items:center;font-size:clamp(20px,3.4vh,34px);color:#fff}
 .fc:focus-visible,.dv:focus-visible{outline-offset:-3px}
-.bc:not(.on) .fc>*{filter:grayscale(1) brightness(.46)}.bc.pk:not(.on) .fc>*{filter:grayscale(.75) brightness(.6)}
-[data-theme=light] .bc:not(.on) .fc{background:#d5dae2}[data-theme=light] .bc:not(.on) .fc>*{filter:grayscale(1);opacity:.45}[data-theme=light] .bc.pk:not(.on) .fc>*{filter:grayscale(.6);opacity:.65}[data-theme=light] .bc:not(.on) .fc>span{color:#3b424d;opacity:.9}
-.bc:hover .fc>*{filter:grayscale(.3) brightness(.85)}.bc.on:hover .fc>*{filter:brightness(1.1)}
+.bc:not(.on) .fc>*{filter:grayscale(.3) brightness(.62)}.bc.pk:not(.on) .fc>*{filter:grayscale(.2) brightness(.72)}
+[data-theme=light] .bc:not(.on) .fc{background:#d5dae2}[data-theme=light] .bc:not(.on) .fc>*{filter:grayscale(.3);opacity:.62}[data-theme=light] .bc.pk:not(.on) .fc>*{filter:grayscale(.2);opacity:.75}[data-theme=light] .bc:not(.on) .fc>span{color:#3b424d;opacity:.9}
+.bc:hover .fc>*{filter:brightness(.9)}.bc.on:hover .fc>*{filter:brightness(1.1)}
 .cp{grid-area:1/1;position:relative;align-self:end;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 6px;padding:14px 7px 4px;background:linear-gradient(#0000,#000b 40%,#000e);color:#fff;pointer-events:none;white-space:nowrap;line-height:1.25;min-width:0}
 .cp .nm{overflow:hidden;text-overflow:ellipsis;padding-right:.14em;margin-right:-.14em}
 .bc:not(.on):not(.pk) .cp{color:#c3c9d3}

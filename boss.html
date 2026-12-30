@@ -50,7 +50,7 @@
 .ch{position:relative;height:var(--chh);border-radius:12px;overflow:hidden;background:var(--card);display:grid;grid-template:"p b" auto "p m" auto/calc(var(--chh)*.98) minmax(0,1fr);align-content:center;column-gap:10px;text-align:left;font-weight:700;line-height:1.25;white-space:nowrap;padding-right:8px;opacity:.86}
 .ch:hover{background:var(--pill);opacity:1}
 .ch[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--hot);opacity:1}
-.ch .pc{position:absolute;inset:0 auto 0 0;width:calc(var(--chh)*.98);background:#2a1f3b url(img/cave.png) 40% 100%/auto 190%;image-rendering:pixelated;--k:1;--y:153px;overflow:hidden}
+.ch .pc{position:absolute;inset:0 auto 0 0;width:calc(var(--chh)*.98);background:#2a1f3b url(img/cave.webp) 40% 100%/auto 190%;--k:1;--y:153px;overflow:hidden}
 .ch .pc .look svg{fill:#6d5d94}
 .ch[aria-pressed=true] .pc{inset:3px auto 3px 3px;border-radius:9px 0 0 9px}
 .ch b{grid-area:b;font-size:var(--f);overflow:hidden;text-overflow:ellipsis}
@@ -113,7 +113,7 @@
 .dn:hover>:is(img,span){filter:brightness(1.12)}
 .dn .ck{left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px}
 #hero .dn .ck{width:52px;height:52px;margin:-26px 0 0 -26px}#hero .dn .ck svg{width:30px;height:30px}
-.none{flex:1;min-height:300px;border-radius:var(--r2);background:#2a1f3b url(img/cave.png) 50% 100%/cover;image-rendering:pixelated;display:grid;place-items:center}.page .none .btn{height:60px;padding:0 40px;font-size:22px}.page:has(#hero.off):has(#boss[hidden]){grid-template-columns:minmax(0,1fr)}.off{display:none!important}.nop :is(.ph,.wd){display:none}
+.none{flex:1;min-height:300px;border-radius:var(--r2);background:#2a1f3b url(img/cave.webp) 50% 100%/cover;display:grid;place-items:center}.page .none .btn{height:60px;padding:0 40px;font-size:22px}.page:has(#hero.off):has(#boss[hidden]){grid-template-columns:minmax(0,1fr)}.off{display:none!important}.nop :is(.ph,.wd){display:none}
 .hw{font-size:calc(var(--fb)*1.4);line-height:1.1;color:var(--hot-t);white-space:nowrap}.hw small{font-size:var(--f);color:var(--mut);font-weight:400;margin-left:10px}
 .pn{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-weight:700}
 #hero .pn{font-size:calc(var(--fh) + 2px);line-height:1.5}

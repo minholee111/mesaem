@@ -63,7 +63,7 @@ input[type=date].inp{padding-right:6px}
 .rail .slot[aria-pressed=true] .box{outline:3px solid var(--hot);outline-offset:0;border-color:transparent}
 /* 큰 결과 */
 .hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);height:var(--hero);border-radius:var(--r2);overflow:hidden;background:var(--card)}
-.art{position:relative;background:#1d1429 url(img/cave.png) 78% 100%/cover;image-rendering:pixelated;color:#fff;display:flex;align-items:center;justify-content:center;gap:clamp(14px,1.9vw,34px);padding:10px;min-width:0}
+.art{position:relative;background:#1d1429 url(img/cave.webp) 78% 100%/cover;color:#fff;display:flex;align-items:center;justify-content:center;gap:clamp(14px,1.9vw,34px);padding:10px;min-width:0}
 .art::before{content:"";position:absolute;inset:0;background:#100a1980}.art>*{position:relative}
 .big-i{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;max-width:44%}
 .art .slot{--bw:min(205px,14.5vw);--sh:27px}.big-i p{font-size:var(--f);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -114,7 +114,7 @@ button.rc:hover .bw i{filter:brightness(1.2)}button.rc[aria-expanded=true] .k{co
 .st{position:relative;display:grid;justify-items:center;gap:0;color:#fff;font-size:var(--f);white-space:nowrap;line-height:1.25;min-width:0}
 .st::before{content:"";position:absolute;top:calc(var(--bf2)/2 - 2px);left:0;right:0;height:4px;background:#59616f}.st:first-child::before{left:50%}.st:last-child::before{right:50%}.st.ok::before{background:#ffb347}.st.cur::before{background:linear-gradient(90deg,#ffb347 50%,#59616f 50%)}
 .st .bf{width:var(--bf2);margin-bottom:5px;border:3px solid #59616f;background:#2b2436;overflow:hidden;font-weight:700}.st .bf span{color:#fff}.st.ok .bf{border-color:#ffb347}.st.cur .bf{border-color:#fff;box-shadow:0 0 0 3px #ffb347}
-.st:not(.ok) .bf img{filter:grayscale(1) brightness(.55)!important;opacity:1!important}.st.cur .bf img{filter:none!important}
+.st:not(.ok) .bf img{filter:grayscale(.4) brightness(.6)!important;opacity:1!important}.st.cur .bf img{filter:none!important}
 .st .bf::after{content:"";position:absolute;left:0;bottom:0;height:7px;width:var(--v);background:#ffb347}.st.ok .bf::after{display:none}
 .st small{font-size:15px;font-weight:400;color:#d4d9e1}
 .bcs{display:grid;grid-template-columns:repeat(var(--bn),minmax(0,1fr));gap:clamp(5px,.7vw,12px);min-height:0}
@@ -131,7 +131,7 @@ button.rc:hover .bw i{filter:brightness(1.2)}button.rc[aria-expanded=true] .k{co
 /* 분배금 */
 .ppl{display:grid;grid-template-columns:repeat(var(--pn),minmax(0,1fr));gap:clamp(6px,.9vw,14px)}
 .pp{background:var(--card);border-radius:12px;overflow:hidden;min-width:0;text-align:center;display:flex;flex-direction:column}
-.pp .pic{position:relative;height:clamp(64px,13vh,150px);background:#2a1f3b url(img/cave.png) 60% 100%/auto 180%;image-rendering:pixelated;--k:1.5;--y:160px}.pp .pic .look svg{fill:#6d5d94;height:84%}
+.pp .pic{position:relative;height:clamp(64px,13vh,150px);background:#2a1f3b url(img/cave.webp) 60% 100%/auto 180%;--k:1.5;--y:160px}.pp .pic .look svg{fill:#6d5d94;height:84%}
 .pp .in2{padding:8px clamp(6px,.8vw,14px) clamp(8px,1.4vh,16px);display:grid;gap:5px;min-width:0}
 .pp .nm2{text-align:center;padding:0 4px;background:none!important}.pp .nm2:hover,.pp .nm2:focus{background:var(--track)!important}
 .pp b{font-size:calc(var(--g2) - 3px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pp.me2 b{color:var(--hot-t)}.pp small{font-size:15px;font-weight:400;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -155,7 +155,7 @@ button.rc:hover .bw i{filter:brightness(1.2)}button.rc[aria-expanded=true] .k{co
   .hd2 .tb{height:44px}
   .gls{grid-template-columns:1fr}.gl{padding:10px 16px}.xc .look{width:104px;height:120px}
   .kt{position:static;margin:0;height:44px}.kt .tb{height:44px}
-  .lb .top2{display:block}.lb .nums{margin-top:14px;width:auto;grid-template-columns:repeat(4,auto)!important;gap:6px}.lb .nums>*{font-size:22px}.lb .nums small{font-size:14px}.path{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:8px;padding-top:4px}.st{flex:0 0 88px;min-height:44px}
+  .lb .top2{display:block}.lb .nums{margin-top:14px;width:auto;justify-content:space-between;grid-template-columns:repeat(4,auto)!important;gap:6px}.lb .nums>*{font-size:22px}.lb .nums small{font-size:14px}.path{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:8px;padding-top:4px}.st{flex:0 0 88px;min-height:44px}
   .bcs{--bn:1!important;gap:10px}.bo{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:8px 12px;background:var(--card);border-radius:12px;padding:10px;text-align:left;align-items:center;--dfh:44px;--bp:68px}
   .bo .bf{grid-row:1/3}.bo>b{font-size:18px}.bo .dfs{grid-column:2/4;gap:6px}.bo .df{flex:1;background:var(--pill)}.bo .ex{grid-template-columns:52px 60px;gap:6px}.bo .ex:empty{height:44px}.bo .bf em{font-size:15px;padding:0 4px}
   .op{overflow:visible;padding:16px}.op .wkb{min-height:190px;flex:none}.wkb .road{height:160px}
@@ -372,7 +372,7 @@ function fresh(){const L=S.lib,t=today(),w=thu(t),m=t.slice(0,7);if(viewOnly&&gi
   L.w=w;L.m=m;if(L.start<t)L.start=t}
 fresh();
 own=gears();if(!viewOnly&&!old.sf){const x=mineOf('sf').filter(x=>x.sf<22).sort((a,b)=>b.l-a.l||b.sf-a.sf)[0];if(x)wear('sf',x)}if(!viewOnly&&!old.cube){const x=mineOf('cube').find(x=>x.g!=='레전드리');if(x)wear('cube',x)}
-$('kinds').innerHTML=[['sf',UI.dot('star')],['cube',UI.dot('cube')],['lib','<img src="img/boss25.png" alt="">'],['exp',UI.dot('exp')],['split',UI.dot('bag')]].map(([k,p])=>`<button class="kd" type="button" data-k="${k}">${p}<span>${NAME[k]}</span></button>`).join('');
+$('kinds').innerHTML=[['sf',UI.dot('star')],['cube',UI.dot('cube')],['lib','<img src="img/boss25.webp" alt="">'],['exp',UI.dot('exp')],['split',UI.dot('bag')]].map(([k,p])=>`<button class="kd" type="button" data-k="${k}">${p}<span>${NAME[k]}</span></button>`).join('');
 // 다시 그려도 누르던 곳을 잃지 않는다
 const hold=()=>{const a=document.activeElement;if(!W.contains(a))return ()=>{};const D=a.dataset,b=a.closest('[data-b]')?.dataset.b,q=D.s?`[data-s="${D.s}"][data-v="${D.v}"]`:D.c?`[data-c="${D.c}"]`:D.f?`[data-f="${D.f}"]`:D.pm?`[data-pm="${D.pm}"][data-by="${D.by}"]`:D.gi?`[data-gi="${D.gi}"]`:D.me?`[data-me="${D.me}"]`:D.tb?`[data-tb="${D.tb}"]`:D.at?`[data-at="${D.at}"]`:b?`[data-b="${b}"] `+(D.d?`[data-d="${D.d}"]`:a.matches('select')?'select':a.matches('.bf')?'.bf':'.dn'):'',x=W.querySelector('.rail')?.scrollLeft;return ()=>{if(x)W.querySelector('.rail')?.scrollTo(x,0);if(q&&document.activeElement===document.body)W.querySelector(q)?.focus({preventScroll:true})}};
 const draw=f=>{MS.tip();const back=hold();FN[S.k](f);back();save()};
