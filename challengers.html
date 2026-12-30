@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <title>챌린저스 시즌5 티어 플래너 · 메샘</title>
-<meta name="theme-color" content="#0e1013">
+<meta name="theme-color" content="#0b5fc2">
 <meta name="description" content="메이플스토리 챌린저스 월드 시즌5 목표 티어를 고르면 필요한 레벨과 보스 미션, 주차별 추천 일정을 보여줍니다.">
 <link rel="preload" href="font/MapleBold.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="ui.css">
@@ -16,151 +16,152 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="메샘">
 <style>
-:root{--f1:15px;--f2:15px;--gg:7px;--dv:27px;--cr:38px}
-/* 왼쪽 판: 티어 문양과 점수 */
-.me .stage{grid-template:100%/100%;justify-items:center;flex:1 1 110px;height:auto;min-height:100px;max-height:calc(var(--stage)*1.5);background-size:cover;display:grid;place-items:center}
-#crest{height:92%;width:92%;min-height:0;filter:drop-shadow(0 3px 10px #0008)}#crest img{width:100%;height:100%;object-fit:contain}
-#lab{top:10px;left:10px}
-.me .me-in{flex:none;padding-top:10px}.me-name{font-size:calc(var(--fn)*.92)}
-#score{font-size:calc(var(--fb)*1.3);line-height:1.1}#score small{display:inline;font-size:.55em;color:inherit;font-weight:700}
-.bar-xp{height:11px;margin:clamp(6px,1.1vh,12px) 0 clamp(4px,.7vh,8px)}.bar-xp i{background:var(--hot);transition:width .4s}
-.me .line{margin:0}.line b{font-size:var(--f)}
-.me .nums{--n:3;gap:clamp(4px,1vh,14px) 8px;margin-top:clamp(6px,1.4vh,18px)}.me .nums>*{font-size:var(--fh)}
-#need{margin-top:clamp(6px,1.3vh,16px);display:grid;gap:clamp(1px,.5vh,6px)}
-.ok,.no,.kv{display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap;letter-spacing:-.02em;min-height:0}
-.ok span,.no span{display:flex;align-items:center;gap:8px;font-weight:400;color:var(--mut)}
-.ok span::before,.no span::before{content:"";width:18px;height:18px;border-radius:50%;flex:none;border:2px solid var(--slot-e)}
-.ok span::before{border:0;background:var(--in) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.5 9.3l3 3 6-6.3' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E")}
-[data-theme=dark] .ok span::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.5 9.3l3 3 6-6.3' fill='none' stroke='%2316240a' stroke-width='2.6'/%3E%3C/svg%3E")}
-.ok b{color:var(--in)}.late b{color:var(--out)}.late span::before{border-color:var(--out)}
-.kv>:first-child{color:var(--mut);font-weight:400}
-.me-x{flex:none;padding:clamp(8px,1.4vh,16px) var(--mi) 14px;display:flex;flex-wrap:wrap;gap:6px}.page .me-x .btn{flex:1 1 auto;height:38px;padding:0 8px;font-size:15px}
-/* 티어 길 */
-.tr{isolation:isolate;flex:none;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));position:relative}
-.tier{position:relative;text-align:center;font-weight:700;padding:4px 0 5px;border-radius:12px;color:var(--dim);line-height:1.2;white-space:nowrap;min-width:0}
-.tier::before{content:"";position:absolute;left:calc(-50% + var(--cr)*.55);right:calc(50% + var(--cr)*.55);top:calc(4px + var(--cr)/2 - 3px);height:6px;background:var(--slot-d)}.tier:first-child::before{display:none}
-[data-theme=light] .tier::before{background:var(--track)}
-.tier.got::before{background:var(--hot)}
-.tier img{position:relative;z-index:1;height:var(--cr);width:var(--cr);margin:0 auto 2px;display:block}
-.tier:not(.got) img{filter:grayscale(.45) brightness(.6)}[data-theme=light] .tier img{filter:drop-shadow(0 0 1px #24304a)}[data-theme=light] .tier:not(.got) img{filter:grayscale(.3) drop-shadow(0 0 1px #24304a);opacity:.7}
-.tier b{display:block;font-size:var(--f);overflow:hidden;text-overflow:ellipsis}.tier small{display:block;font-size:15px;font-weight:400}
-.tier.got{color:var(--ink)}.tier:hover{background:var(--card)}
-.tier[aria-pressed=true]{background:var(--card);box-shadow:inset 0 0 0 3px var(--slot-e)}
-.tier.goal{background:var(--card);box-shadow:inset 0 0 0 3px var(--hot)}
-.tier em{z-index:2;position:absolute;right:0;top:0;font-style:normal;background:var(--hot);color:var(--on-hot);font-size:15px;line-height:22px;padding:0 7px;border-radius:0 11px 0 8px}
+.sub{color:var(--ink)}
+:root{--day:url(img/bg/stairs.webp);--night:url(img/bg/stairs-n.webp);--sp:50% 6%;--spn:50% 24%;--g:6px;--h0:104px;--e1:54px;--top:calc(var(--hh) + 16px)}
+.pg{--band:clamp(248px,38.5vh,366px);grid-template-rows:var(--band) auto minmax(0,1fr)}
+/* 장면 왼쪽 위: 지금 티어, 점수, 다음 티어까지 */
+.sky{position:absolute;left:var(--pad);top:9px;z-index:3;display:grid;gap:7px;justify-items:start}
+.sky>div{display:flex;align-items:center;gap:clamp(8px,.9vw,16px)}
+.cr{position:relative;width:var(--e1);height:var(--e1);flex:none;border-radius:var(--r2);background:var(--tag);border:2px solid var(--edge)}
+#crest img{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain}
+.sky .big-t{align-items:center}#score small{font-size:.5em;-webkit-text-stroke-width:inherit;margin-left:2px}
+.nxb{padding:0;height:var(--e1)}.nxb>div{display:block;min-width:calc(var(--fs)*10)}
+.nxb p{display:flex;align-items:baseline;gap:6px;font-size:var(--fs);line-height:1.2}.nxb p>:last-child{margin-left:auto;padding-left:12px}.nxb .mt{margin-top:5px;height:11px}
+.mt i{transition:width .4s}
+.nxb.top{display:none}
+#sum>*{color:var(--ink);text-align:left}#sum:hover{background:var(--pill)}
+#sum small::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--gl);margin-right:5px;vertical-align:-1px;border:1px solid var(--ink)}
+.stairs,#sum{--gl:var(--glv)}#sum>:last-child{--gl:var(--gbs)}
+:root{--glv:#5fc21f;--gbs:#ffc83d}
+#need img{border-radius:9px;background:var(--tag)}#need .kv{display:grid;justify-content:start;min-height:0;gap:0 9px}#need .kv>*{text-align:left}#need small{line-height:1.3}
+#need .ok b{color:var(--in)}#need .late b{color:var(--out)}
+#need>:has(.pc){grid-template-columns:auto auto}.pc{position:relative;grid-row:1/3}.pc img{display:block;border-radius:9px}.pc .ck{position:absolute;right:-6px;bottom:-5px;width:20px;height:20px}
+.share{position:absolute;z-index:3;top:9px;right:calc(var(--pad) + clamp(170px,14vw,250px) + var(--hh) + 14px);display:flex;gap:6px}
+.share .btn{width:var(--hh);padding:0}
+.share .inp{position:absolute;right:0;top:calc(100% + 6px);width:300px;border-color:var(--edge)}
+/* 티어 계단: 높은 티어일수록 기둥이 높고, 발밑 길에 레벨 점수와 보스 점수가 이어서 찬다 */
+.stairs{position:absolute;inset:var(--top) var(--pad) 0;display:grid;grid-template:minmax(0,1fr)/repeat(10,minmax(0,1fr));gap:var(--g);align-items:end}
+.tier{position:relative;height:calc(var(--h0) + (100% - var(--h0))*var(--q));display:flex;flex-direction:column;align-items:center;min-width:0;padding:7px 3px 19px;border-radius:var(--r2) var(--r2) 0 0;background:color-mix(in srgb,var(--tag) 78%,#7fa6c4);border:3px solid transparent;border-bottom:0;color:#fff;white-space:nowrap;line-height:1.2;transition:background .2s}
+[data-theme=dark] .tier{background:#2a2158}
+.tier.got{background:var(--tag);border-color:var(--edge)}
+.tier:hover{filter:brightness(1.2)}
+.tier img{flex:1;min-height:0;width:100%;object-fit:contain}.tier:not(.got) img{opacity:.42;filter:grayscale(.6)}.tier.goal:not(.got) img{opacity:.85;filter:none}
+.tier b{font-size:var(--fh);margin-top:3px}.tier small{font:600 14px/1.2 var(--font)}
+.tier.now{border-color:var(--honey)}.tier.goal{border-color:#fff}
+.tier em{position:absolute;left:-3px;top:-3px;font:700 15px/24px var(--num);padding:0 10px;border-radius:var(--r2) 0 10px;background:var(--hot);color:var(--on-hot);border:2px solid #fff}.tier.now:not(.goal) em{background:var(--honey);color:var(--on-honey);border-color:var(--honey)}
+.ga{position:absolute;left:calc(var(--g)*-.5 - 3px);right:calc(var(--g)*-.5 - 3px);bottom:0;height:13px;background:linear-gradient(90deg,var(--glv) calc(var(--a)*1%),var(--gbs) 0 calc(var(--b)*1%),#0b1f38 0);border-top:2px solid #0b1f38}
+.tier:first-child .ga{left:-3px;border-radius:7px 0 0}.tier:last-child .ga{right:-3px}
 .ab{display:none}
-/* 고르기 줄 */
-.tl{flex:none;display:flex;align-items:center;gap:10px;height:46px;white-space:nowrap}
-.tl .tabs{height:42px;margin-right:auto}
-.lvs{display:flex;border-radius:8px;overflow:hidden;background:var(--pill)}[data-theme=light] .lvs{background:var(--card)}
-.lvs button{height:34px;padding:0 9px;font-size:var(--f);font-weight:700;color:var(--dim)}.lvs button:hover{color:var(--ink)}
-.lvs .done{background:var(--soft);color:var(--soft-ink)}.lvs [aria-pressed=true],.lvs [aria-pressed=true]:hover{background:var(--hot);color:var(--on-hot)}
-.tl .inp{width:auto;height:34px;border:0;background:var(--pill);font-weight:700;font-size:var(--f);padding:0 6px}[data-theme=light] .tl .inp{background:var(--card)}
-.tl label{color:var(--mut)}#lv{max-width:128px}
-/* 보스 */
-#rows{flex:1;min-height:0;display:grid;gap:var(--gg);grid-template-rows:minmax(0,1.38fr) minmax(0,1fr)}
-#rows>div{display:grid;gap:var(--gg);min-height:0}
-.up{grid-template:minmax(0,1fr)/repeat(9,minmax(0,1fr))}.lo{grid-template:minmax(0,1fr)/repeat(12,minmax(0,1fr))}
-.bc{font-size:15px;letter-spacing:-.03em}.fc>*{object-position:50% 90%}.dv i{font-style:normal}.bc .fc>span{padding-bottom:45%}
-.cp{flex-direction:column;gap:0;padding:12px 7px 3px;line-height:1.2}.up .nm{font-size:var(--fh)}.up .am{font-size:var(--fh)}.on .am{color:var(--hot)}
-.lo .bc{border-width:2px;border-radius:10px}.lo .dv{padding:0}.lo .ds:has(:nth-child(3)) i{display:none}
-.rq{position:absolute;left:0;top:0;z-index:1;font-style:normal;background:var(--hot);color:var(--on-hot);padding:0 8px;line-height:23px;border-radius:0 0 9px 0;letter-spacing:0}
-.bc .ck{left:auto;right:5px;top:5px}
-/* 주차 길 */
-.wks{isolation:isolate;flex:none;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));margin-top:10px}
-.wk{position:relative;padding:20px 0 4px;text-align:center;color:var(--mut);font-size:15px;line-height:1.2;white-space:nowrap;border-radius:10px;min-width:0;letter-spacing:-.03em}
-.wk b{display:block;color:var(--ink);font-size:var(--f)}.wk.none b{color:var(--dim)}
-.wk::before{content:"";position:absolute;top:8px;left:-50%;right:50%;height:4px;background:var(--slot-d)}.wk:first-child::before{display:none}
-.wk::after{z-index:1;content:"";position:absolute;top:3px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--slot-d)}
-[data-theme=light] .wk::before,[data-theme=light] .wk::after{background:#b3bac6}
-.wk.past::before,.wk.past::after,.wk.cur::before,.wk.cur::after{background:var(--hot)!important}
-.wk.cur::after{width:18px;height:18px;margin-left:-9px;top:1px;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--hot)}
-.wk.goal,.wk.goal b{color:var(--hot-t)}.wk.goal::after{border-radius:3px;transform:rotate(45deg);background:var(--hot-t)!important}
-.wk:hover{background:var(--card)}.wk[aria-pressed=true]{background:var(--card)}
-.wf{display:none}
-/* 이번 주 미션과 보상 */
-.bt2{flex:none;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:var(--gg);margin-top:6px;height:var(--bz,116px)}
-.todo,.rw{background:var(--card);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;min-height:0}
-.todo h2{line-height:1.25;white-space:nowrap}.todo h2 small{display:block;font-size:15px;font-weight:400;color:var(--mut)}
-.page .todo .btn{height:36px;padding:0 10px;font-size:15px;margin-top:8px;background:var(--hot);color:var(--on-hot)}
-.todo ul,.rw ul{overflow-y:auto;scrollbar-width:thin;align-content:start;display:grid;min-height:0}
-[data-theme=light] :is(.wf span,.todo .ph1){background:#d5dae2!important}
-.todo ul{grid-template-columns:1fr 1fr;gap:2px 20px}
-.todo li{display:flex;align-items:center;gap:8px;min-height:30px;min-width:0;line-height:1.2}
-.todo li img,.todo .ph1{width:28px;height:28px;border-radius:6px;flex:none}.todo .ph1{font-size:15px;display:grid;place-items:center;background:var(--slot-d)}
-.todo li>span{margin-left:auto;color:var(--mut);font-weight:400;white-space:nowrap}
-.todo p{letter-spacing:-.02em}.todo .k p{color:var(--hot-t)}
-.todo .ok{justify-content:flex-start;white-space:normal;flex-wrap:nowrap}.todo .ok p,.todo .ok>span{color:var(--dim);text-decoration:line-through}.todo .ok span::before{content:none}
-.todo li>.ph1{margin:0;color:var(--ink);text-decoration:none!important}
-.tag{display:inline-block;font-size:15px;font-weight:400;color:var(--mut);margin-left:6px;white-space:nowrap}.tag.late{color:var(--out);font-weight:700}
-.rw>div{display:grid;justify-items:center;align-content:center;text-align:center;white-space:nowrap;line-height:1.25;color:var(--mut);font-weight:400}.rw>div b{color:var(--ink)}
-.rw img{height:50px;width:50px}.rw ul{align-content:center;align-content:safe center}.rw li{line-height:1.32;letter-spacing:-.03em}
-/* 보스 점수 창 */
-.tip table{width:100%;border-collapse:collapse;margin-top:8px;font-size:16px;line-height:1.75}.tip td,.tip th{text-align:right;font-weight:700;padding:0}.tip th{font-weight:400;color:#c3c9d3;font-size:15px}.tip :is(td,th):first-child{text-align:left}.tip tr:not(.got) td{color:#c3c9d3}.tip .got td{color:#ffb347}
+/* 판 위 줄 */
+.tab-bar{align-items:center}.tab-bar .tabs{align-self:flex-end}.tb i{font:700 14px var(--font);color:var(--hot-t);margin-left:4px}
+.ctl{margin-left:auto;display:flex;align-items:center;gap:8px;padding-bottom:6px;white-space:nowrap}
+.ctl .inp{width:auto;padding:0 6px;border-color:var(--edge);font:700 var(--f) var(--num)}#lv{max-width:132px}
+.lb{color:var(--mut);font-weight:600}
+.lvs button{padding:0 clamp(6px,.6vw,12px);font-size:var(--f)}.lvs button+button{border-left:1px solid var(--line)}.lvs .done:not([aria-pressed=true]){background:var(--pill)}
+/* 보스: 힐데는 두 줄 높이, 낮은 보스 넷은 끝 칸에 쌓는다 */
+.deck>*{height:100%}
+#rows{display:grid;gap:var(--g);grid-template:repeat(2,minmax(0,1fr))/minmax(0,1.3fr) repeat(9,minmax(0,1fr))}
+[data-b=힐데]{grid-row:1/3}.four{grid-area:1/10/3/11;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:var(--g);min-height:0}
+.rq{position:absolute;right:0;top:0;background:var(--honey);color:var(--on-honey);font:700 15px/var(--nh,26px) var(--num);padding:0 9px;border-radius:0 0 0 11px;pointer-events:none}
+.prog .bc.pk:not(.on){border-color:var(--dc)}.prog .bc.pk:not(.on) .fc>*{opacity:.72}
+.prog .bc.on .ck{transform:scale(1)}.bc .ck{inset:auto 6px 6px auto!important;margin:0!important;width:36px!important;height:36px!important}
+.bc.new .fc>:not(.ck){animation:ms-pop .25s}
+/* 일정: 주마다 잡을 보스와 그때 닿는 티어 */
+#week{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px}
+.wks{display:grid;grid-template:minmax(0,1fr)/var(--w);gap:var(--g);min-height:0}
+.wk{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;border-radius:var(--r2);background:var(--card);border:3px solid var(--line);overflow:hidden;line-height:1.2;white-space:nowrap}
+.wk:hover{border-color:var(--edge)}
+.wh{display:block;padding:4px 2px;font:600 14px/1.25 var(--font);color:var(--mut)}.wh b{display:block;font-size:var(--fh);color:var(--ink)}
+.wk.past,.wk.none{background:var(--deck2)}.ev{margin:auto;font:700 15px var(--num);letter-spacing:-.04em}.wk.cur .wh{background:var(--honey);color:var(--on-honey)}.wk.cur .wh b{color:inherit}
+.wk.goal .wh{background:var(--hot);color:var(--on-hot)}.wk.goal .wh b{color:inherit}
+.wk[aria-pressed=true]{border-color:var(--hot)}
+.wf{position:relative;flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:2px}.wf.two{grid-template-columns:1fr 1fr}.two>:first-child:nth-last-child(3){grid-column:1/3}.wt{position:relative;min-height:0;overflow:hidden;background:var(--tag)}
+.wt>:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.wt i{position:absolute;right:0;bottom:0;background:var(--tag);color:#fff;font:700 14px/19px var(--font);padding:0 5px;border-radius:7px 0 0;letter-spacing:-.02em}
+.wt.un>:first-child{opacity:.5}.wt .ck{position:absolute;left:4px;top:4px;width:22px;height:22px}
+.mr{position:absolute;right:0;top:0;background:var(--honey);color:var(--on-honey);font:700 15px/24px var(--num);padding:0 9px;border-radius:0 0 0 10px}
+.we{display:flex;align-items:center;justify-content:center;gap:5px;padding:3px 0;background:var(--tag);color:#fff;font:700 14px/1.2 var(--font)}.we img{width:var(--wi,30px);height:var(--wi,30px)}
+.todo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;padding:10px 14px;height:var(--tdh,104px)}
+.todo h2{font-size:calc(var(--ft) + 2px);line-height:1.2;white-space:nowrap}.todo h2 small{display:block;font:600 14px/1.5 var(--font);color:var(--mut)}.todo .btn{margin-top:6px;width:100%}
+.todo ul{overflow-y:auto;scrollbar-width:thin;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tw,300px),1fr));gap:4px 20px;align-content:start;min-height:0}
+.todo li{display:flex;align-items:center;gap:9px;min-height:32px;min-width:0;line-height:1.2;font-weight:600}
+.todo li img,.todo .ph1{width:var(--ti,36px);height:var(--ti,36px);border-radius:8px;flex:none}.todo .ph1{font-size:15px;display:grid;place-items:center;background:var(--pill)}
+.todo li>span:not(.ph1){color:var(--ink);font-weight:800;white-space:nowrap}.todo .key p{color:var(--hot-t)}
+.todo .ok p,.todo .ok>span:not(.ph1){color:var(--mut);text-decoration:line-through}
+.tag{display:inline-block;color:var(--mut);margin-left:6px;white-space:nowrap}.tag.late{color:var(--out);font-weight:800}
+/* 보상: 위 기둥과 같은 열 */
+#rw{display:grid;grid-template:minmax(0,1fr) auto/repeat(10,minmax(0,1fr));gap:8px var(--g)}
+.gf{background:var(--card);border:3px solid var(--line);border-radius:var(--r2);overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:0}
+.gf h2{font-size:var(--fh);line-height:1.2;padding:5px 7px;background:var(--line);white-space:nowrap}.gf h2 small{display:block;font:600 14px/1.25 var(--font);letter-spacing:-.04em}
+.gf.on{border-color:var(--hot)}.gf.on h2{background:var(--hot);color:var(--on-hot)}
+.gf ul{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;display:grid;grid-auto-rows:minmax(min-content,1fr);gap:var(--gg,5px);padding:var(--gg,5px)}
+.gf li{display:flex;align-items:center;gap:7px;background:var(--slot);border-radius:var(--r1);padding:4px 7px;font-weight:600;line-height:1.22;letter-spacing:-.03em;--ds:var(--di,30px)}.gf li:only-child b{white-space:normal}.gf li:not(:only-child) b{white-space:nowrap}.gf li b{color:var(--hot-t);font-size:1.06em}.gf.on li b{color:var(--hot-t)}
+@media (min-width:1001px){.gf ul:not(:has(li:nth-child(4))) li{flex-direction:column;justify-content:center;text-align:center;gap:4px}.gf ul:not(:has(li:nth-child(3))) li{--ds:calc(var(--di,30px)*1.7)}.gf li:only-child{--ds:calc(var(--di,30px)*2.2)!important}}
+.coins{grid-column:1/-1;display:flex;align-items:center;gap:0 26px;padding:0 16px;height:44px;white-space:nowrap}.coins p{display:flex;align-items:center;--ds:30px}.coins .dot{margin-right:7px}.coins small{font:600 14px var(--font);color:var(--mut);margin-right:7px}.coins b{font-size:var(--fs)}
+/* 점수 창 */
+.tip table{width:100%;border-collapse:collapse;margin-top:8px;font-size:16px;line-height:1.75}.tip td,.tip th{text-align:right;font-weight:700;padding:0 0 0 8px}.tip th{font-weight:500;color:#cfdcec;font-size:15px}.tip :is(td,th):first-child{text-align:left;padding:0}.tip tr:not(.got) td{color:#cfdcec}.tip .got td{color:#ffd92e}
 /* 일차별 할 일 창 */
-.days{--t:max(12px,calc(50dvh - 310px));margin-top:var(--t);max-height:calc(100dvh - var(--t) - 12px);width:min(1000px,calc(100vw - 24px));border:0;font-size:16px;font-weight:700}
-.days .pop-h{border:0;min-height:58px;padding:6px 10px;font-weight:400}.pop-h h2{font-size:24px;font-family:var(--font)}.days .ico{width:44px;height:44px}
-.dl{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:0 16px 10px;flex:none}
-.dy{position:relative;height:74px;border-radius:10px;background:var(--bg);color:var(--mut);font-size:15px;line-height:1.25;overflow:hidden;white-space:nowrap}.dy b{display:block;font-size:18px;color:var(--ink)}.dy i{display:block;font-style:normal}
-.dy:hover{color:var(--ink)}.dy.today{box-shadow:inset 0 0 0 2px var(--hot)}.dy.all i{color:var(--in)}
+.days{width:min(1000px,calc(100vw - 24px));font-size:16px;font-weight:600}
+.days .pop-h{gap:4px;padding-left:8px}.days .pop-h span{font:600 15px var(--font);color:inherit}
+.dl{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:12px 14px 8px;flex:none}
+.dy{height:74px;border-radius:var(--r2);background:var(--card);border:2px solid var(--line);color:var(--mut);font:600 14px/1.25 var(--font);white-space:nowrap}.dy b{display:block;font-size:18px;color:var(--ink)}.dy i{display:block}
+.dy:hover{border-color:var(--edge)}.dy.today{border-color:var(--honey-lo);background:color-mix(in srgb,var(--honey) 28%,var(--card))}.dy.all i{color:var(--in);font-weight:800}
 .dy[aria-pressed=true],.dy[aria-pressed=true] :is(b,i){background:var(--hot);color:var(--on-hot)}
-.dll{overflow-y:auto;scrollbar-width:thin;display:grid;grid-template-columns:1fr 1fr;padding:4px 16px 16px;gap:4px 16px;align-content:start;min-height:220px}
+.dll{overflow-y:auto;scrollbar-width:thin;display:grid;grid-template-columns:1fr 1fr;padding:4px 14px 14px;gap:6px;align-content:start;min-height:220px}
 .dll.seq{grid-template-columns:1fr}
-.dll label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;background:var(--bg);border-radius:8px;padding:0 12px;line-height:1.25}
-.dll input{width:22px;height:22px;accent-color:var(--hot);flex:none;margin:0}
-.dll .k{width:46px;flex:none;font-size:15px;color:var(--mut)}.dll .nb{margin-left:auto;color:var(--mut);font-size:15px;font-weight:400;text-align:right}
-.g-보스 .k{color:var(--E)}.g-이벤트 .k{color:var(--L)}.g-세팅 .k{color:var(--R)}.g-목표 .k{color:var(--hot-t)}.dll :is(.g-마감,.g-주의) .k{color:var(--out)}
-.dll .on .tx{color:var(--dim);text-decoration:line-through}
+.dll label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:var(--r1);padding:0 12px;line-height:1.25}.dll label:hover{border-color:var(--edge)}
+.dll input{width:22px;height:22px;accent-color:var(--leaf);flex:none;margin:0}
+.dll .kd{width:46px;flex:none;font:700 15px var(--num);color:var(--mut)}.dll .nb{margin-left:auto;color:var(--mut);font-size:15px;text-align:right}
+.g-보스 .kd{color:var(--E)}.g-이벤트 .kd{color:var(--L)}.g-세팅 .kd{color:var(--R)}.g-목표 .kd{color:var(--hot-t)}.dll :is(.g-마감,.g-주의) .kd{color:var(--out)}
+.dll .on .tx{color:var(--mut);text-decoration:line-through}
 @keyframes crest-in{0%{transform:scale(1.9);opacity:0}60%{opacity:1}80%{transform:scale(.92)}100%{transform:none}}
 .stamp-in{animation-name:crest-in}
-@media (min-width:1001px) and (max-width:1239px){
-  .fu{display:none}.ab{display:inline}.sub{margin-left:12px;gap:12px}.top .when .l{display:none}
-  .dv i,.lb{display:none}.tl{gap:8px}.lvs button{padding:0 6px}.wk .gl{display:none}.tier em{line-height:19px;padding:0 5px}
-  .me .nums{--n:2}.bc{letter-spacing:-.06em}.cp{padding:10px 4px 2px}.up .nm,.up .am{font-size:16px}.lo .cp{padding-inline:3px}
-  .todo ul{grid-template-columns:1fr}.bt2{--bz:132px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.rw{grid-template-columns:minmax(0,1fr)}.rw>div{display:block;text-align:left}.rw img{display:none}.rw ul{align-content:start}.page .me-x .btn{padding:0 4px;letter-spacing:-.05em}
-  .ok,.no,.kv{flex-wrap:wrap;gap:0 8px}.ok b,.no b{margin-left:auto}.rw>div b{display:block}
-}
-@media (min-width:1240px) and (max-width:1399px){.lo .dv i{display:none}.lvs button{padding:0 7px}.tl{gap:8px}}
-@media (min-width:1240px) and (min-height:760px){:root{--dv:32px;--cr:50px;--gg:9px;--bz:126px}.tl{height:54px}.lvs button,.tl .inp{height:38px}.page .me-x .btn{height:44px}
-  .wks{margin-top:12px}.wf{display:flex;justify-content:center;gap:2px;height:26px;margin-bottom:2px}.wf img,.wf span{width:min(26px,30%);aspect-ratio:1;border-radius:5px}.wf span{display:grid;place-items:center;background:var(--slot-d);color:var(--ink);font-size:15px}.wf .un{filter:grayscale(1) brightness(.6)}.wk{padding-top:24px}}
-@media (min-width:1560px) and (min-height:850px){:root{--cr:66px;--gg:12px;--dv:38px;--bz:126px}.tl{height:62px}.tier b{font-size:18px}.tier small,.wk{font-size:16px}.tier em{font-size:16px;line-height:26px;padding:0 10px}.lvs button{padding:0 12px}
-  .up .nm{font-size:20px}.up .am{font-size:20px}.lo .bc,.up .dv{font-size:16px}.up .cp{padding:20px 10px 5px}.wf{height:32px}.wf img,.wf span{width:min(32px,30%)}.todo,.rw{padding:12px 18px}.todo li{min-height:34px}.todo li img,.todo .ph1{width:32px;height:32px}.rw img{height:70px;width:70px}.rw li{line-height:1.42}.rq{line-height:27px;font-size:17px}}
+@media (min-width:1001px){body:has(.sharedbar:not([hidden])) .tools{--tt:62px}}
+@media (min-width:1001px) and (max-width:1239px){.when,.lb,.dv i{display:none}.fu{display:none}.ab{display:inline}.lvs button{padding:0 5px;font-size:14px}.ctl{gap:5px}.ctl .inp{padding:0 2px;font-size:14px}#lv{max-width:88px}.nxb p>:last-child,.gf h2 i{display:none}#wk{max-width:104px}.seg button{padding:0 9px}.dv{padding:0 3px}.dv span{letter-spacing:-.05em}.board>*{padding:0 8px}.bc .nm{letter-spacing:-.07em}.gf{letter-spacing:-.05em}}
+@media (min-width:1240px) and (max-width:1399px){.lb{display:none}}
+@media (min-width:1001px) and (max-width:1399px),(min-width:1001px) and (max-height:759px){#rw{grid-template-columns:1.18fr .95fr .95fr .95fr 1.1fr 1.05fr .95fr 1.35fr .85fr .85fr}.coins{height:36px}.gf li{padding:1px 5px;line-height:1.16;--di:24px;gap:5px}.gf ul{--gg:3px}}
+@media (min-width:1001px) and (max-width:1559px){.we{flex-direction:column;gap:0}}
+@media (min-width:1400px) and (min-height:760px){:root{--h0:112px;--e1:64px}.todo{--tdh:114px}.gf li{--di:36px}.gf ul{--gg:6px}}
+@media (min-width:1560px) and (min-height:850px){:root{--g:10px;--h0:130px;--e1:76px;--top:calc(var(--hh) + 24px)}.sky,.share{top:14px}.sky{gap:9px}.share .btn{padding:0}.tier em{font-size:17px;line-height:28px}.wt i{font-size:16px;line-height:23px}.we{font-size:17px;--wi:40px}.todo{--tdh:122px;--ti:46px;--tw:350px;font-size:16px}.gf li{font-size:17px;--di:46px;line-height:1.18}.gf li:only-child{font-size:21px;line-height:1.3}.wf .ev{font-size:18px}}
+@media (min-width:1001px) and (max-width:1759px),(min-width:1001px) and (max-height:849px){.share :is(.btn span,.when .l),.prog #need>:first-child img{display:none}.prog #need>:first-child{grid-template-columns:auto}.bc .ck{width:30px!important;height:30px!important}}
+@media (min-width:1760px) and (min-height:850px){.share .btn{width:auto;padding:0 14px}}
 @media (max-width:1000px){
-  :root{--dv:46px;--gg:8px;--cr:50px}
-  .me .stage{height:190px;flex:none}.page .me-x .btn{height:46px}.me .nums{gap:12px 8px}.main{gap:0}
-  .tr{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.tr::-webkit-scrollbar,.lvs::-webkit-scrollbar,.wks::-webkit-scrollbar{display:none}.tier{flex:0 0 104px;padding-bottom:8px}
-  .tl{height:auto;flex-wrap:wrap;gap:8px;padding:8px 0 12px}.tl .tabs{position:static;height:48px;flex:1 0 100%;justify-content:flex-start;gap:12px}.lb{display:none}
-  .lvs{order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none}.lvs button{flex:1 0 auto;height:46px;padding:0 7px}.tl .inp{flex:1 1 0;height:46px;max-width:none;width:100%}.tl label:last-child{flex:1 1 0;display:flex}
-  #rows{flex:none;display:grid;grid-template-rows:none}.up{grid-template:none/repeat(3,minmax(0,1fr));grid-auto-rows:168px}.lo{grid-template:none/repeat(4,minmax(0,1fr));grid-auto-rows:138px}
-  .lo .cp{padding-inline:5px}.lo .dv i{display:none}.lo .bc{letter-spacing:-.05em}
-  .wks{display:flex;overflow-x:auto;scrollbar-width:none;margin:16px -14px 0;padding:0 14px}.wk{flex:0 0 74px;padding:22px 0 8px;height:68px}
-  .bt2{display:grid;grid-template-columns:minmax(0,1fr);height:auto;gap:12px}.todo,.rw{padding:14px}.todo{grid-template-columns:minmax(0,1fr)}.todo>div{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.page .todo .btn{height:46px;margin:0}.todo ul{grid-template-columns:minmax(0,1fr);gap:4px}.todo li{min-height:38px}.rw li{line-height:1.6}
-  .days{--t:12px}.dl{grid-template-columns:repeat(4,1fr);padding:0 12px 10px}.dll{grid-template-columns:minmax(0,1fr);padding:4px 12px 12px}.dll label{min-height:50px;padding:4px 10px}
+  :root{--sz:auto 620px;--sp:62% 0;--spn:50% 0;--e1:74px;--h0:112px;--g:8px}
+  .scene{padding:12px 0 0;display:flex;flex-direction:column}.sky{display:contents}.sky>div{flex-wrap:wrap;padding:0 var(--pad);gap:10px}.sky>:last-child,.share{order:2;background:var(--deck2)}.sky>:last-child{padding-top:12px}.sky .board{width:100%;height:auto;min-height:62px;flex-wrap:wrap;align-items:stretch}
+  .sky .big-t{flex:1;display:grid;justify-items:start;gap:2px}
+  .nxb>div{flex:1;padding:8px 14px}#sum>*{flex:1}#need>*{flex:1 0 50%;min-height:62px;align-content:center}#need>:nth-child(n+3){border-top:2px solid var(--line)}#need>:nth-child(3){border-left:0}
+  .share{position:static;padding:10px var(--pad) 0;flex-wrap:wrap}.share .btn{flex:1;width:auto;padding:0 6px}.share .btn svg{display:none}.share .inp{position:static;width:100%}
+  .stairs{position:relative;inset:auto;display:flex;height:250px;margin-top:12px;padding:0 var(--pad);overflow-x:auto;scrollbar-width:none}.stairs::-webkit-scrollbar,.wks::-webkit-scrollbar,.lvs::-webkit-scrollbar{display:none}.tier{flex:0 0 100px}
+  .tab-bar{flex-wrap:wrap;gap:8px}.tab-bar .tabs{order:2;width:100%}.tb{flex:1;height:50px}.ctl{margin:0;flex-wrap:wrap;width:100%;padding:0}.lb{display:none}.ctl .seg{flex:1 0 100%;height:48px}.ctl .seg button{flex:1 0 auto;padding:0 8px}.lvs{overflow-x:auto;scrollbar-width:none}.ctl .inp,.ctl label:last-child{flex:1;max-width:none;width:100%;min-width:0}.ctl label:last-child{display:flex}
+  .deck>*{height:auto}#rows{grid-template:none/repeat(12,minmax(0,1fr));gap:8px}#rows>.bc{grid-column:span 4;height:252px}#rows>[data-b=힐데]{grid-area:auto/span 8}.four{display:contents}.four>.bc{order:1;height:160px;grid-column:span 3}.four .dv{padding:0 4px}
+  .dv{padding:0 7px}
+  #week{display:block}.wks{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 calc(var(--pad)*-1) 12px;padding:0 var(--pad);height:290px}.wk{flex:0 0 112px}.wk:has(.two){flex-basis:190px}.wk.none{flex-basis:72px}
+  .todo{height:auto;grid-template-columns:minmax(0,1fr);gap:12px}.todo>div{display:flex;justify-content:space-between;align-items:center}.todo .btn{width:auto;margin:0}.todo ul{grid-template-columns:minmax(0,1fr)}.todo li{min-height:40px}
+  #rw{grid-template:none/repeat(2,minmax(0,1fr))}.coins{height:auto;flex-wrap:wrap;padding:12px 14px;gap:8px 20px}
+  .dl{grid-template-columns:repeat(4,1fr);padding:12px 12px 8px}.dll{grid-template-columns:minmax(0,1fr);padding:4px 12px 12px}.dll label{min-height:50px;padding:4px 10px}
 }
+@media (max-width:380px){.lvs button{padding:0 3px;font-size:14px;letter-spacing:-.04em}.dv{padding:0 5px}.dv span{letter-spacing:-.05em}.dv i{display:none}}
 </style>
 </head>
 <body>
-<header class="top"><p class="when" id="when"></p></header><script>MS.top()</script>
+<header class="top"></header><script>MS.top()</script>
 <div class="sharedbar" id="sharedbar" hidden><span>공유받은 계획</span><button type="button" data-a="keep">내 계획으로 저장</button><button type="button" data-a="close">닫기</button></div>
-<main class="page" id="app">
-  <section class="me" aria-label="내 티어">
-    <div class="stage"><p class="stage-tag" id="lab"></p><div id="crest"></div></div>
-    <div class="me-in">
-      <p class="me-name" id="now"></p>
-      <p class="big-n" id="score">0<small>점</small></p>
-      <div class="bar-xp"><i id="bar"></i></div>
-      <p class="line"><span id="next"></span><b><span id="cnt"></span> / 10</b></p>
-      <div class="nums"><div><small>레벨</small><span id="p1"></span></div><div><small>보스</small><span id="p2"></span></div><div><small id="nh"></small><span id="ph"></span></div><div><small id="nl"></small><span id="pl"></span></div><div><small>코인</small><span id="coin"></span></div><div><small>상급 코인</small><span id="coin2"></span></div></div>
-      <div id="need" aria-label="달성 조건" aria-live="polite"></div>
+<main class="pg" id="app">
+  <section class="scene" aria-label="내 티어">
+    <div class="sky">
+      <div><span class="cr" id="crest"></span><h1 class="big-t"><small id="now"></small><span id="score">0<small>점</small></span></h1><div class="board nxb" id="nxb"><div><p><b id="next"></b><b><span id="cnt"></span> / 10</b></p><div class="mt"><i id="bar"></i></div></div></div></div>
+      <div><button class="board" type="button" id="sum" aria-label="점수 내역"><span><small>레벨</small><b id="p1"></b></span><span><small>보스</small><b id="p2"></b></span></button><div class="board" id="need" aria-label="달성 조건" aria-live="polite"></div></div>
     </div>
-    <div class="me-x"><button class="btn" type="button" id="sh-link">링크 복사</button><button class="btn" type="button" id="sh-img">이미지 저장</button><button class="btn" type="button" id="sh-qr">QR</button><input class="inp" id="sh-url" readonly hidden aria-label="공유 링크"></div>
+    <div class="share"><p class="when" id="when"></p><button class="btn" type="button" id="sh-link" aria-label="링크 복사" title="링크 복사"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.500 4.500 0 0 0 6.500.500l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.300 1.300M14 10a4.500 4.500 0 0 0-6.500-.500l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.300-1.300"/></svg><span>링크</span></button><button class="btn" type="button" id="sh-img" aria-label="이미지 저장" title="이미지 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01"/></svg><span>이미지</span></button><button class="btn" type="button" id="sh-qr" aria-label="QR" title="QR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM20 14v2M14 20h2M20 20h-.01"/></svg><span>QR</span></button><input class="inp" id="sh-url" readonly hidden aria-label="공유 링크"></div>
+    <div class="stairs" id="tiers" role="group" aria-label="티어"></div>
   </section>
-  <section class="main" aria-label="티어 계획">
-    <div class="tr" id="tiers" role="group" aria-label="티어"></div>
-    <div class="tl"><div class="tabs" id="mode" role="group" aria-label="보기"><button class="tb" type="button" data-m="plan">계획</button><button class="tb" type="button" data-m="prog">진행</button></div><label for="lv" class="lb" id="lvl"></label><div class="lvs" id="lvs" role="group" aria-label="레벨"></div><select class="inp" id="lv" name="target-level"></select><label><span class="lb">목표 </span><select class="inp" id="wk" name="target-week" aria-label="목표 주차"></select></label></div>
+  <div class="tab-bar">
+    <div class="tabs" id="pane" role="group" aria-label="보기"><button class="tb" type="button" data-p="rows">보스</button><button class="tb" type="button" data-p="week">일정<i id="wn"></i></button><button class="tb" type="button" data-p="rw">보상</button></div>
+    <div class="ctl"><div class="seg" id="mode" role="group" aria-label="기록"><button type="button" data-m="plan">계획</button><button type="button" data-m="prog">진행</button></div><label for="lv" class="lb" id="lvl"></label><div class="lvs seg" id="lvs" role="group" aria-label="레벨"></div><select class="inp" id="lv" name="target-level"></select><label><span class="lb">목표 </span><select class="inp" id="wk" name="target-week" aria-label="목표 주차"></select></label></div>
+  </div>
+  <section class="deck" aria-label="티어 계획">
     <div id="rows"></div>
-    <div class="wks" id="wkbar" role="group" aria-label="주차"></div>
-    <div class="bt2"><section class="todo" id="todo" aria-label="이 주차 미션"></section><section class="rw" id="rw" aria-label="티어 보상"></section></div>
+    <div id="week" hidden><div class="wks" id="wkbar" role="group" aria-label="주차"></div><section class="card todo" id="todo" aria-label="이 주차 미션"></section></div>
+    <div id="rw" hidden></div>
   </section>
 </main>
 <dialog class="pop days" id="days" aria-labelledby="dl-title">
@@ -186,17 +187,17 @@ const GOALS=[
  {t:"챌린저",lv:"285",wk:9}
 ];
 // 티어 보상 (훈장, 심볼 페인팅, 가구는 뺌)
-const REWARD={
- "브론즈":["솔 에르다 3개","솔 에르다 조각 100개","3레벨 특수 스킬 반지 선택권","챌린저스 휘장로이드 교환권","챌린저스 월드의 도전자 훈장"],
- "실버":["솔 에르다 3개","솔 에르다 조각 100개","4레벨 특수 스킬 반지 선택권"],
- "골드":["솔 에르다 3개","솔 에르다 조각 100개","페어리 하트","챌린저스 월드의 도전자 칭호"],
- "플래티넘":["솔 에르다 5개","솔 에르다 조각 300개"],
- "에메랄드":["카르마 블랙 큐브 30개","레전드리 잠재 스크롤 100% (200제)","200레벨 달성의 비약 20개","직업 변경 세트 (챌섭 전용)"],
- "사파이어":["에디셔널 유니크 잠재 스크롤 100% (200제)","레전드리 잠재 스크롤 100% (200제)"],
- "다이아몬드":["카르마 화이트 에디셔널 큐브 30개","하트 업그레이드 모듈: 플라즈마"],
- "마스터":["카르마 블랙 큐브 30개","카르마 화이트 에디셔널 큐브 30개","메멘토 방어구 18성 강화권 (200제) 3개","250레벨 달성의 비약 1개","직업 변경 세트 (챌섭 전용)"],
- "그랜드마스터":["솔 야누스 스킬 강화권 (20레벨)"],
- "챌린저":["HEXA 스탯 메인 스탯 8레벨 강화권"]
+const REWARD={ // [그림, 이름, 개수나 조건, 게임 안 이름]
+ "브론즈":[['erda','솔 에르다',3],['frag','솔 에르다 조각',100],['g-ring3','특수 스킬 반지','3레벨','챌린저스 3레벨 특수 스킬 반지 선택권'],['g-roid','휘장로이드','','챌린저스 휘장로이드 교환권'],['g-medal','도전자 훈장','','챌린저스 월드의 도전자']],
+ "실버":[['erda','솔 에르다',3],['frag','솔 에르다 조각',100],['g-ring4','특수 스킬 반지','4레벨','챌린저스 4레벨 특수 스킬 반지 선택권']],
+ "골드":[['erda','솔 에르다',3],['frag','솔 에르다 조각',100],['g-fairy','페어리 하트',''],['g-title','도전자 칭호','','챌린저스 월드의 도전자']],
+ "플래티넘":[['erda','솔 에르다',5],['frag','솔 에르다 조각',300]],
+ "에메랄드":[['v-black','카르마 블큐',30,'카르마 블랙 큐브'],['g-pleg','레전 잠재 스크롤','200제','카르마 레전드리 잠재능력 부여 스크롤 100% (200제)'],['g-e200','200레벨 비약',20,'200레벨 달성의 비약'],['g-job','직업 변경 세트','챌섭','챌린저스 직업 변경 세트']],
+ "사파이어":[['g-puni','에디 유니크 스크롤','200제','카르마 에디셔널 유니크 잠재능력 부여 스크롤 100% (200제)'],['g-pleg','레전 잠재 스크롤','200제','카르마 레전드리 잠재능력 부여 스크롤 100% (200제)']],
+ "다이아몬드":[['v-addi','카르마 화에큐',30,'카르마 화이트 에디셔널 큐브'],['g-plasma','플라즈마 모듈','','하트 업그레이드 모듈: 플라즈마']],
+ "마스터":[['v-black','카르마 블큐',30,'카르마 블랙 큐브'],['v-addi','카르마 화에큐',30,'카르마 화이트 에디셔널 큐브'],['g-mem18','방어구 18성 강화권',3,'메멘토 방어구 스타포스 18성 강화권 (200제)'],['g-e250','250레벨 비약',1,'250레벨 달성의 비약'],['g-job','직업 변경 세트','챌섭','챌린저스 직업 변경 세트']],
+ "그랜드마스터":[['g-janus','솔 야누스 스킬 강화권','20레벨','솔 야누스 스킬 강화권 (20레벨)']],
+ "챌린저":[['g-hexa','HEXA 스탯 강화권','메인 8레벨','HEXA 스탯 메인 스탯 8레벨 강화권']]
 };
 const LOCAL=4; // 브론즈~플래티넘 보상은 챌린저스 월드에서만 수령
 
@@ -258,32 +259,41 @@ if(!st){st={done:{},cur:null,mode:'plan'};setGoal(2)}
 
 // 목록에서 보고 있는 티어와 주차 (저장하지 않음)
 let view=GOALS[st.goal].t,wkView=0;
-const word=d=>d==='익스트림'?'익<i>스</i>':`${d[0]}<i>${d.slice(1)}</i>`,CK='<i class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.5 5.5L20 7"/></svg></i>';
+const word=d=>d==='익스트림'?'익스<i>트림</i>':d;
 const AB={"플래티넘":"플래","에메랄드":"에메","사파이어":"사파","다이아몬드":"다이아","그랜드마스터":"그마"},tn=n=>AB[n]?`<span class="fu">${n}</span><span class="ab">${AB[n]}</span>`:n;
 // 티어 엠블럼: 게임 그림. 0번은 티어를 아직 못 땄을 때의 자물쇠
 const crest=i=>`<img src="img/tier${i+1}.webp" alt="" width="240" height="240" decoding="sync" draggable="false">`;
 // 얼굴을 누르면 난이도별 점수와 코인 (낮은 난이도 포함)
-function info(b,at){const on=diffRank(b,P()[b]);let p=0,c=0,u=0;
-  MS.tip(`<div id="info"><h3>${b}</h3><table><tr><th></th><th>점수</th><th>코인</th><th>상급</th></tr>${B[b].map(([d,a,k,s],i)=>(p+=a,c+=k,u+=s||0,`<tr class="${i===on?'got':''}"><td>${d}</td><td>${eok(p)}</td><td>${eok(c)}</td><td>${u||'-'}</td></tr>`)).join('')}</table></div>`,at)}
-// 티어 길과 왼쪽 판: 달성한 티어까지 불이 들어온다
+const HEAD='<tr><th></th><th>점수</th><th>코인</th><th>상급</th></tr>',row=(n,p,c,u,on)=>`<tr class="${on?'got':''}"><td>${n}</td><td>${eok(p)}</td><td>${eok(c)}</td><td>${u||'-'}</td></tr>`;
+const coinOf=(b,d,k)=>B[b].slice(0,diffRank(b,d)+1).reduce((u,x)=>u+(x[k]||0),0);
+function info(b,at){const on=diffRank(b,P()[b]);
+  MS.tip(`<div id="info"><h3>${b}</h3><table>${HEAD}${B[b].map(([d],i)=>row(d,bossPts(b,d),coinOf(b,d,2),coinOf(b,d,3),i===on)).join('')}</table></div>`,at)}
+// 점수 내역: 레벨, 상위 보스, 하위 보스
+function sums(at){const pk=P(),i=lvIndex(L()),part=(t,list)=>{const on=list.filter(b=>pk[b]),f=g=>on.reduce((s,b)=>s+g(b,pk[b]),0);return row(`${t} ${on.length}종`,f(bossPts),f((b,d)=>coinOf(b,d,2)),f((b,d)=>coinOf(b,d,3)))},[c1,c2]=coins();
+  MS.tip(`<div id="sums"><h3>점수 내역</h3><table>${HEAD}${row('레벨 '+(L()||'260 전').replace('경험치 ',''),levelPts(L()),i<0?0:LVC[i].k,0)}${part('상위',HIGH)}${part('하위',LOW)}${row('합계',total(),c1,c2,1)}</table></div>`,at);
+  if(innerWidth>1000){const t=$('ms-tip').style,r=at.getBoundingClientRect();t.left=r.left+'px';t.top=r.bottom+8+'px'}}
+// 티어 계단: 달성한 티어까지 불이 들어오고, 발밑 길은 레벨 점수(--a) 다음에 보스 점수(--b)가 이어서 찬다
 function renderTiers(){
-  const pts=total(),tier=tierOf(pts,P()),reach=tier?TIERS.findIndex(x=>x[0]===tier):-1,nx=TIERS[reach+1],from=reach<0?0:TIERS[reach][1];
+  const pts=total(),tier=tierOf(pts,P()),reach=tier?TIERS.findIndex(x=>x[0]===tier):-1,nx=TIERS[reach+1],from=reach<0?0:TIERS[reach][1],lv=levelPts(L());
   $('tiers').innerHTML=TIERS.map(([n,need,h],i)=>{
-    const g=GOALS.findIndex(x=>x.t===n),goal=g===st.goal;
-    return `<button type="button" data-t="${n}"${g>=0?` data-i="${g}"`:''} class="tier${goal?' goal':''}${i<=reach?' got':''}" aria-pressed="${n===view}" title="${n} ${eok(need)}점${h?' 힐데 '+h:''}">${crest(i)}<b>${tn(n)}</b>${goal?'<em>목표</em>':''}<small>${eok(need)}</small></button>`}).join('');
+    const g=GOALS.findIndex(x=>x.t===n),goal=g===st.goal,lo=i?TIERS[i-1][1]:0,pct=v=>Math.round(Math.max(0,Math.min(1,(v-lo)/(need-lo)))*1000)/10;
+    return `<button type="button" data-t="${n}"${g>=0?` data-i="${g}"`:''} class="tier${goal?' goal':''}${i<=reach?' got':''}${i===reach?' now':''}" aria-pressed="${n===view}" title="${n} ${eok(need)}점${h?' 힐데 '+h:''}" style="--q:${((i/9)**2.4).toFixed(3)}">${goal?'<em>목표</em>':i===reach?'<em>지금</em>':''}${crest(i)}<b>${tn(n)}</b><small>${eok(need)}</small><i class="ga" style="--a:${pct(lv)};--b:${pct(pts)}"></i></button>`}).join('');
   $('bar').style.width=(nx?Math.min(96,Math.max(0,(pts-from)/(nx[1]-from)*100)):100)+'%';
   $('crest').innerHTML=crest(reach);
-  $('cnt').textContent=reach+1;
+  $('cnt').textContent=reach+1;$('nxb').classList.toggle('top',!nx);
   $('next').textContent=nx?`${nx[0]}까지 ${pts<nx[1]?eok(nx[1]-pts)+'점':'힐데 '+nx[2]}`:'';
   // 새로 달성한 티어의 문양만 떨어지며 켜진다
   if(prevReach!==null&&reach>prevReach)MS.stampIn([$('crest').firstChild,...TIERS.slice(prevReach+1,reach+1).map((t,j)=>$('tiers').children[prevReach+1+j].querySelector('img'))]);
   prevReach=reach;
 }
 let prevReach=null;
+// 보상: 티어마다 한 열
 function renderReward(){
-  const i=TIERS.findIndex(x=>x[0]===view),h=TIERS[i][2];
-  $('rw').innerHTML=`<div>${crest(i)}<b>${view} 보상</b>${i<LOCAL?'<span>챌섭에서만 수령</span>':h?`<span>힐데 ${h}</span>`:''}</div><ul class="scroll">${REWARD[view].map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  $('rw').innerHTML=TIERS.map(([n,,h],i)=>`<section class="gf${n===view?' on':''}" data-t="${n}"><h2>${tn(n)}<small>${i<LOCAL?'챌섭에서만<span class="fu"> 수령</span>':h?'힐데 '+word(h):eok(TIERS[i][1])+'점'}</small></h2><ul>${REWARD[n].map(([g,x,c,f])=>`<li title="${f||x}">${UI.dot(g)}<span>${x}${c?` <b>${c>0?c+'개':c}</b>`:''}</span></li>`).join('')}</ul></section>`).join('')
+    +`<div class="card coins"><p>${UI.dot('g-coin')}<small>챌린저스 코인</small><b id="coin"></b></p><p>${UI.dot('g-coin2')}<small>상급 챌린저스 코인</small><b id="coin2"></b></p></div>`;
 }
+let pane='rows';
+function renderPane(p=pane){pane=p;for(const b of $('pane').children){const on=b.dataset.p===p;b.setAttribute('aria-pressed',on);$(b.dataset.p).hidden=!on}}
 function renderOpts(){
   const lv=L();
   $('lv').innerHTML=(prog()?`<option value=""${lv?'':' selected'}>260 전</option>`:'')+LVC.map(x=>`<option${x.n===lv?' selected':''}>${x.n}</option>`).join('');
@@ -296,12 +306,11 @@ function renderOpts(){
 function reqHilde(){return TIERS.find(x=>x[0]===GOALS[st.goal].t)[2]}
 function rowHTML(b){
   const d=P()[b],pl=prog()&&st.pick[b],x=d||pl;
-  return `<div class="bc${d?' on':''}${pl?' pk':''}" data-b="${b}"${x?` data-on="${x}"`:''}><button class="fc" type="button" aria-label="${b} 점수">${UI.pic(b)}</button>${b==="힐데"&&reqHilde()?'<em class="rq">필수</em>':''}${prog()&&d?CK:''}<div class="cp"><b class="nm" title="${b}">${UI.nick(b)}</b><span class="am">${eok(bossPts(b,x||B[b][0][0]))}</span></div><div class="ds" role="group" aria-label="${b} 난이도">${B[b].map(([x])=>`<button type="button" class="dv${pl===x&&d!==x?' plan':''}" data-d="${x}" aria-label="${x}" aria-pressed="${d===x}" title="${x} +${eok(bossPts(b,x))}점">${word(x)}</button>`).join('')}</div></div>`;
+  return `<div class="bc${d?' on':''}${pl?' pk':''}" data-b="${b}"${x?` data-on="${x}"`:''}><button class="fc" type="button" aria-label="${b} 점수">${UI.art(b)}${prog()&&d?UI.CK:''}</button><b class="nm" title="${b}">${UI.nick(b)}</b>${b==="힐데"&&reqHilde()?'<em class="rq">필수</em>':''}<div class="ds" role="group" aria-label="${b} 난이도">${B[b].map(([x])=>`<button type="button" class="dv${pl===x&&d!==x?' plan':''}" data-d="${x}" aria-label="${x} ${eok(bossPts(b,x))}점" aria-pressed="${d===x}" title="${x} +${eok(bossPts(b,x))}점"><b>${word(x)}</b><span>${eok(bossPts(b,x))}</span></button>`).join('')}</div></div>`;
 }
 function renderRows(){
-  const pk=P();MS.tip();
-  $('rows').innerHTML=`<div class="up">${HIGH.map(rowHTML).join('')}</div><div class="lo">${LOW.map(rowHTML).join('')}</div>`;
-  for(const [g,list,t] of [['h',HIGH,'상위'],['l',LOW,'하위']]){const on=list.filter(b=>pk[b]);$('n'+g).textContent=`${t} ${on.length}개`;MS.count($('p'+g),on.reduce((s,b)=>s+bossPts(b,pk[b]),0),v=>eok(Math.round(v))+'점')}
+  MS.tip();
+  $('rows').innerHTML=HIGH.map(rowHTML).join('')+`<div class="four">${LOW.slice(0,4).map(rowHTML).join('')}</div>`+LOW.slice(4).map(rowHTML).join('');
 }
 let shown=0,raf=0;
 function tween(to){
@@ -315,23 +324,23 @@ function tween(to){
 function renderBoard(){
   const pts=total(),tier=tierOf(pts,P()),g=GOALS[st.goal],gt=TIERS.find(x=>x[0]===g.t);
   $('score').dataset.v=pts;tween(pts);
-  $('lab').textContent=prog()?'지금':'계획';$('now').textContent=tier||'티어 없음';
+  $('now').textContent=tier||'티어 없음';
   $('p1').textContent=eok(levelPts(L()))+'점';$('p2').textContent=eok(bossSum(P()))+'점';
   const h=gt[2],hOk=!h||(P()["힐데"]&&diffRank("힐데",P()["힐데"])>=diffRank("힐데",h));
   const lack=gt[1]-pts;
-  $('need').innerHTML=`<p class="${lack<=0?'ok':'no'}"><span>${eok(gt[1])}점${lack<=0?' 달성':''}</span><b>${lack<=0?`+${eok(-lack)}`:`${eok(lack)}점 부족`}</b></p>`
-   +(h?`<p class="${hOk?'ok':'no'}"><span>힐데 ${h} 솔플</span></p>`:'')
+  $('need').innerHTML=`<div class="${lack<=0?'ok':'no'}">${crest(TIERS.indexOf(gt))}<small>${eok(gt[1])}점${lack<=0?' 달성':''}</small><b>${lack<=0?`+${eok(-lack)}`:`${eok(lack)}점 부족`}</b></div>`
+   +(h?`<div class="${hOk?'ok':'no'}"><span class="pc">${UI.pic("힐데")}${hOk?UI.CK:''}</span><small>힐데 솔플</small><b>${h}</b></div>`:'')
    +(prog()?progLines(pts,gt[1]):'');
+  renderTiers();renderReward();
   const [c1,c2]=coins();$('coin').dataset.v=c1;$('coin2').dataset.v=c2;
   MS.count($('coin'),c1,v=>eok(Math.round(v))+'개');MS.count($('coin2'),c2,v=>eok(Math.round(v))+'개');
-  renderTiers();renderReward();
 }
 
 // 주차별 일정: 레벨은 1주차 260에서 목표 주차 목표 레벨까지 고르게, 보스는 쉬운 순서로 목표 주차까지 나눔
 function plan(){
   const g=GOALS[st.goal],T=st.wk,h=reqHilde();
   const W=Array.from({length:WEEKS+1},()=>[]);
-  const add=(k,cls,txt,b)=>{if(k>=1&&k<=WEEKS)W[k].push([cls,txt,b])};
+  const add=(k,cls,txt,b,pt)=>{if(k>=1&&k<=WEEKS)W[k].push([cls,txt,b,pt])};
   // 공지 날짜
   add(1,'f','시즌 시작 (12/17 점검 후)');
   add(6,'f','1차 사전 리프 시작 (1/21 점검 후 ~ 2/17)');
@@ -349,10 +358,10 @@ function plan(){
   // 진행 모드: 깬 보스는 ✓, 지난 주에 못 깬 보스는 이번 주로 밀림
   const lowDone=low.filter(b=>diffRank(b,st.done[b])>=diffRank(b,st.pick[b])).length;
   if(low.length){let k=Math.min(2,T);const ok=prog()&&lowDone===low.length,late=prog()&&!ok&&k<now;if(late)k=now;
-    add(k,ok?'ok':'',`검은 마법사 이전 보스 1인 격파 ${prog()?lowDone+'/':''}${low.length}종 (${eok(low.reduce((t,b)=>t+bossPts(b,st.pick[b]),0))}점)${late?'<span class="tag late">밀림</span>':''}`,'자쿰')}
+    add(k,ok?'ok':'',`검은 마법사 이전 보스 1인 격파 ${prog()?lowDone+'/':''}${low.length}종 (${eok(low.reduce((t,b)=>t+bossPts(b,st.pick[b]),0))}점)${late?'<span class="tag late">밀림</span>':''}`,'자쿰',low.reduce((t,b)=>t+bossPts(b,st.pick[b]),0))}
   schedule().filter(x=>!x.low).forEach(({k,b,d,inc,req})=>{
     const ok=prog()&&diffRank(b,st.done[b])>=diffRank(b,d),late=prog()&&!ok&&k<now;if(late)k=Math.min(WEEKS,now);
-    add(k,ok?'ok':req?'k':'',(req?`힐데 ${d} 1인 격파<span class="tag">${HL[d]}</span>`:`${b} ${d} 1인 격파 (+${eok(inc)}점)${b==='검은 마법사'?'<span class="tag">월간 보스</span>':''}`)+(late?'<span class="tag late">밀림</span>':''),b);
+    add(k,ok?'ok':req?'k':'',(req?`힐데 ${d} 1인 격파<span class="tag">${HL[d]}</span>`:`${b} ${d} 1인 격파 (+${eok(inc)}점)${b==='검은 마법사'?'<span class="tag">월간 보스</span>':''}`)+(late?'<span class="tag late">밀림</span>':''),b,inc);
   });
   add(T,'k',`${g.t} 달성 (${eok(TIERS.find(x=>x[0]===g.t)[1])}점)`);
   // 매주
@@ -362,13 +371,18 @@ function plan(){
   }
   if(st.goal<2&&T<WEEKS)add(T+1,'','추천: 그랜드마스터부터 서플라이 몬스터 포인트 38 → 200');
   if(!wkView)wkView=now>=1&&now<=WEEKS?now:1;
-  $('wkbar').innerHTML=W.slice(1).map((it,i)=>{const k=i+1;return `<button type="button" data-k="${k}" class="wk${k===T?' goal':''}${it.length?'':' none'}${k<now?' past':k===now?' cur':''}" aria-pressed="${k===wkView}"><span class="wf">${it.filter(x=>x[2]&&x[2]!=='자쿰').slice(0,3).map(x=>UI.pic(x[2]).replace(/^<(\w+)/,`<$1${prog()&&x[0]!=='ok'?' class="un"':''}`)).join('')}</span><b>${k}주차</b>${k===now?'이번 주':(k===T?'<span class="gl">목표 </span>':'')+md(wkStart(k))}</button>`}).join('');
+  // 주마다 잡을 보스 그림(넷까지), 아래는 그 주까지 계획대로 했을 때의 티어와 점수. 하위 보스 묶음은 듄켈 그림 하나로 둔다
+  const EVT={6:'1차 리프',10:'2차 리프',13:'마감'},tile=x=>`<span class="wt${prog()&&x[0]!=='ok'?' un':''}">${UI.art(x[2]==='자쿰'?'듄켈':x[2])}<i>${x[2]==='자쿰'?`<span class="fu">${low.length}종 </span>`:''}${eok(x[3])}</i>${x[0]==='ok'?UI.CK:''}</span>`,wide=[];
+  $('wkbar').innerHTML=W.slice(1).map((it,i)=>{const k=i+1,bs=it.filter(x=>x[2]),pk={},e=expected(k);schedule().filter(x=>x.k<=k).forEach(x=>{if(!pk[x.b]||diffRank(x.b,x.d)>diffRank(x.b,pk[x.b]))pk[x.b]=x.d});wide.push(bs.length>2?2.5:bs.length?1.5:k<=T?1:.7);
+    return `<button type="button" data-k="${k}" class="wk${k===T?' goal':''}${bs.length||k<=T?'':' none'}${k<now?' past':k===now?' cur':''}" aria-pressed="${k===wkView}"><span class="wh"><b>${k}주차</b>${k===now?'이번 주':(k===T?'<span class="gl">목표 </span>':'')+md(wkStart(k))}</span><span class="wf${bs.length>2?' two':''}">${bs.slice(0,4).map(tile).join('')}${bs.length>4?`<i class="mr">+${bs.length-4}</i>`:''}${EVT[k]&&!bs.length?`<i class="ev">${EVT[k]}</i>`:''}</span>${k<=T?`<span class="we">${crest(TIERS.findIndex(x=>x[0]===tierOf(e,pk)))}${eok(e)}</span>`:''}</button>`}).join('');
+  $('wkbar').style.setProperty('--w',wide.map(w=>`minmax(54px,${w}fr)`).join(' '));
+  $('wn').textContent=now>=1&&now<=WEEKS?now+'주차':'';
   planW=W;
   const it=W[wkView];
   $('todo').innerHTML=`<div><h2>${wkView}주차 미션<small>${wkLabel(wkView)}</small></h2><button class="btn" type="button" data-days>할 일 체크</button></div><ul class="scroll">${it.length?it.map(todoHTML).join(''):'<li><p class="mut">없음</p></li>'}</ul>`;
 }
 // 끝의 괄호(점수·날짜·조건)는 오른쪽에 따로 쓴다. 원래 글은 체크 저장 이름이라 바꾸지 않는다
-const todoHTML=([c,t,b])=>{const m=t.match(/^(.*?) \(([^()]*)\)((?:<span.*)?)$/);return `<li class="${c}">${b?UI.pic(b).replace('<span','<span class="ph1"'):''}<p>${m?m[1]+m[3]:t}</p>${m?`<span>${m[2]}</span>`:''}</li>`};
+const todoHTML=([c,t,b])=>{const m=t.match(/^(.*?) \(([^()]*)\)((?:<span.*)?)$/);return `<li class="${c==='k'?'key':c}">${b?UI.pic(b).replace('<span','<span class="ph1"'):''}<p>${m?m[1]+m[3]:t}</p>${m?`<span>${m[2]}</span>`:''}</li>`};
 const nowWeek=()=>Math.floor((Date.now()-W0)/(7*864e5))+1;
 // 보스를 언제 잡을지: 하위 보스는 2주차, 상위 보스는 추천 순서대로 2주차~목표 주차에 나눔, 조건 힐데는 목표 주차
 function schedule(){
@@ -391,8 +405,8 @@ function expected(w){
 }
 function progLines(pts,need){
   const now=Math.min(WEEKS,Math.max(1,nowWeek())),exp=expected(now),diff=pts-exp,left=Math.max(1,st.wk-now+1),per=Math.max(0,Math.ceil((need-pts)/left));
-  return `<p class="${diff>=0?'ok':'no late'}"><span>${now}주차 예정 ${eok(exp)}점</span><b>${diff>=0?`${eok(diff)}점 앞섬`:`${eok(-diff)}점 밀림`}</b></p>`
-   +`<div class="kv"><span>${st.wk}주차까지</span><b>${now>st.wk?'기한 지남':`주당 ${eok(per)}점`}</b></div>`;
+  return `<div class="${diff>=0?'ok':'no late'}"><small>${now}주차 예정 ${eok(exp)}점</small><b>${diff>=0?`${eok(diff)}점 앞섬`:`${eok(-diff)}점 밀림`}</b></div>`
+   +`<div class="kv"><small>${st.wk}주차까지</small><b>${now>st.wk?'기한 지남':`주당 ${eok(per)}점`}</b></div>`;
 }
 function renderWhen(){
   const d=Math.floor((Date.now()-W0)/864e5);
@@ -404,12 +418,14 @@ function all(){renderOpts();renderRows();renderBoard();plan();save()}
 
 $('tiers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   view=b.dataset.t;
-  if(b.dataset.i!==undefined&&+b.dataset.i!==st.goal){setGoal(+b.dataset.i);wkView=st.wk;all();reveal('wkbar','[aria-pressed=true]')}else{renderTiers();renderReward()}
+  if(b.dataset.i!==undefined&&+b.dataset.i!==st.goal){setGoal(+b.dataset.i);wkView=st.wk;all();reveal('wkbar','[aria-pressed=true]')}else{renderPane('rw');renderBoard()}
   $('tiers').querySelector(`[data-t="${view}"]`).focus()});
 const setLv=l=>{if(prog()){st.cur=l||null;all();return}st.lv=l;st.pick=recommend(GOALS[st.goal].t,l);all()};
 $('lv').addEventListener('change',e=>setLv(e.target.value));
 $('lvs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLv(b.dataset.l);$('lvs').querySelector(`[data-l="${b.dataset.l}"]`).focus()});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===st.mode)return;st.mode=b.dataset.m;all();MS.toast(prog()?'진행 기록':'계획')});
+$('pane').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MS.tip();renderPane(b.dataset.p);if(pane==='week')reveal('wkbar','[aria-pressed=true]')});
+$('sum').addEventListener('click',()=>MS.tipOn===$('sum')?MS.tip():sums($('sum')));
 $('wk').addEventListener('change',e=>{st.wk=wkView=+e.target.value;all();reveal('wkbar','[aria-pressed=true]')});
 $('wkbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wkView=+b.dataset.k;plan();openDays(wkView)});
 $('todo').addEventListener('click',e=>{if(e.target.closest('[data-days]'))openDays(wkView)});
@@ -482,7 +498,7 @@ function renderDays(){
   // 순서가 중요한 긴 목록(1주차 1일차)은 한 줄로 위에서 아래로
   $('dl-list').classList.toggle('seq',it.length>24);
   $('dl-list').innerHTML=it.map(([g,t,n],i)=>{const id='c'+i,on=!!checks[ck(k,dlgDay,t)];
-    return `<li class="g-${g}${on?' on':''}"><label><input type="checkbox" id="${id}" ${on?'checked':''} data-t="${esc(t)}"><span class="k">${g}</span><span class="tx">${esc(t)}</span>${n?`<span class="nb">${esc(n)}</span>`:''}</label></li>`}).join('');
+    return `<li class="g-${g}${on?' on':''}"><label><input type="checkbox" id="${id}" ${on?'checked':''} data-t="${esc(t)}"><span class="kd">${g}</span><span class="tx">${esc(t)}</span>${n?`<span class="nb">${esc(n)}</span>`:''}</label></li>`}).join('');
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function openDays(k){
@@ -517,33 +533,39 @@ $('sh-link').addEventListener('click',async()=>{
 });
 $('sh-img').addEventListener('click',async()=>{
   // 지금 보고 있는 쪽(계획 또는 진행)을 담는다
-  const pk=P(),pts=total(),tier=tierOf(pts,pk),reach=TIERS.findIndex(x=>x[0]===tier),g=GOALS[st.goal],need=TIERS.find(x=>x[0]===g.t)[1],[c1,c2]=coins();
+  const pk=P(),pts=total(),tier=tierOf(pts,pk),reach=TIERS.findIndex(x=>x[0]===tier),g=GOALS[st.goal],[c1,c2]=coins();
   const low=LOW.filter(b=>pk[b]),rows=HIGH.filter(b=>pk[b]).map(b=>[`${b} ${pk[b]}`,bossPts(b,pk[b])]);
   if(low.length)rows.push([`검은 마법사 이전 보스 ${low.length}종`,low.reduce((t,b)=>t+bossPts(b,pk[b]),0)]);
   rows.unshift([`레벨 ${L()||'260 전'}`,levelPts(L())]);
-  const INK='#f4f6f8',MUT='#aab2bf',GOLD='#ffb347',LINE='#3a414c';
-  const title=`챌린저스 시즌5 ${prog()?'진행':'계획'}`,name=tier||'티어 없음';
-  try{await Promise.all([document.fonts.load('700 44px Maplestory',title+name+eok(pts)+'점'),document.fonts.load('30px Maplestory',rows.map(r=>r[0]).join('')+'주차목표챌린저스코인상급개점')])}catch(e){}
-  const [cv,x]=MS.canvas(630+rows.length*56);
-  x.fillStyle='#17191d';x.fillRect(0,0,cv.width,cv.height);
-  const f=(px,d)=>{x.font=`${d?'700 ':''}${px}px Maplestory,"Malgun Gothic",sans-serif`};
-  const line=(l,v,y,lc,vc)=>{x.fillStyle=lc;x.fillText(l,72,y);x.textAlign='right';x.fillStyle=vc;x.fillText(v,1008,y);x.textAlign='left'};
-  // 티어 문양: 못 간 티어는 흐리게
-  const art=await Promise.all(TIERS.map((_,i)=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=`img/tier${i+1}.webp`})));
-  f(44,1);x.fillStyle=INK;x.fillText(title,72,112);
-  x.textAlign='right';f(28);x.fillStyle=MUT;x.fillText(`${st.wk}주차 목표 (${wkLabel(st.wk)})`,1008,110);
-  f(54,1);x.fillStyle=INK;x.fillText(name,1008,248);x.textAlign='left';
-  f(120,1);x.fillStyle=GOLD;const tt=eok(pts);x.fillText(tt,72,250);const tw=x.measureText(tt).width;f(54,1);x.fillText('점',84+tw,250);
-  art.forEach((m,i)=>{if(!m)return;x.globalAlpha=i<=reach?1:.22;x.drawImage(m,68+i*95,284,90,90);x.globalAlpha=1});
-  f(30);line(`${reach+1} / 10`,`목표 ${g.t} ${eok(need)}점`,424,INK,MUT);
-  x.fillStyle=LINE;x.fillRect(72,450,936,2);
-  rows.forEach(([n,v],i)=>line(n,eok(v)+'점',506+i*56,INK,INK));
-  const y=506+rows.length*56;x.fillStyle=LINE;x.fillRect(72,y-24,936,2);
-  line('챌린저스 코인',eok(c1)+'개',y+30,MUT,INK);line('상급 챌린저스 코인',eok(c2)+'개',y+80,MUT,INK);
+  const INK='#10294a',MUT='#3c5878',LINE='#a9d0ec',NAVY='#10294a',DIM='#31506e',SKY=430,lv=levelPts(L());
+  const title=`챌린저스 시즌5 ${prog()?'진행':'계획'}`,name=tier||'티어 없음',when=`${st.wk}주차 목표 (${wkLabel(st.wk)})`;
+  try{await Promise.all([document.fonts.load('700 44px Maplestory',title+name+when+eok(pts)+'점'),document.fonts.load('30px Maplestory',rows.map(r=>r[0]).join('')+'챌린저스코인상급개점')])}catch(e){}
+  const pic=u=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u}),[bg,now,...art]=await Promise.all(['img/bg/stairs.webp',`img/tier${reach+1}.webp`,...TIERS.map((_,i)=>`img/tier${i+1}.webp`)].map(pic));
+  const [cv,x]=MS.canvas(SKY+190+rows.length*56);
+  const f=(px,d)=>{x.font=`${d?'700 ':''}${px}px Maplestory,"Malgun Gothic",sans-serif`},box=(l,t,w,h,r,c)=>{x.fillStyle=c;x.beginPath();x.roundRect(l,t,w,h,r);x.fill()};
+  const put=(t,l,y,c,al='left')=>{x.textAlign=al;x.fillStyle=c;x.fillText(t,l,y);x.textAlign='left'},halo=(t,l,y)=>{x.lineJoin='round';x.lineWidth=14;x.strokeStyle='#fff';x.strokeText(t,l,y);put(t,l,y,INK)};
+  x.fillStyle='#e3f3ff';x.fillRect(0,0,1080,cv.height);
+  // 위: 오디움 계단 앞에 지금 티어와 점수, 티어 기둥 열 개 (못 간 티어는 흐리게)
+  x.save();x.beginPath();x.rect(0,0,1080,SKY);x.clip();x.fillStyle='#8fd3ff';x.fillRect(0,0,1080,SKY);if(bg)x.drawImage(bg,-90,-14,1260,559);x.restore();
+  box(36,30,128,128,24,NAVY);if(now)x.drawImage(now,44,38,112,112);
+  f(34,1);halo(name,184,64);f(98,1);halo(eok(pts),182,154);const tw=x.measureText(eok(pts)).width;f(44,1);halo('점',188+tw,154);
+  f(25,1);const pw=Math.max(x.measureText(title).width,x.measureText(when).width)+44;box(1044-pw,30,pw,86,18,'#fff');put(title,1022,66,INK,'right');put(when,1022,100,MUT,'right');
+  TIERS.forEach(([n,q],i)=>{const h=132+100*(i/9)**2.4,l=36+i*101,t=SKY-h,s=Math.min(88,h-80),lo=i?TIERS[i-1][1]:0,p=v=>Math.max(0,Math.min(1,(v-lo)/(q-lo)))*101;
+    if(n===g.t)box(l-4,t-4,103,h,[20,20,0,0],'#0b5fc2');box(l,t,95,h,[16,16,0,0],i<=reach?NAVY:DIM);
+    if(art[i]){x.globalAlpha=i<=reach?1:.4;x.drawImage(art[i],l+47.5-s/2,t+(h-62-s)/2,s,s);x.globalAlpha=1}
+    f(21,1);put(AB[n]||n,l+47.5,SKY-42,'#fff','center');f(17);put(eok(q),l+47.5,SKY-21,'#fff','center');
+    x.fillStyle='#0b1f38';x.fillRect(l-3,SKY-14,101,14);x.fillStyle='#ffc83d';x.fillRect(l-3,SKY-12,p(pts),12);x.fillStyle='#5fc21f';x.fillRect(l-3,SKY-12,p(lv),12)});
+  // 아래: 레벨과 보스 점수
+  const line=(l,v,y,lc,vc)=>{put(l,66,y,lc);put(v,1014,y,vc,'right')},y=SKY+66+rows.length*56;
+  box(36,SKY+20,1008,rows.length*56+146,24,LINE);box(39,SKY+23,1002,rows.length*56+140,21,'#fff');f(30);
+  rows.forEach(([n,v],i)=>line(n,eok(v)+'점',SKY+66+i*56,INK,INK));
+  x.fillStyle=LINE;x.fillRect(66,y-30,948,2);
+  line('챌린저스 코인',eok(c1)+'개',y+18,MUT,INK);line('상급 챌린저스 코인',eok(c2)+'개',y+68,MUT,INK);
   msg(await MS.saveImage(cv,prog()?'챌린저스진행.png':'챌린저스계획.png')==='shared'?'공유됨':'이미지 저장됨');
 });
+let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth===ww)return;ww=innerWidth;reveal('tiers','.goal');reveal('wkbar','[aria-pressed=true]')});
 if(viewOnly)MS.sharedBar($('sharedbar'),{onKeep(){viewOnly=false;save()}});
-renderWhen();all();reveal('tiers','.goal');reveal('wkbar','[aria-pressed=true]');
+renderPane();renderWhen();all();reveal('tiers','.goal');reveal('wkbar','[aria-pressed=true]');
 }
 </script>
 </body>

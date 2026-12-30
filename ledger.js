@@ -13,6 +13,8 @@ const KEY='boss-ledger-v1',DONE='boss-done-v1',PARTY='party-v1',VIEW='ledger-vie
 let MAX=12; // 결산에 넣는 캐릭터 수
 const TYPES=['고정','조율','용병','구인'],WEEK='목금토일월화수',DAYS='일월화수목금토',DAY=864e5,KST=9*36e5;
 const eok=v=>(v/1e8).toLocaleString('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});
+// 카드에 쓰는 금액: 1억부터 3.20억, 그 아래는 8,960만
+const won=v=>v>=1e8?eok(v)+'억':v>0?Math.floor(v/1e4).toLocaleString('ko-KR')+'만':'0';
 const uid=()=>Math.random().toString(36).slice(2,9);
 const arr=a=>Array.isArray(a)?a:[],obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{},str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},write=(k,v)=>{try{const s=JSON.stringify(v);if(localStorage.getItem(k)!==s)localStorage.setItem(k,s)}catch(e){MS.toast('저장 실패',true)}};
@@ -125,5 +127,5 @@ const left=(w=weekOf(today()))=>Math.floor((ms(w)+7*DAY-KST-Date.now())/6e4);
 
 function open(){const party=cleanParty(read(PARTY)),D=cleanDone(read(DONE));roll(D);const auto=merge(D,party);return {st:load(),D,party,auto}}
 
-window.LG={ALLP,WPM,CAP,get MAX(){return MAX},set MAX(v){MAX=v},KEY,DONE,PARTY,VIEW,CAL,TYPES,WEEK,DAYS,DAY,KST,COLORN,SEAT,eok,uid,arr,obj,str,read,write,iso,ms,plus,today,weekOf,wIdx,md,packPick,known,clean,load,cleanDone,has,put,roll,merge,cleanParty,head,val,weekly,planItems,add,planSum,sell,levels,bind,open,week,flip,faces,left};
+window.LG={ALLP,WPM,CAP,get MAX(){return MAX},set MAX(v){MAX=v},KEY,DONE,PARTY,VIEW,CAL,TYPES,WEEK,DAYS,DAY,KST,COLORN,SEAT,eok,won,uid,arr,obj,str,read,write,iso,ms,plus,today,weekOf,wIdx,md,packPick,known,clean,load,cleanDone,has,put,roll,merge,cleanParty,head,val,weekly,planItems,add,planSum,sell,levels,bind,open,week,flip,faces,left};
 })();

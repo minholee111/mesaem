@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
 <title>비밀금고 · 메샘</title>
-<meta name="theme-color" content="#0e1013">
+<meta name="theme-color" content="#0b5fc2">
 <meta name="description" content="메이플스토리 골드리치의 비밀금고 회차별 마지막 당첨 번호로 구간을 계산하고 번호 15개를 뽑습니다.">
 <link rel="preload" href="font/MapleBold.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="ui.css">
@@ -15,84 +15,136 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="메샘">
 <style>
-:root{--h:42px;--nz:clamp(26px,2.3vw,40px)}
-.me .stage{height:auto;background-size:cover;background-position:78% 100%;padding:14px var(--mi) 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:center;white-space:nowrap}
-.me .stage::before{content:"";position:absolute;inset:0;background:#100a1980}.stage>*{position:relative}
-.vlt{width:clamp(112px,8.6vw,160px);margin-left:-6px}.vlt>img:first-child{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 6px #0008)}.vlt>.dot{position:absolute;left:44%;top:52.7%;width:31%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%)}.vlt.dia>.dot{left:56%}
-#rd{display:block;font-size:calc(var(--fb)*1.3);line-height:1.1}#rd small{font-size:max(15px,.45em);font-weight:400;color:#d4d9e1;margin-left:2px}#rd small+small{margin-left:8px}
-.dl small{display:block;font-size:var(--f);font-weight:400;color:#d4d9e1;margin-top:6px}.dl b{font-size:calc(var(--fs) + 4px);line-height:1.2;color:#ffb347;letter-spacing:-.04em}
-.pz{display:flex;align-items:center;gap:12px;font-size:var(--fh);line-height:1.25;--ds:44px;min-height:46px}
-.me-in{gap:clamp(8px,1.8vh,18px)}
-.bd2 small,.kv3 small,.io2 small{display:block;font-weight:400;font-size:var(--f);color:var(--mut)}
-#band{font-size:calc(var(--fb)*1.12);line-height:1.15;color:var(--hot-t);white-space:nowrap;letter-spacing:-.03em}#band i{font-style:normal;color:var(--mut);font-size:.7em;margin:0 2px}
-.kv3{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:8px;white-space:nowrap}.kv3 b{font-size:var(--fs);line-height:1.25}
-.io2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.io2 .inp{border:0;background:var(--track);height:var(--h);font-size:var(--fh);font-weight:700}[data-theme=light] .io2 .inp{background:var(--pill)}#cutbox{grid-column:1/-1}
-/* 지난 당첨 번호: 1,000 단위로 센 막대, 예상 구간은 주황 */
-#hs{flex:1 1 0;min-height:0;display:flex;flex-direction:column}#hs small{flex:none;display:block;font-weight:400;font-size:var(--f);color:var(--mut)}
-.hb{flex:1;min-height:0;max-height:230px;display:flex;align-items:flex-end;gap:1px;border-bottom:2px solid var(--slot-e);margin-top:4px}.hb i{flex:1;height:calc(var(--v)*100%);background:var(--bar);border-radius:2px 2px 0 0}.hb i.on{background:var(--hot)}
-.hx{flex:none;position:relative;height:22px;font-size:15px;font-weight:400;color:var(--mut)}.hx span{position:absolute;transform:translateX(-50%)}
-.pl2{display:grid;gap:clamp(4px,1vh,10px);padding-top:6px;overflow:auto;scrollbar-width:thin}.pl2 p{display:flex;align-items:center;gap:10px;--ds:28px;font-size:var(--f);line-height:1.2}
-#draw{margin-top:auto;height:52px;font-size:calc(var(--fh) + 1px);width:100%;flex:none}
-.hd{display:flex;align-items:center;gap:14px;flex:none;height:52px}.hd .sp{flex:1}.hd .btn{height:40px;font-size:16px}
-.sg{display:flex;background:var(--track);border-radius:var(--r1)}[data-theme=light] .sg{background:var(--card)}.sg button{height:40px;padding:0 16px;color:var(--mut);font-size:16px;font-weight:700;border-radius:var(--r1);white-space:nowrap}.sg [aria-pressed=true]{background:var(--hot);color:var(--on-hot)}
-/* 뽑은 번호 */
-.ng{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:var(--gp);flex:1.05 1 0;min-height:0;margin-top:8px}
-.no{position:relative;background:var(--card);border-radius:12px;border:3px solid transparent;font:700 var(--nz)/1 var(--font);min-width:0;letter-spacing:-.01em}
-.no:hover{border-color:var(--slot-e)}
-.no .ok{position:absolute;right:10px;top:9px;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--slot-e)}
-.no[aria-pressed=true]{border-color:var(--hot);color:var(--hot-t)}.no[aria-pressed=true] .ok{background:var(--hot) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23241300' stroke-width='4'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/20px;box-shadow:none}
-.no.out{color:var(--out)}
-.no.new{animation:vpop .3s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--k)*18ms)}
-@keyframes vpop{from{transform:scale(.6);opacity:0}}
-.cn{display:flex;align-items:center;gap:14px;flex:none;height:40px;white-space:nowrap}.cn b{font-size:var(--fh)}#gauge{display:flex;gap:4px;flex:1;height:10px}#gauge i{flex:1;border-radius:3px;background:var(--track)}#gauge i.on{background:var(--hot)}
-/* 회차마다 마지막 당첨 번호 */
-.ct{display:flex;align-items:center;gap:20px;flex:none;padding:4px 0 6px;white-space:nowrap}.ct h2{margin-right:auto}.ct span{display:flex;align-items:center;gap:8px;font-weight:400;color:var(--mut)}.ct i{width:16px;height:16px;border-radius:4px;background:var(--bar)}.ct i.g{background:var(--gho)}
-:root{--bar:#7a4fd0;--gho:#8a6a2c}[data-theme=light]{--bar:#8a63da;--gho:#ffd9a0}
-.vs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 clamp(1px,.25vw,5px);flex:1 1 0;min-height:0;background:var(--card);border-radius:12px;padding:10px clamp(4px,.7vw,14px) 6px}
-.vb{display:flex;flex-direction:column;align-items:stretch;min-width:0;border-radius:7px;font-weight:700;--ds:min(100%,30px)}
-.vb:hover{background:var(--pill)}
-.pl{position:relative;flex:1;min-height:0;display:block;border-bottom:2px solid var(--slot-e)}
-.pl i{position:absolute;left:10%;right:10%;bottom:0;height:calc((100% - 58px)*var(--v));background:var(--bar);border-radius:5px 5px 0 0}
-.pl u{position:absolute;left:10%;right:10%;bottom:calc((100% - 58px)*var(--a));height:calc((100% - 58px)*(var(--v) - var(--a)));background:var(--gho);border-radius:4px}
-.pl b{position:absolute;left:0;right:0;margin:auto;width:20px;bottom:calc((100% - 58px)*var(--v) + 5px);writing-mode:vertical-rl;transform:rotate(180deg);font-size:15px;line-height:20px;white-space:nowrap}
-.vb>span:last-child{display:block;font-size:15px;line-height:24px;text-align:center;color:var(--mut);margin:3px 0 0;border-radius:6px;letter-spacing:-.04em}
-.vb>.dot{margin:5px auto 0;height:auto;aspect-ratio:1}
-.vb.now>span:last-child{box-shadow:inset 0 0 0 2px var(--hot);color:var(--ink)}
-.vb[aria-pressed=true]>span:last-child{background:var(--hot);color:var(--on-hot)}.vb[aria-pressed=true] .pl i,.vb[aria-pressed=true] .pl u{background:var(--hot)}
-.dia .vb{--ds:36px}.dia .pl :is(i,u){left:34%;right:34%}.dia .pl b{writing-mode:horizontal-tb;transform:none;width:auto;font-size:var(--fs);text-align:center}.dia .vb>span:last-child{font-size:var(--f)}
-@media (min-width:1560px) and (min-height:850px){.me-in{padding-top:20px!important}.pz{--ds:56px}.no .ok{width:28px;height:28px}.no{border-radius:14px}}
-@media (min-width:1001px) and (max-height:719px){.me .stage{padding-block:8px}.me-in{gap:8px!important;padding-top:10px!important}#draw{height:44px}:root{--h:36px}.hd{height:46px}.pz{--ds:36px;min-height:38px}.ng{margin-top:2px}.cn{height:32px}.vlt{width:112px}}
-@media (min-width:1001px) and (max-width:1239px){.me .stage{gap:0 10px}.vlt{width:94px}.no .ok{width:16px;height:16px;right:6px;top:6px;background-size:15px!important}:root{--nz:25px}#rd{font-size:var(--fb)}.dl b{font-size:var(--fs);letter-spacing:-.04em}#band{font-size:calc(var(--fb)*.86)}.vs{padding-inline:3px;gap:0}.vb>span:last-child{letter-spacing:-.08em}.hd{gap:8px}.sg button{padding:0 10px}}
-@media (max-width:1000px){
-  :root{--h:46px;--nz:25px}.tabs{justify-content:flex-start;gap:22px}#hs{flex:none}.hb{height:96px;flex:none}.top .when .l{display:none}.vlt{width:140px}.hd{display:contents}.hd .sp{display:none}.sg{margin:10px 0 0}.sg button{flex:1;height:46px}#copy{height:46px;margin-top:12px;width:100%;order:3}#kind{order:-1}
-  .ng{grid-template-columns:repeat(3,minmax(0,1fr));flex:none;grid-auto-rows:70px;margin-top:12px}.no .ok{width:16px;height:16px;right:5px;top:5px;background-size:15px!important}
-  .cn{order:2;height:44px}.ct{order:4;flex-wrap:wrap;gap:4px 16px;padding-top:20px}.ct h2{flex:1 0 100%}
-  .vs{order:5;flex:none;height:300px;overflow-x:auto;scrollbar-width:thin;grid-template-columns:repeat(var(--n),44px);position:relative}.vs.dia{grid-template-columns:repeat(5,minmax(0,1fr))}.dia .pl :is(i,u){left:22%;right:22%}.dia .pl b{font-size:16px;letter-spacing:-.04em}.vb>span:last-child{font-size:15px}
+/* 아르크스 살롱 안의 금고 문. 낮에도 어두운 방이라 장면 위 글자는 .big-t와 흰 판에만 둔다 */
+:root{--day:url(img/bg/saloon.webp);--night:url(img/bg/saloon.webp);--sp:50% 62%;--vh:72px;--fx:178px;--top:54px;--cg:7px;--bar:var(--hot)}
+[data-theme=dark]{--bar:var(--R)} /* 밤에는 누르는 색이 꿀색이라 당첨 막대는 하늘색 */
+[data-theme=dark] .scene::before{filter:brightness(.6) saturate(.85)}
+.pg.vp{grid-template-rows:minmax(0,1fr) auto auto}
+.room{position:absolute;inset:0;display:grid;grid-template-columns:clamp(290px,31cqw,540px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(10px,1.6cqw,30px);padding:8px var(--pad) 10px;max-width:1900px;margin:0 auto}
+/* 금고 문: 게임 창 그림의 가운데 칸에 그 회차 상품 */
+.door{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--cg);min-width:0;min-height:0}
+#rd{align-self:flex-start;gap:2px;padding-left:6px}#rd small{font-size:max(19px,.46em)}#rd small+small{margin-left:10px;font-size:max(18px,.38em)}
+.vlt{position:relative;width:min(100%,calc((100cqh - var(--fx))*1.323));flex:none;margin-top:auto;container-type:inline-size}
+.vlt>img:first-child{display:block;width:100%;height:auto;aspect-ratio:340/257}
+.vlt>.dot{position:absolute;left:44%;top:52.7%;width:33%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%)}.vlt.dia>.dot{left:56%}
+.vlt.swap>.dot{animation:prize .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes prize{from{scale:1.25}}
+.pz{display:flex;align-items:center;justify-content:center;gap:10px;max-width:100%;min-height:42px;padding:2px 16px 2px 8px;border-radius:var(--r2);background:var(--tag);color:var(--tag-t);--ds:36px;font-size:var(--fh);line-height:1.2;text-align:center}
+.door .board{width:100%;height:auto;min-height:calc(var(--hh)*1.4);justify-content:space-between;text-align:center}
+.door .board>div{grid-template-columns:auto;justify-content:center;flex:1 1 auto;padding:4px 8px}
+.door .board b{white-space:nowrap}
+.door .board{margin-bottom:auto}
+/* 번호 창 */
+.pad{display:flex;flex-direction:column;gap:var(--cg);padding:10px 12px;margin-top:var(--top);border-color:var(--edge)}
+.ph{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.ph>p{display:flex;align-items:baseline;gap:10px;margin-right:auto;min-width:0}
+.ph small,.pf small{font:600 14px/1.3 var(--font);color:var(--mut)}
+#band{font-size:var(--fb);line-height:1.1;color:var(--hot-t);letter-spacing:-.03em}#band i{color:var(--mut);font-size:.7em;margin:0 4px}
+/* 앞선 회차에 당첨된 번호가 몰린 곳. 꿀색이 예상 구간 */
+#hs{flex:.5 1 0;min-height:34px;max-height:104px;display:flex;gap:10px;align-items:stretch}
+#hs>small{align-self:flex-end;font:600 14px/1.3 var(--font);color:var(--mut);white-space:nowrap;margin-bottom:20px}
+#hs>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.hb{flex:1;min-height:0;display:flex;align-items:flex-end;gap:2px;border-bottom:2px solid var(--line)}
+.hb i{flex:1;height:calc(var(--v)*100%);background:var(--line);border-radius:3px 3px 0 0}.hb i.on{background:var(--honey)}
+.hx{flex:none;position:relative;height:18px;font:600 14px/18px var(--font);color:var(--mut)}.hx span{position:absolute;transform:translateX(-50%)}
+/* 뽑은 번호: 다이얼 자물쇠처럼 숫자 한 칸씩. 누르면 응모 */
+.ng{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:var(--gp)}
+.no{container-type:size;position:relative;display:block;min-width:0;min-height:0;border-radius:var(--r2);background:var(--tag);border:3px solid var(--tag)}
+.no>span{position:absolute;inset:0;display:flex;gap:2px;align-items:center;justify-content:center;--dg:min(calc(84cqw / var(--len,5)),52cqh)}
+.no em{display:grid;place-items:center;width:var(--dg);height:min(calc(var(--dg)*1.75),82cqh);border-radius:6px;background:var(--card);color:var(--ink);font:700 calc(var(--dg)*1.28)/1 var(--num);font-style:normal}
+button.no:hover{border-color:var(--honey)}
+.no .ok{position:absolute;right:-6px;top:-6px;z-index:1;width:clamp(20px,30cqh,32px);height:clamp(20px,30cqh,32px);border-radius:50%;background:var(--leaf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/70% no-repeat;border:2px solid var(--card);transform:scale(0);transition:transform .2s cubic-bezier(.2,1.4,.4,1)}
+[data-theme=dark] .no .ok{background-color:var(--leaf-lo)}
+.no[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf)}.no[aria-pressed=true] .ok{transform:scale(1)}.no[aria-pressed=true] em{color:var(--in)}
+.no.out{background:var(--line);border-color:var(--line)}.no.out em{color:var(--out);text-decoration:line-through}.no.out[aria-pressed=true]{border-color:var(--leaf)}
+.no:not(button){background:var(--pill);border-color:var(--pill)}
+.no.new em{animation:roll .3s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--k)*18ms)}
+@keyframes roll{from{transform:translateY(-55%);opacity:0}}
+.cn{display:flex;align-items:center;gap:14px;flex:none;height:22px;white-space:nowrap}.cn b{font-size:var(--fh)}
+#gauge{display:flex;gap:4px;flex:1;height:12px}#gauge i{flex:1;border-radius:4px;background:var(--track)}#gauge i.on{background:var(--leaf)}
+.pf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;flex:none;white-space:nowrap}
+.pf label{display:flex;align-items:center;gap:6px;min-width:0}.pf .inp{width:7.2em}
+#cut{width:7.2em;border-color:var(--honey-lo)}
+.pf #copy{margin-left:auto}.pf #draw{padding:0 clamp(14px,2.2vw,34px)}
+/* 판: 금고 고르기와 회차별 마지막 당첨 번호 */
+#kind .tb{display:flex;align-items:center;gap:8px}
+.deck.days{position:relative;padding-block:8px}
+.ct{position:absolute;right:var(--pad);bottom:100%;height:calc(var(--hh) + 5px);z-index:3;display:flex;align-items:center;gap:16px;white-space:nowrap}
+.ct h2{font-size:var(--ft);margin-right:4px}.ct span{display:flex;align-items:center;gap:6px;font:600 14px/1 var(--font);color:var(--mut)}
+.ct i{width:18px;height:8px;border-radius:4px;background:var(--bar)}.ct i.g{background:var(--honey)}
+.vs{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-auto-rows:var(--vh);gap:6px}
+.vb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;min-height:0;padding:2px 0 8px;background:var(--card);border:2px solid var(--line);border-radius:12px;--ds:calc(var(--vh) - 46px);line-height:1}
+.vb:hover{border-color:var(--edge)}
+.vb .rn{font:600 14px/15px var(--font);color:var(--mut)}
+.vb>.dot{min-height:0;flex:0 1 auto}
+.vb>b{font-size:14px;line-height:15px;min-height:15px;letter-spacing:-.03em;white-space:nowrap}
+.pl{position:absolute;left:5px;right:5px;bottom:2px;height:5px;border-radius:5px;background:var(--track);overflow:hidden;display:block}
+.pl i,.pl u{position:absolute;top:0;bottom:0;border-radius:5px;text-decoration:none}
+.pl i{left:0;width:calc(var(--v)*100%);background:var(--bar)}
+.pl u{left:calc(var(--a)*100%);width:max(9px,calc((var(--v) - var(--a))*100%));background:var(--honey)}
+.vb.now{border:3px solid var(--honey)}
+.vb[aria-pressed=true]{background:var(--hot);border-color:var(--hot-lo);color:var(--on-hot)}.vb.now[aria-pressed=true]{border-color:var(--honey)}
+.vb[aria-pressed=true] .rn{color:var(--on-hot)}.vb[aria-pressed=true] .pl i{background:var(--on-hot)}.vb[aria-pressed=true] .pl{background:var(--hot-lo)}
+.vs.dia{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:calc(var(--vh)*2 + 6px)}
+.dia .vb{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;justify-content:stretch;justify-items:start;column-gap:12px;padding:6px 12px 14px;text-align:left;--ds:calc(var(--vh)*1.05)}
+.dia .vb>.dot{grid-row:1/4;grid-column:1;align-self:center}
+.dia .vb .nm{font-size:var(--fh);line-height:1.2;white-space:normal}
+.dia .vb>b{font-size:var(--fs);line-height:1.2;min-height:0}
+.dia .vb .pl{left:12px;right:12px;bottom:5px;height:6px}
+@media (min-width:1240px){:root{--vh:76px}}
+@media (min-width:1400px) and (min-height:760px){:root{--vh:92px;--fx:216px;--top:64px;--cg:10px}.vb{--ds:calc(var(--vh) - 52px)}.vb .rn{font-size:15px;line-height:17px}.vb>b{font-size:15px;line-height:17px;min-height:17px}.pl{height:6px}.pad{padding:14px 16px}.pz{min-height:50px;--ds:42px}}
+@media (min-width:1560px) and (min-height:850px){:root{--vh:106px;--fx:250px;--top:70px;--cg:12px}.vb{--ds:calc(var(--vh) - 56px)}.vb .rn{font-size:16px;line-height:19px}.vb>b{font-size:17px;line-height:19px;min-height:19px}.vs{gap:8px}.dia .vb{column-gap:18px}.pz{min-height:56px;--ds:48px;font-size:20px}.hb{gap:3px}.cn{height:28px}#gauge{height:14px}.pf .inp,.pf .btn{font-size:17px}}
+@media (min-width:1001px) and (max-width:1239px){
+  .room{grid-template-columns:290px minmax(0,1fr)}.ct{gap:10px}
+  #band{font-size:24px}.ph .seg button{padding:0 9px}.ph{gap:8px}.ph>p{gap:6px}
+  .pad{padding:8px 9px}.pf{gap:5px 8px}.pf label{gap:4px}.pf .inp,#cut{width:5.2em;padding:0 6px}.pf #draw,.pf #copy{padding:0 11px}
+  .vs{gap:4px}.vb>b{letter-spacing:-.06em}.vs.dia{gap:6px}.dia .vb{column-gap:6px;padding-inline:6px;--ds:50px}.dia .vb .nm{font-size:14px;letter-spacing:-.04em}.dia .vb .pl{left:8px;right:8px}.door .board>div{padding:3px 4px}.door .board b{font-size:16px;letter-spacing:-.04em}
 }
-@media (max-width:380px){#band{font-size:28px}}
+@media (min-width:1001px) and (max-height:689px){:root{--vh:70px;--fx:168px;--cg:5px;--top:50px}.pad{padding:7px 10px}.vs{gap:5px}.pz{min-height:36px;--ds:30px}.door .board{min-height:46px}#rd{font-size:44px}#hs{min-height:28px}#hs>small{margin-bottom:18px}}
+@media (max-width:1000px){
+  :root{--vh:76px}
+  .pg.vp{display:flex;flex-direction:column}
+  .vp>.tab-bar{order:-1;padding-top:6px}#kind{width:100%}#kind .tb{flex:1;justify-content:center;height:48px}
+  .scene{overflow:visible}
+  .room{position:static;display:flex;flex-direction:column;padding:10px var(--pad) 14px;gap:14px}
+  .door{gap:10px}#rd{align-self:center}.vlt{width:min(100%,380px);margin:0}
+  .door .board{min-height:62px}
+  .pad{margin:0;padding:12px;gap:12px}
+  .ph{flex-wrap:wrap;gap:8px}.ph>p{flex:1 0 100%;justify-content:space-between;margin:0}#mode{width:100%;height:48px}#mode button{flex:1}
+  #hs{flex:none;height:96px}#hs>small{display:none}
+  .ng{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:64px;gap:10px}
+  .pf{gap:10px}.pf label{flex:1 1 40%}.pf .inp,#cut{width:100%;flex:1;min-width:0;height:46px}.pf #cutbox{flex:1 0 100%;order:-1}
+  .pf #copy,.pf #draw{height:50px;margin:0;padding:0}.pf #copy{flex:1}.pf #draw{flex:2}
+  .deck.days{padding-block:12px 16px}
+  .ct{position:static;height:auto;flex-wrap:wrap;gap:6px 16px;padding-bottom:10px}.ct h2{flex:1 0 100%}
+  .vs{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:var(--vh);gap:4px}.vb{--ds:30px;border-radius:10px}.vb>b{letter-spacing:-.06em}.pl{left:3px;right:3px}
+  .vs.dia{grid-template-columns:minmax(0,1fr);grid-auto-rows:86px;gap:8px}.dia .vb{--ds:54px}
+}
+@media (max-width:380px){.vs{gap:3px}.vb>b{letter-spacing:-.08em}.pad{padding:10px 8px}#band{font-size:27px}}
 </style>
 </head>
 <body>
 <header class="top"><p class="when" id="when"></p></header><script>MS.top()</script>
-<main class="page">
-  <section class="me" aria-label="뽑기">
-    <div class="stage"><div class="vlt" id="art" aria-hidden="true"></div><div><b id="rd"></b><p class="dl"><small id="dll"></small><b id="dl"></b></p></div></div>
-    <div class="me-in">
-      <p class="pz"><span id="pic" style="display:contents"></span><span id="prize"></span></p>
-      <div class="bd2"><small>예상 구간</small><p id="band"></p></div>
-      <div class="kv3"><p><small>응모일</small><b id="day"></b></p><p><small id="prevl"></small><b id="prev"></b></p></div>
-      <div class="io2"><label><small>최소</small><input class="inp" id="lo" name="range-min" inputmode="numeric" maxlength="7" autocomplete="off"></label><label><small>최대</small><input class="inp" id="hi" name="range-max" inputmode="numeric" maxlength="7" autocomplete="off"></label><label id="cutbox" hidden><small id="cutl"></small><input class="inp" id="cut" name="last-win" inputmode="numeric" maxlength="7" autocomplete="off"></label></div>
-      <div id="hs"></div>
-      <button class="btn go" type="button" id="draw">다시 뽑기</button>
+<main class="pg tall vp">
+  <section class="scene" aria-label="비밀금고">
+    <div class="room">
+      <div class="door">
+        <h1 class="big-t" id="rd"></h1>
+        <div class="vlt" id="art" aria-hidden="true"></div>
+        <p class="pz"><span id="pic" style="display:contents"></span><b id="prize"></b></p>
+        <div class="board"><div><small id="dll"></small><b id="dl"></b></div><div><small>응모일</small><b id="day"></b></div><div><small id="prevl"></small><b id="prev"></b></div></div>
+      </div>
+      <div class="card pad">
+        <div class="ph"><p><small>예상 구간</small><b id="band"></b></p><div class="seg" id="mode" role="group" aria-label="계산"><button type="button" data-m="all">전체 번호</button><button type="button" data-m="prod">상품별</button></div></div>
+        <div id="hs"></div>
+        <div class="ng" id="grid"></div>
+        <div class="cn"><span id="cnt" aria-live="polite"></span><div id="gauge" role="img"></div><span class="mut" id="left"></span></div>
+        <div class="pf"><label><small class="lh">최소</small><input class="inp" id="lo" name="range-min" inputmode="numeric" maxlength="7" autocomplete="off" aria-label="최소"></label><label><small class="lh">최대</small><input class="inp" id="hi" name="range-max" inputmode="numeric" maxlength="7" autocomplete="off" aria-label="최대"></label><label id="cutbox" hidden><small id="cutl"></small><input class="inp" id="cut" name="last-win" inputmode="numeric" maxlength="7" autocomplete="off"></label><button class="btn" id="copy" type="button">번호 복사</button><button class="btn go" type="button" id="draw">다시 뽑기</button></div>
+      </div>
     </div>
   </section>
-  <section class="main" aria-label="번호">
-    <div class="hd"><div class="tabs" id="kind" role="group" aria-label="금고"><button class="tb" type="button" data-k="gold">황금 금고</button><button class="tb" type="button" data-k="dia">다이아 금고</button></div><span class="sp"></span><div class="sg" id="mode" role="group" aria-label="계산"><button type="button" data-m="all">전체 번호</button><button type="button" data-m="prod">상품별</button></div><button class="btn" id="copy" type="button">번호 복사</button></div>
-    <div class="ng" id="grid"></div>
-    <div class="cn"><span id="cnt" aria-live="polite"></span><div id="gauge" role="img"></div><span class="mut" id="left"></span></div>
-    <div class="ct"><h2>회차별 마지막 당첨 번호</h2><span><i></i>당첨</span><span><i class="g"></i>예상</span></div>
-    <div class="vs" id="tbl"></div>
-  </section>
+  <div class="tab-bar"><div class="tabs" id="kind" role="group" aria-label="금고"><button class="tb" type="button" data-k="gold">황금 금고</button><button class="tb" type="button" data-k="dia">다이아 금고</button></div></div>
+  <section class="deck days" aria-label="회차"><div class="ct"><h2>회차별 마지막 당첨 번호</h2><span><i></i>당첨</span><span><i class="g"></i>예상</span></div><div class="vs" id="tbl"></div></section>
 </main>
 
 <script>
@@ -163,7 +215,7 @@ function draw(lo,hi){
     for(;;){const x=a+rnd(b-a);if(x%100&&rnd(top)<DIGIT[x%10]){s.add(x);break}}}
   return [...s].sort((a,b)=>a-b)}
 
-let sel=cur(st.k),pop=false,gridKey='',tblKey='',artKey='',show='',was=sel;
+let sel=cur(st.k),pop=false,gridKey='',tblKey='',artKey='',was=sel;
 const slot=()=>st.k+sel+(byAll(st.k,st.m)?'a':''); // 계산 방식마다 뽑은 번호를 따로 둔다
 const day=t=>{const d=new Date(t+9*36e5);return `${d.getUTCMonth()+1}/${d.getUTCDate()}`};
 const span=(k,r)=>k==='gold'?day(endOf(k,r)-DAY):`${day(endOf(k,r)-7*DAY)} ~ ${day(endOf(k,r)-DAY)}`;
@@ -173,10 +225,12 @@ const gap=(t,f)=>{const m=Math.max(0,Math.floor(t/6e4)),d=Math.floor(m/1440);ret
 function clock(){const now=Date.now(),e=endOf(st.k,sel),over=now>=e;
   $('when').innerHTML=`<span class="l">주간 초기화까지 </span><span class="s">초기화 </span><b>${gap(7*DAY-(now+9*36e5)%(7*DAY))}</b>`;
   $('dll').textContent=now>=END?'이벤트':over?'응모':'마감까지';$('dl').textContent=now>=END?'종료':over?'마감':gap(e-now)}
-// 앞선 회차에 당첨된 번호가 몰린 곳. 다이아는 자료가 적어 상품만 보인다
-function spread(k,a,b){if(k!=='gold')return '<small>회차별 상품</small><div class="pl2">'+PRIZE.dia.map((p,i)=>`<p>${UI.dot(PIC.dia[i])}${i+1}회 ${p[1]}</p>`).join('')+'</div>';
+// 앞선 회차에 당첨된 번호가 몰린 곳. 다이아는 자료가 적어 상품만 회차 칸에 보인다
+function spread(k,a,b){if(k!=='gold')return '';
   const n=Math.max(1,Math.min(HIST.length,sel-1)),h=[];HIST.slice(0,n).forEach(x=>x.forEach((v,j)=>h[j>>1]=(h[j>>1]||0)+v));const top=Math.max(...h);
-  return `<small>1~${n}회 당첨 번호</small><div class="hb">${h.map((v,j)=>`<i${j*1000+500>=a&&j*1000+500<=b?' class="on"':''} style="--v:${(v/top).toFixed(3)}"></i>`).join('')}</div><div class="hx">${[1,2,3,4,5].filter(x=>x*10<=h.length-1).map(x=>`<span style="left:${x*1000/h.length}%">${x}만</span>`).join('')}</div>`}
+  return `<small>1~${n}회 당첨 번호</small><div><div class="hb">${h.map((v,j)=>`<i${j*1000+500>=a&&j*1000+500<=b?' class="on"':''} style="--v:${(v/top).toFixed(3)}"></i>`).join('')}</div><div class="hx">${[1,2,3,4,5].filter(x=>x*10<=h.length-1).map(x=>`<span style="left:${x*1000/h.length}%">${x}만</span>`).join('')}</div></div>`}
+// 숫자 한 글자씩 다이얼 칸에
+const dial=x=>`<span style="--len:${Math.max(5,String(x).length)}">${[...String(x)].map(d=>`<em>${d}</em>`).join('')}</span>`;
 
 function render(){
   const k=st.k,over=Date.now()>=endOf(k,sel),c=cutOf(k,sel),[a,b]=band(k,sel);
@@ -186,8 +240,8 @@ function render(){
   if(!over&&(p?p.b&&!p.u.length&&p.b.join()!==[a,b].join():sel===cur(k))){p=st.picks[slot()]={n:draw(a,b),u:[],b:[a,b]};pop=true;save()}
   $('mode').hidden=k!=='gold';document.querySelectorAll('#mode button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===st.m));
   document.querySelectorAll('#kind button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));
-  if(artKey!==k+sel){artKey=k+sel;$('art').className='vlt '+k;$('art').innerHTML=art(k,sel)}
-  $('rd').innerHTML=`${sel}<small>회</small><small> / ${N[k]}</small>`;$('hs').innerHTML=spread(k,a,b);$('pic').innerHTML=UI.dot(PIC[k][(sel-1)%PIC[k].length]);$('day').textContent=span(k,sel);
+  if(artKey!==k+sel){$('art').className='vlt '+k+(artKey?' swap':'');artKey=k+sel;$('art').innerHTML=art(k,sel)}
+  $('rd').innerHTML=`${sel}<small>회</small><small> / ${N[k]}</small>`;$('hs').innerHTML=spread(k,a,b);$('hs').hidden=k!=='gold';$('pic').innerHTML=UI.dot(PIC[k][(sel-1)%PIC[k].length]);$('day').textContent=span(k,sel);
   // 황금은 같은 상품의 지난 회차, 다이아는 바로 앞 회차의 마지막 번호
   const w=sel-(k==='gold'?7:1);$('prevl').textContent=w>0?`${w}회 ${PRIZE[k][(w-1)%PRIZE[k].length][0]}`:'지난 회차';$('prev').textContent=w>0&&cutOf(k,w)?fmt(cutOf(k,w)):'-';
   $('prize').textContent=PRIZE[k][(sel-1)%PRIZE[k].length][1];
@@ -197,7 +251,7 @@ function render(){
   if(document.activeElement!==$('cut'))$('cut').value=st.cuts[st.k+sel]||'';
   // 같은 단추는 새로 만들지 않고 값만 바꾼다. 누르는 도중에 바뀌면 클릭이 사라진다
   const gk=slot()+(p?p.n:'');
-  if(pop||gk!==gridKey){gridKey=gk;$('grid').innerHTML=p?p.n.map((x,i)=>`<button type="button" data-x="${x}" class="no${pop?' new':''}" style="--k:${i}"><i class="ok" aria-hidden="true"></i>${x}</button>`).join(''):'<i class="no"></i>'.repeat(PICK)}
+  if(pop||gk!==gridKey){gridKey=gk;$('grid').innerHTML=p?p.n.map((x,i)=>`<button type="button" data-x="${x}" aria-label="${x}" class="no${pop?' new':''}" style="--k:${i}"><i class="ok" aria-hidden="true"></i>${dial(x)}</button>`).join(''):`<i class="no"><span>${'<em></em>'.repeat(5)}</span></i>`.repeat(PICK)}
   $('grid').querySelectorAll('button').forEach(e=>{const x=+e.dataset.x,u=p.u.includes(x);e.setAttribute('aria-pressed',u);e.classList.toggle('out',!!c&&x>c)});
   $('draw').textContent=p?'다시 뽑기':'15개 뽑기';
   const u=p?p.u.length:0,len=p?p.n.length:PICK;
@@ -205,14 +259,13 @@ function render(){
   $('cnt').innerHTML=`응모 <b>${u}</b> / ${len}`;$('left').textContent=`${len-u}개 남음`;
   $('copy').disabled=!p;pop=false;
   const P=PRIZE[k],R=Array.from({length:N[k]},(_,i)=>i+1);
-  if(tblKey!==k){tblKey=k;$('tbl').style.setProperty('--n',N[k]);$('tbl').className='vs '+k;
-    $('tbl').innerHTML=R.map(r=>`<button class="vb" type="button" data-r="${r}"><span class="pl"><u></u><i></i><b></b></span>${UI.dot(PIC[k][(r-1)%P.length])}<span>${k==='gold'?r:r+'회'}</span></button>`).join('')}
-  // 막대: 당첨 번호가 있으면 그 번호까지, 없으면 예상 구간만
+  if(tblKey!==k){tblKey=k;$('tbl').className='vs '+k;
+    $('tbl').innerHTML=R.map(r=>{const name=k==='dia'?` <span class="nm">${P[r-1][1]}</span>`:'';return `<button class="vb" type="button" data-r="${r}"><span class="rn">${r}회</span>${name}${UI.dot(PIC[k][(r-1)%P.length])}<b></b><span class="pl"><u></u><i></i></span></button>`}).join('')}
+  // 가는 막대: 당첨 번호가 있으면 그 번호까지(파랑), 없으면 예상 구간(꿀색)
   const V=R.map(r=>cutOf(k,r)),B=R.map((r,i)=>V[i]?null:r===sel?[a,b]:band(k,r)),top=Math.max(1,...V,...B.map(x=>x?x[1]:0));
-  $('tbl').querySelectorAll('button').forEach((e,i)=>{const r=i+1,v=V[i],[g,u,t]=e.firstChild.children;
+  $('tbl').querySelectorAll('button').forEach((e,i)=>{const r=i+1,v=V[i],L=e.querySelector('.pl'),[g,u]=L.children;
     e.setAttribute('aria-pressed',r===sel);e.setAttribute('aria-label',`${r}회 ${P[i%P.length][0]} ${v?fmt(v):'예상 '+B[i].map(fmt).join('~')}`);e.classList.toggle('now',r===cur(k)&&Date.now()<END);
-    g.hidden=!!v;u.hidden=!v;t.textContent=v?fmt(v):'';e.firstChild.style.cssText=v?`--v:${v/top}`:`--v:${B[i][1]/top};--a:${B[i][0]/top}`});
-  if(show!==k+sel){show=k+sel;const e=$('tbl').children[sel-1];$('tbl').scrollLeft=e.offsetLeft-$('tbl').clientWidth/2+22}
+    g.hidden=!!v;u.hidden=!v;e.querySelector('b').textContent=v?fmt(v):'';L.style.cssText=v?`--v:${v/top}`:`--v:${B[i][1]/top};--a:${B[i][0]/top}`});
   clock()}
 
 $('kind').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.k=b.dataset.k;sel=was=cur(st.k);$('lo').value=$('hi').value='';save();render()});

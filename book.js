@@ -36,5 +36,7 @@
   const days=st=>[...new Set([...Object.keys(st.d),...Object.keys(st.a),...Object.keys(sold())])].sort();
   // 한 달('YYYY-MM')의 [수입, 지출(음수), 기록 수]
   const month=(st,m)=>{const r=days(st).filter(k=>k.startsWith(m)).flatMap(k=>rows(st,k));return [sum(r,1),sum(r,-1),r.length]};
-  window.BOOK={KEY,PARTY,DROP,ME,LEDGER,DAY,KST,EOK,MAXV,MAXI,MAXN,MAXE,SOL,AUTO,EV,uid,str,obj,arr,iso,ms,today,plus,okDay,items,mk,ledger,price,clean,load,rows,sum,days,month};
+  // 한 달에서 가장 큰 항목: 수입 둘, 지출 둘. [이름, 합계(만)]
+  const tops=(st,m)=>{const o=new Map();for(const r of days(st).filter(k=>k.startsWith(m)).flatMap(k=>rows(st,k)))if(r.v)o.set(r.t,(o.get(r.t)||0)+r.v);const a=[...o].sort((a,b)=>b[1]-a[1]);return [...a.filter(x=>x[1]>0).slice(0,2),...a.filter(x=>x[1]<0).reverse().slice(0,2)]};
+  window.BOOK={KEY,PARTY,DROP,ME,LEDGER,DAY,KST,EOK,MAXV,MAXI,MAXN,MAXE,SOL,AUTO,EV,uid,str,obj,arr,iso,ms,today,plus,okDay,items,mk,ledger,price,clean,load,rows,sum,days,month,tops};
 })();
