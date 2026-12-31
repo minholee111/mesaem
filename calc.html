@@ -32,7 +32,7 @@
 /* 계산기 다섯 개: 그림 있는 폴더 탭 */
 .tab-bar{justify-content:space-between}
 .kd{display:flex;align-items:center;gap:8px;--ds:calc(var(--hh)*.76);font-size:calc(var(--ft) + 2px)}
-.kd .bossi{border-radius:9px}.kd[aria-pressed=false]:not(:hover) .dot{opacity:.8}
+.kd[aria-pressed=false]:not(:hover) .dot{opacity:.8}
 .shr{display:flex;gap:6px;align-items:center;padding-bottom:6px}.shr .btn{height:calc(var(--hh) - 2px);font-size:15px;padding:0 clamp(10px,1vw,18px)}.shr .url{width:220px;height:calc(var(--hh) - 2px)}
 
 @media (min-width:1001px){.calc.pg{grid-template-rows:var(--band) auto minmax(0,1fr)}.sharedbar:not([hidden])~.calc .op{gap:7px;padding-block:9px}.sharedbar button{height:34px}}
@@ -245,7 +245,10 @@ const CLEAN={
   exp(o){const c=people()[0],lv=int(o.lv,200,299,c?c.lv:270);return {lv,pc:dec(o.pc,o.lv===undefined&&c?rateOf(c):'0'),to:int(o.to,lv+1,300,Math.min(300,Math.floor(lv/5)*5+5)),day:dec(o.day,'1'),cp:dec(o.cp,'0'),e269:dec(o.e269,'0'),e284:dec(o.e284,'0'),who:o.lv===undefined&&c?c.name:str(o.who,12)}},
   split(o){const it=arr(o.it).filter(Array.isArray).slice(0,20).map(x=>[str(x[0],40),dec(x[1],'')]);return {it:it.length?it:[['','']],inp:one(o.inp,['sell','net'],'sell'),f1:one(o.f1,[3,5,0],5),way:one(o.way,['a3','a5','d5','no'],'a5'),n:one(o.n,[2,3,4,5,6],2),mode:one(o.mode,['even','rate'],'even'),nm:rng(0,5).map(i=>str(arr(o.nm)[i],12)),r:rng(0,5).map(i=>dec(arr(o.r)[i],'20'))}}};
 const HASH={해방:'lib',스타포스:'sf',큐브:'cube',경험치:'exp',분배금:'split'},NAME=Object.fromEntries(Object.entries(HASH).map(([a,b])=>[b,a]));
-const route=()=>{try{return HASH[decodeURIComponent(location.hash.slice(1))]}catch(e){}};
+// 주소의 #이름으로 고르기. 해방은 제네시스·데스티니로도 온다
+const tab=()=>S.k==='lib'?S.lib.k==='gen'?'제네시스':'데스티니':NAME[S.k];
+const route=()=>{let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}return pickTab(h)};
+const pickTab=h=>{const g=h==='제네시스',d=h==='데스티니',k=g||d?'lib':HASH[h];if(!k)return;const was=tab();S.k=k;if(g)S.lib.k='gen';if(d&&S.lib.k==='gen')S.lib.k='d1';return tab()!==was};
 
 // ── 다른 화면에서 가져오는 값 ──────────────────────────────────────────
 // 가계부(calendar-v1)의 큐브 개당 값, 넥슨에서 가져온 캐릭터와 최근 본 캐릭터의 레벨
@@ -413,7 +416,7 @@ const FN={lib,sf,cube,exp,split},K=Object.keys(FN);
 const old=obj(read(KEY)),sh=MS.shared(),given=sh&&sh.c===1&&K.includes(sh.k)?sh:null;let viewOnly=!!given;
 const S={k:one(old.k,K,'lib')};for(const k of K)S[k]=CLEAN[k](obj(old[k]));
 if(!old.lib){const a=ledger(),B=obj(read('boss-ledger-v1')),i=arr(B.chars)[B.active|0]?.name,c=a.find(x=>x.name===i)||a[0];if(c)take(S.lib,c)}
-if(given){S.k=given.k;S[given.k]=CLEAN[given.k](obj(given.s))}else S.k=route()||S.k;
+if(given){S.k=given.k;S[given.k]=CLEAN[given.k](obj(given.s))}else route();
 const save=()=>{if(viewOnly)return;const rec=recs();try{localStorage.setItem(KEY,JSON.stringify(rec.length?{...S,rec}:S))}catch(e){}};
 // 주가 바뀌면 완료를 비우고, 지난 시작일은 오늘로
 function fresh(){const L=S.lib,t=today(),w=thu(t),m=t.slice(0,7);if(viewOnly&&given.k==='lib')return;
@@ -421,13 +424,14 @@ function fresh(){const L=S.lib,t=today(),w=thu(t),m=t.slice(0,7);if(viewOnly&&gi
   L.w=w;L.m=m;if(L.start<t)L.start=t}
 fresh();
 own=gears();if(!viewOnly&&!old.sf){const x=mineOf('sf').filter(x=>x.sf<22).sort((a,b)=>b.l-a.l||b.sf-a.sf)[0];if(x)wear('sf',x)}if(!viewOnly&&!old.cube){const x=mineOf('cube').find(x=>x.g!=='레전드리');if(x)wear('cube',x)}
-$('kinds').innerHTML=[['sf',UI.dot('star')],['cube',UI.dot('v-black')],['lib','<img class="dot bossi" src="img/boss25.webp" alt="">'],['exp',UI.dot('exp')],['split',UI.dot('bag')]].map(([k,p])=>`<button class="tb kd" type="button" data-k="${k}">${p}<span>${NAME[k]}</span></button>`).join('');
+$('kinds').innerHTML=[['sf',UI.dot('star')],['cube',UI.dot('v-black')],['lib',UI.dot('w-gen')],['exp',UI.dot('exp')],['split',UI.dot('bag')]].map(([k,p])=>`<button class="tb kd" type="button" data-k="${k}">${p}<span>${NAME[k]}</span></button>`).join('');
 // 다시 그려도 누르던 곳을 잃지 않는다
 const hold=()=>{const a=document.activeElement;if(!W.contains(a))return ()=>{};const D=a.dataset,b=a.closest('[data-b]')?.dataset.b,q=D.s?`[data-s="${D.s}"][data-v="${D.v}"]`:D.c?`[data-c="${D.c}"]`:D.f?`[data-f="${D.f}"]`:D.pm?`[data-pm="${D.pm}"][data-by="${D.by}"]`:D.gi?`[data-gi="${D.gi}"]`:D.me?`[data-me="${D.me}"]`:D.st?`[data-st="${D.st}"]`:D.gr?`[data-gr="${D.gr}"]`:D.who?`[data-who="${CSS.escape(D.who)}"]`:D.from?`[data-from="${CSS.escape(D.from)}"]`:D.tb?`[data-tb="${D.tb}"]`:D.at?`[data-at="${D.at}"]`:b?`[data-b="${b}"] `+(D.d?`[data-d="${D.d}"]`:a.matches('select')?'select':a.matches('.fc')?'.fc':'.dn'):'',x=W.querySelector('.bag,.ppl');return ()=>{const y=W.querySelector('.bag,.ppl');if(x&&y&&x!==y)y.scrollTo(x.scrollLeft,x.scrollTop);if(q&&document.activeElement===document.body)W.querySelector(q)?.focus({preventScroll:true})}};
-const draw=f=>{MS.tip();const back=hold();FN[S.k](f);back();save()};
+const draw=f=>{MS.tip();MS.at(tab());const back=hold();FN[S.k](f);back();save()};
 const go=()=>{document.querySelectorAll('#kinds [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.k));document.title=`${NAME[S.k]} 계산기 · 메샘`;draw(1)};
-$('kinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){S.k=b.dataset.k;if(!viewOnly)history.replaceState(null,'','#'+NAME[S.k]);go()}});
-addEventListener('hashchange',()=>{if(/^#s=/.test(location.hash)){location.reload();return}const k=route();if(k&&k!==S.k){S.k=k;go()}});
+$('kinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){S.k=b.dataset.k;go()}});
+MS.route(h=>{pickTab(h);go()});
+addEventListener('hashchange',()=>{if(/^#s=/.test(location.hash))location.reload();else if(location.hash==='#'+encodeURIComponent('해방')&&route())go()});
 
 W.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,X=S[S.k],bs=b.closest('[data-b]')?.dataset.b,s=S.lib[S.lib.k];
   if(D.s){X[D.s]=isNaN(D.v)||D.s==='back'?D.v:+D.v;draw(1)}

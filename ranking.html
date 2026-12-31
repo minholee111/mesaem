@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://open.api.nexon.com https://mesaem.vercel.app">
+<title>랭킹 · 메샘</title>
+<meta name="theme-color" content="#0b5fc2">
+<meta name="description" content="메이플스토리 종합·유니온·길드·무릉도장·더시드·업적 랭킹을 보고, 월드 전체에서 앞글자로 닉네임을 찾습니다.">
+<link rel="preload" href="font/MapleBold.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="ui.css">
+<script src="common.js"></script>
+<script src="boss.js"></script>
+<script src="nexon.js"></script>
+<script src="calc.js"></script>
+<script src="rankscan.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="메샘">
+<style>
+/* 계단 앞(밤에는 달빛 아래) 시상대. --h1~3 단 높이, --pw 단 폭, --p1/--p2 캐릭터 배율, --rh 한 줄의 최소 높이 */
+:root{--day:url(img/bg/stairs.webp);--night:url(img/bg/stairs-n.webp);--sp:50% 62%;--spn:50% 0%;
+  --band:206px;--h1:92px;--h2:74px;--h3:62px;--pw:168px;--p1:1.3;--p2:1.15;--p3:2.6;--pc:1.1;--rh:44px;--nf:18px;--nof:22px;--tf:40px}
+
+/* ── 장면 ── */
+.tall .scene{--sp:50% 100%}
+.ttl{position:absolute;left:calc(var(--pad) + 6px);top:var(--tt,14px);display:grid;gap:8px;justify-items:start;z-index:2}
+.ttl .big-t{font-size:var(--tf);line-height:1.05}.ttl .big-t.long{font-size:calc(var(--tf)*.68)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{font:700 var(--f)/1 var(--num);background:var(--card);border:2px solid var(--edge);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.pod{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:flex-end}
+.pl{width:var(--pw);display:grid;justify-items:center;color:var(--ink);--k:var(--p2);order:var(--o)}
+.pl .spr{--k:var(--p2);margin-bottom:-3px}.pl.n1 .spr{--k:var(--p1)}.pl:hover .spr img{filter:brightness(1.07)}[data-theme=dark] #pod .spr svg{fill:var(--mut)}
+.blk{position:relative;width:100%;height:var(--h);background:var(--c);color:var(--ct);display:grid;align-content:center;justify-items:center;padding:0 10px 0 calc(var(--nw) + 6px);text-align:center;white-space:nowrap;overflow:hidden;--nw:calc(var(--h3)*.62);border-top:6px solid var(--ce)}
+.blk em{position:absolute;left:10px;top:50%;transform:translateY(-52%);font:700 calc(var(--h3)*.9)/1 var(--num);opacity:.9}
+.blk b{font-size:calc(var(--nf) + 1px);line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}
+.blk b.w8{font-size:calc(var(--nf) - 3px)!important}.blk span{font:700 var(--ft)/1.25 var(--font)}
+.n1{--o:2;--h:var(--h1);--c:var(--honey);--ct:var(--on-honey);--ce:#fff}.n2{--o:1;--h:var(--h2);--c:var(--card);--ct:var(--ink);--ce:var(--line)}.n3{--o:3;--h:var(--h3);--c:var(--dc-chaos);--ct:#fff;--ce:#c98a00}
+.n1 .blk{border-radius:var(--r2) var(--r2) 0 0;z-index:1}.n1 .blk b{font-size:calc(var(--nf) + 5px)}.n1 .blk em{font-size:var(--h3)}.n2 .blk{border-top-left-radius:var(--r2)}.n3 .blk{border-top-right-radius:var(--r2)}
+.n3 .x{display:none}
+/* 길드 마크 */
+.mk{display:grid;place-items:center;width:calc(58px*var(--k));height:calc(58px*var(--k));margin-bottom:8px;border-radius:var(--r3);background:var(--card);border:3px solid var(--edge);font:700 calc(30px*var(--k))/1 var(--num);overflow:hidden}.n1 .mk{--k:var(--p1)}
+.mk img{width:78%!important;height:78%;object-fit:contain}
+/* 찾기: 진행과 찾은 사람 */
+.pr{background:var(--card);border:2px solid var(--edge);border-radius:var(--r3);padding:clamp(6px,1.2vh,14px) 16px;width:min(33vw,560px);min-width:330px;display:grid;gap:clamp(4px,.9vh,10px)}
+.pr p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;white-space:nowrap}
+.pr .pg-n{font:700 var(--fb)/1 var(--num);letter-spacing:-.02em}.pr .pg-n small{font:600 14px/1 var(--font);color:var(--mut);letter-spacing:0;margin-right:7px}.pr .st{font:700 var(--ft)/1.2 var(--num);color:var(--hot-t)}.pr .st.warn{color:var(--out)}.pr .st.ok{color:var(--in)}
+.pr .mt{height:clamp(10px,1.7vh,16px)}.pr .mt i{transition:width .25s}.pr .mt.hunt i{width:34%!important;background:var(--hot);animation:rk-go 1.3s ease-in-out infinite alternate}@keyframes rk-go{to{transform:translateX(194%)}}
+.pr .kvs{justify-content:flex-start;gap:clamp(12px,1.6vw,28px);font:700 var(--ft)/1.2 var(--num)}.pr .kvs small{font:600 14px/1 var(--font);color:var(--mut);margin-right:6px}
+.crew3{position:absolute;left:calc(var(--pad) + max(33vw,330px) + 40px);right:var(--pad);bottom:0;display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,1vw,18px)}
+.crew3 a{display:grid;justify-items:center;min-width:0;width:min(210px,30%)}.crew3 .spr{--k:var(--pc)}.crew3 .plate{width:100%;margin:8px 0 12px;grid-template-columns:minmax(0,1fr);text-align:center}
+.tall .crew3{left:var(--pad);gap:clamp(10px,2vw,40px);--pc:var(--p3)}.tall .crew3 a{width:min(300px,30%)}.tall .crew3 .plate{width:min(230px,100%)}
+
+/* ── 판 ── */
+#rk .deck{display:flex;flex-direction:column;padding:0}
+.tab-bar .pick{margin-left:auto;align-self:center;display:flex;gap:8px;padding-bottom:6px}.pick .inp{width:auto;border-color:var(--edge);font-weight:700;color:var(--ink);padding:0 6px 0 10px;max-width:190px}
+.tb .pc{font:700 14px/1 var(--font);color:var(--hot-t);margin-left:5px}
+#ff{display:flex;gap:8px;padding:10px var(--pad) 0}#ff .inp{border-color:var(--edge);font-size:var(--fh);font-weight:700}#ff select{width:auto;padding-right:6px}#ff #q{width:220px}#ff .rt{margin-left:auto;display:flex;gap:8px}#ff .btn{font-size:var(--fh)}
+#ff.bad #q{animation:ms-no .16s 2}
+.idle #ff{flex-wrap:wrap;align-content:center;justify-content:center;gap:12px;padding:clamp(18px,4vh,44px) 16px}.idle #ff>:is(.inp,.btn){height:clamp(54px,8vh,68px);font-size:clamp(18px,2.4vh,23px);border-radius:var(--r3);padding:0 20px}.idle #ff #q{width:min(380px,34vw)}.idle #ff .go{padding:0 38px}.idle #ff .rt{flex:1 0 100%;justify-content:center}.idle #ff .rt:empty{display:none}
+.kw{height:auto!important;padding:9px 18px 10px!important;flex-direction:column;gap:2px!important}.kw small{font:600 14px/1.3 var(--font);color:var(--mut)}
+.idle :is(#body,#pgr){display:none}
+#body{flex:1;min-height:0;padding:10px var(--pad) 0;position:relative}
+.ls{display:grid;gap:6px clamp(8px,1vw,16px);height:100%;grid:repeat(var(--r),minmax(0,1fr))/auto-flow minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr));transition:opacity .15s}.ls.old{opacity:.45}
+.rw{container:rw/inline-size;min-width:0;min-height:0;display:block;background:var(--card);border:2px solid var(--line);border-radius:var(--r2);overflow:hidden}
+.rw>span{display:grid;grid-template-columns:var(--now,74px) minmax(0,1fr) auto;align-items:center;gap:0 12px;height:100%;padding-right:14px;white-space:nowrap}
+a.rw:hover{border-color:var(--hot);background:var(--pill)}
+.no{align-self:stretch;display:grid;place-items:center;background:var(--deck2);font:700 var(--nof)/1 var(--num);letter-spacing:-.04em}
+.no.w6{font-size:calc(var(--nof)*.8)}.no.w8{font-size:max(14px,var(--nof)*.62)}
+.rw.me{border-color:var(--honey-lo);background:color-mix(in srgb,var(--honey) 26%,var(--card))}.rw.me .no{background:var(--honey);color:var(--on-honey)}.rw.at{outline:3px solid var(--honey);outline-offset:-1px}
+.nm{min-width:0;display:grid;line-height:1.2}.nm>b{font-size:var(--nf);overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}.nm mark{background:var(--honey);color:var(--on-honey);border-radius:5px;padding:0 2px;margin:0 1px 0 -2px}
+.sb{display:flex;gap:9px;min-width:0;font:600 14px/1.25 var(--font);color:var(--mut)}.sb>*{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.sb .jb{flex:none;font-weight:800;color:var(--jc,var(--ink))}
+.j0{--jc:var(--dh)}.j1{--jc:var(--dn)}.j2{--jc:var(--de)}.j3{--jc:var(--E)}.j4{--jc:var(--dk)}
+.ex{display:none}
+.vl{display:grid;justify-items:end;gap:3px;text-align:right}.vl>b{font-size:var(--nf);line-height:1.15}.vl>b small{font:600 14px/1 var(--font);color:var(--mut);margin-right:4px}.vl>span{font:600 14px/1.2 var(--font);color:var(--mut)}
+.xp{position:relative;width:clamp(88px,20cqw,190px);height:17px;border-radius:6px;background:var(--track);overflow:hidden}.xp i{position:absolute;inset:0 auto 0 0;background:#9fdc55}.xp u{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none;font:800 14px/1 var(--font);color:#10294a}
+[data-theme=dark] .xp i{background:#4f8f22}[data-theme=dark] .xp u{color:#fff;text-shadow:0 0 3px #120d33,0 0 3px #120d33}
+.rel{width:clamp(80px,17cqw,170px);height:8px;border-radius:8px;background:var(--track);overflow:hidden}.rel i{display:block;height:100%;margin-left:auto;background:var(--hot);border-radius:8px}[data-theme=dark] .rel i{background:#8f7fe0}
+@container rw (min-width:600px){.rw>span{grid-template-columns:var(--now,74px) minmax(0,1.25fr) minmax(0,1fr) auto}.ex{display:grid;min-width:0;font:700 var(--ft)/1.25 var(--num)}.ex small{font:600 max(14px,calc(var(--ft) - 2px))/1.25 var(--font);color:var(--mut)}.ex>*{overflow:hidden;text-overflow:ellipsis}.sb .gd{display:none}}
+.sk1{background:var(--pill);border-color:var(--pill);animation:rk-w 1s ease-in-out infinite alternate}@keyframes rk-w{to{opacity:.55}}
+.say{height:100%;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;align-content:center;justify-content:center;text-align:center;font:700 calc(var(--fs) + 8px)/1.3 var(--num)}
+#pgr{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px var(--pad) 10px;min-height:calc(var(--hh) + 18px)}#pgr .btn{min-width:88px}#pgr .rg{min-width:200px;text-align:center;font:700 var(--ft)/1.2 var(--num)}#pgr .rg small{font:600 14px/1 var(--font);color:var(--mut);margin-left:6px}
+#jump{position:absolute;right:var(--pad);display:flex;gap:6px}#jump .inp{width:96px;border-color:var(--edge);text-align:right}#jump .btn{min-width:0}
+
+@media (min-width:1240px){:root{--pw:196px;--h1:96px;--tf:48px;--nf:19px;--nof:24px;--p1:1.35;--p2:1.2}}
+@media (min-width:1001px) and (max-height:690px){:root{--band:186px;--h1:80px;--h2:66px;--h3:56px;--p1:1.2;--p2:1.05;--p3:2.4;--pc:.95}.crew3:not(.tall *) .plate{margin:5px 0 7px}}
+@media (min-width:1400px) and (min-height:760px){:root{--band:246px;--pw:220px;--h1:116px;--h2:92px;--h3:74px;--p1:1.55;--p2:1.4;--p3:3.2;--pc:1.5;--rh:47px;--tf:58px;--nf:20px;--nof:26px;--now:84px}}
+@media (min-width:1560px) and (min-height:850px){:root{--band:286px;--pw:256px;--h1:132px;--h2:104px;--h3:82px;--p1:1.85;--p2:1.65;--p3:3.6;--pc:1.85;--rh:50px;--tf:72px;--nf:22px;--nof:29px;--now:96px}.n3 .x{display:block}}
+@media (min-width:1560px) and (min-height:920px){:root{--band:304px;--h1:140px;--p1:1.95;--p2:1.75;--rh:51px}}
+@media (min-width:1001px) and (max-width:1239px){.tb{padding:0 9px}.pick .inp{max-width:128px}.xp{width:92px}.rw>span{gap:0 9px;padding-right:9px}.no{letter-spacing:-.06em}:root{--now:62px}#pgr .rg{min-width:150px}.ttl .tags{max-width:200px}.pr{padding:6px 12px}.pr .kvs{gap:12px}}
+@media (max-width:1000px){
+  :root{--h1:112px;--h2:100px;--h3:80px;--pw:33.4%;--p1:1.45;--p2:1.2;--p3:1.45;--pc:1.45;--nf:18px;--nof:21px;--tf:46px;--now:60px;--sp:50% 100%;--spn:50% 8%}
+  .scene{display:grid;gap:10px}.ttl{position:static;padding:12px var(--pad) 0}.pod{position:static;transform:none;width:100%;margin-top:4px}
+  .blk{padding:0 4px}.blk em{position:static;transform:none;font-size:25px!important}.n1 .blk em{font-size:31px!important}.blk b,.n1 .blk b{font-size:16px}.blk span{font-size:14px}
+  #rk .tab-bar{display:block;padding:8px var(--pad) 0}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tb{height:44px;padding:0;border-radius:var(--r1);background:color-mix(in srgb,var(--card) 55%,transparent)}.tb[aria-pressed=true]{background:var(--hot);color:var(--on-hot)}.tb:last-child{grid-column:3/5}.tb[aria-pressed=true] .pc{color:inherit}
+  .tab-bar .pick{padding:8px 0;flex-wrap:wrap}.pick .inp{flex:1 1 120px;max-width:none;font-size:16px}.pick .seg{flex:1 0 100%;height:48px}.pick .seg button{flex:1}
+  .ls{height:auto;grid:auto-flow 62px/minmax(0,1fr);gap:7px}.rw>span{padding-right:11px;gap:0 10px}.sk1{height:62px}.say{min-height:220px}
+  #pgr{flex-wrap:wrap;padding:12px var(--pad)}#pgr .btn{flex:1}#pgr .rg{min-width:128px}#jump{position:static;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 96px}#jump .inp{width:100%}
+  #ff,.idle #ff{flex-wrap:wrap;padding:12px var(--pad) 0}#ff select{flex:1 0 100%}#ff #q,.idle #ff #q{flex:1;width:auto}#ff .rt{flex:1 0 100%}#ff .rt .btn{flex:1}.idle #ff{padding-bottom:28px}.idle #ff .rt{display:grid;grid-template-columns:1fr 1fr}
+  .pr{width:calc(100vw - 2*var(--pad));min-width:0}.pr .kvs{flex-wrap:wrap;gap:6px 16px}.crew3{position:static;padding:0 var(--pad)}.crew3 a{width:33.3%}.crew3 .plate{height:auto;padding:7px 4px}
+}
+</style>
+</head>
+<body>
+<header class="top"></header><script>MS.top()</script>
+<main class="pg" id="rk">
+  <section class="scene"><div class="ttl" id="ttl"></div><div id="pod" class="pod"></div></section>
+  <section class="deck">
+    <div class="tab-bar"><div class="tabs" id="tabs"></div><div class="pick" id="pick"></div></div>
+    <form id="ff" hidden><select class="inp" id="fw" aria-label="월드"></select><input class="inp" id="q" aria-label="앞글자" placeholder="앞글자" maxlength="12" autocomplete="off" enterkeyhint="search"><button class="btn go" id="run">찾기</button><div class="rt" id="frt"></div></form>
+    <div id="body"></div>
+    <div id="pgr"></div>
+  </section>
+</main>
+<script type="module">
+import {KINDS,JOBS,worldsOf,rankDay,dayBefore} from './nexon-rank.mjs';
+const $=i=>document.getElementById(i),esc=MS.esc,n=v=>(+v||0).toLocaleString('ko-KR'),read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},arr=a=>Array.isArray(a)?a:[];
+const TABS=[['overall','종합'],['union','유니온'],['guild','길드'],['dojang','무릉도장'],['seed','더시드'],['achieve','업적'],['find','닉네임 찾기']];
+const GT=['명성치','플래그','수로'],DJ=[['1','통달'],['0','일반']],EH='에오스·핼리오스',phone=matchMedia('(max-width:1000px)');
+// 이 브라우저에 기억하는 것: w 월드, c 직업, g 길드 구분, j 무릉 구분, f 찾는 월드, q 앞글자
+const KEY='rank-v1',sv={w:'',c:'',g:'0',j:'1',f:'',q:'',...(read(KEY)||{})},keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(sv))}catch(e){}};
+const ALLW=worldsOf('overall'),ALLJ=Object.values(JOBS).flat();
+if(![...ALLW,EH].includes(sv.w))sv.w='';if(!ALLJ.includes(sv.c))sv.c='';if(!/^[0-2]$/.test(sv.g))sv.g='0';if(!/^[01]$/.test(sv.j))sv.j='1';if(!ALLW.includes(sv.f))sv.f=ALLW.includes(sv.w)?sv.w:'스카니아';if(!RANKSCAN.okWord(sv.q))sv.q='';
+let V='overall',at=3,day=rankDay(),P={},per=200,busy=false,err='',turn=0,mark=0; // at: 목록 첫 줄이 몇 번째인지(0부터, 1~3위는 시상대), P: 쪽 → 줄들, mark: 바로 간 순위
+const worldNow=()=>KINDS[V]?.w?(sv.w===EH?(V==='overall'?EH:''):worldsOf(V).includes(sv.w)?sv.w:''):'',clsNow=()=>KINDS[V]?.c?sv.c:'';
+const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`,job=j=>({'아크메이지(불,독)':'불독','아크메이지(썬,콜)':'썬콜'})[j]||j,FAM=Object.keys(JOBS),fam=j=>{const i=FAM.findIndex(k=>JOBS[k].includes(String(j).replace(/\s/g,'')));return i>=0&&i<5?'j'+i:''};
+const time=s=>s>=3600?`${Math.floor(s/3600)}시간 ${Math.floor(s/60)%60}분`:`${Math.floor(s/60)}분 ${s%60}초`,two=(a,b,x,y)=>n(a)+x+(b?` ${n(b)}${y}`:''),cut=v=>v>=1e12?two(Math.floor(v/1e12),Math.floor(v/1e8)%1e4,'조','억'):v>=1e8?two(Math.floor(v/1e8),Math.floor(v/1e4)%1e4,'억','만'):v>=1e4?n(Math.floor(v/1e4))+'만':n(v);
+const no=v=>{const t=n(v);return `<i class="no${t.length>7?' w8':t.length>5?' w6':''}">${t}</i>`};
+const xp=(lv,x)=>{const r=CALC.req(lv);return r&&x<r?Math.floor(x/r*1e4)/100:null},to=k=>'character.html?n='+encodeURIComponent(k);
+const mine=()=>new Set([...arr(read('boss-ledger-v1')?.chars).map(x=>x?.name),...arr(read('calendar-v1')?.chars).map(x=>x?.t),...arr(read('nexon-cache-v1')?.chars).map(x=>x?.name)].filter(x=>typeof x==='string'&&x&&!/^캐릭터 \d+$/.test(x)));
+
+// ── 종류마다 보여 줄 것: big 큰 값, sub 그 아래, bar 1위와 견줄 값, ex 넓은 화면에서 가운데 ──
+const SHOW={
+  overall:r=>{const p=xp(r[4],r[5]);return {job:r[3],lv:0,big:`<small>Lv.</small>${r[4]}`,pod:`Lv.${r[4]}`+(p===null?'':` ${p.toFixed(1)}%`),sub:p===null?'':`<span class="xp"><i style="width:${p}%"></i><u>${p.toFixed(2)}%</u></span>`,gd:r[7],ex:[r[7],`인기도 ${n(r[6])}`]}},
+  union:r=>({job:r[3],big:n(r[4]),pod:n(r[4]),sm:r[5]?`전투력 ${cut(r[5])}`:''}),
+  guild:r=>({gm:r[4],lv:r[3],big:n(r[5]),pod:n(r[5]),bar:r[5]}),
+  dojang:r=>({job:r[3],lv:r[4],big:r[5]+'층',pod:`${r[5]}층 ${time(r[6])}`,sub:`<span>${time(r[6])}</span>`}),
+  achieve:r=>({job:r[3],big:n(r[5]),pod:n(r[5]),sm:r[4]})};SHOW.seed=SHOW.dojang;
+function line(r,me,top,hot){const s=SHOW[V](r),g=V==='guild',link=g?r[4]:r[1],w=worldNow()&&worldNow()!==EH?'':r[2],bar=s.bar&&top?`<span class="rel"><i style="width:${Math.max(2,Math.min(100,s.bar/top*100))}%"></i></span>`:'';
+  const sb=[s.job?`<i class="jb ${fam(s.job)}">${esc(job(s.job))}</i>`:'',s.lv?`<i>Lv.${s.lv}</i>`:'',w?`<i>${esc(w)}</i>`:'',s.gm?`<i>${esc(s.gm)}</i>`:'',s.sm?`<i class="gd">${esc(s.sm)}</i>`:'',s.gd?`<i class="gd">${esc(s.gd)}</i>`:''].join(''),ex=s.ex||(s.sm?['',s.sm]:null);
+  return `<${link?`a href="${to(link)}"`:'div'} class="rw${me.has(r[1])||g&&me.has(r[4])?' me':''}${hot?' at':''}"><span>${no(r[0])}<span class="nm"><b>${esc(r[1])}</b><span class="sb">${sb}</span></span><span class="ex">${ex?`${ex[0]?`<i>${esc(ex[0])}</i>`:''}${ex[1]?`<small>${esc(ex[1])}</small>`:''}`:''}</span><span class="vl"><b>${s.big}</b>${s.sub||bar}</span></span></${link?'a':'div'}>`}
+
+// ── 자료 ──
+const opt=page=>{const w=worldNow();return {day,page,world:w===EH?'':w,type:V==='guild'?sv.g:V==='dojang'?sv.j:w===EH?1:'',cls:clsNow()}};
+const load=async p=>P[p]||(P[p]=await NX.rank(V,opt(p)));
+async function show(){ // 종류나 월드, 직업이 바뀌었을 때
+  const my=++turn;P={};at=3;mark=0;err='';busy=true;per=200;day=rankDay();draw();
+  try{let r,e0;try{r=await load(1)}catch(e){if(e.kind!=='rest')throw e;e0=e}
+    if(my!==turn)return;
+    if(!r?.length){P={};const d0=day;day=dayBefore(d0);let y=[];try{y=await load(1)}catch(e){if(!e0)e0=e}if(my!==turn)return;if(!y.length){day=d0;P={1:[]};if(e0)throw e0}} // 오늘 순위가 아직 없으면 어제 것
+    const k=P[1].length;per=k&&k<200&&k%100===0?k:200}
+  catch(e){if(my!==turn)return;err=e.kind?e.message:'넥슨 연결 실패'}
+  busy=false;draw();faces()}
+const row=i=>P[Math.floor(i/per)+1]?.[i%per],count=()=>phone.matches?20:rows()*2;
+async function move(to,hot=0){ // 목록을 to번째부터
+  to=Math.max(3,to);const my=++turn,N=count();busy=true;draw();
+  try{for(const p of new Set([Math.floor(to/per)+1,Math.floor((to+N-1)/per)+1]))if(p<=5000&&P[p-1]?.length!==0&&!(P[p-1]&&P[p-1].length<per)){await load(p);if(my!==turn)return}
+    if(!row(to)&&!(hot&&row(hot-1)))MS.toast('여기까지',true);else{at=to;mark=hot}}
+  catch(e){if(my!==turn)return;MS.toast(e.kind?e.message:'넥슨 연결 실패',true)}
+  busy=false;draw();if(phone.matches)$('body').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+
+// ── 1~3위 그림: 받아 둔 것이 없을 때만 한 명씩 묻는다 ──
+const PIC=new Map(Object.entries((()=>{try{return JSON.parse(sessionStorage.getItem('rank-look')||'{}')}catch(e){return {}}})()));let face=0;
+async function pics(names,done){const my=++face,at=MS.looker();
+  for(const k of names){if(at(k).img||PIC.has(k))continue;
+    try{const c=await NX.lookup(k);PIC.set(k,c?.img||'');try{sessionStorage.setItem('rank-look',JSON.stringify(Object.fromEntries([...PIC].slice(-60))))}catch(e){}}catch(e){return}
+    if(my!==face)return;done();await new Promise(r=>setTimeout(r,350));if(my!==face)return}}
+const faceOf=k=>MS.looker()(k).img||PIC.get(k)||'';
+function faces(){if(V==='find'||V==='guild'){face++;return}pics([0,1,2].map(row).filter(Boolean).map(r=>r[1]),podium)}
+
+// ── 그리기 ──
+// 달라졌을 때만 다시 그린다 (그림이 깜빡이지 않게)
+const box=i=>({set innerHTML(h){const e=$(i);if(e._h!==h){e._h=h;e.innerHTML=h}}});
+const sel=(id,label,v,L)=>`<select class="inp" id="${id}" aria-label="${label}">${L.map(([t,o])=>{const s=o.map(x=>{const [a,b]=arr(x).length?x:[x,x];return `<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`}).join('');return t?`<optgroup label="${t}">${s}</optgroup>`:s}).join('')}</select>`;
+const seg=(id,v,L)=>`<div class="seg" id="${id}">${L.map(([a,b])=>`<button type="button" data-k="${a}" aria-pressed="${a===v}">${b}</button>`).join('')}</div>`;
+function heads(){const f=V==='find',K=KINDS[V];
+  box('tabs').innerHTML=TABS.map(([k,t])=>`<button class="tb" type="button" data-v="${k}" aria-pressed="${k===V}">${t}${k==='find'?'<span class="pc" id="pc"></span>':''}</button>`).join('');
+  box('pick').innerHTML=f?'':(V==='guild'?seg('sg',sv.g,GT.map((t,i)=>[String(i),t])):V==='dojang'?seg('sj',sv.j,DJ):'')+(K.w?sel('sw','월드',worldNow(),[['',[['','전체 월드']]],['',worldsOf(V)],...(V==='overall'?[['',[EH]]]:[])]):'')+(K.c?sel('sc','직업',sv.c,[['',[['','전체 직업']]],...FAM.map(k=>[k,JOBS[k].map(j=>[j,job(j)])])]):'');
+  $('pick').hidden=f;$('ff').hidden=!f;$('rk').classList.toggle('fnd',f);
+  if(f&&!$('fw').options.length){$('fw').innerHTML=ALLW.map(w=>`<option>${w}</option>`).join('');$('fw').value=sv.f;$('q').value=sv.q}}
+function podium(){if(V==='find')return;const T=[0,1,2].map(row),g=V==='guild';$('pod').className='pod';
+  box('pod').innerHTML=busy&&!P[1]||err?[1,2,3].map(i=>`<div class="pl n${i}">${g?'<span class="mk"></span>':UI.spr('')}<span class="blk"><em>${i}</em></span></div>`).join(''):T.map((r,i)=>{if(!r)return '';const s=SHOW[V](r),k=g?r[4]:r[1];
+    return `<${k?`a href="${to(k)}"`:'div'} class="pl n${i+1}">${g?`<span class="mk">${r[6]?`<img src="${esc(r[6])}" alt="" referrerpolicy="no-referrer">`:esc([...r[1]][0])}</span>`:UI.spr(faceOf(r[1]))}<span class="blk"><em>${r[0]}</em><b${r[1].length>8?' class="w8"':''}>${esc(r[1])}</b><span>${esc(s.pod)}</span>${s.job?`<span class="x">${esc(job(s.job))}</span>`:''}</span></${k?'a':'div'}>`}).join('')}
+document.addEventListener('error',e=>{const m=e.target.closest?.('.mk');if(m)m.textContent=[...m.parentNode.querySelector('b').textContent][0]},true);
+function rows(){const H=$('body').clientHeight-10,h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rh'))||44;return Math.max(3,Math.floor((H+6)/(h+6)))}
+function table(L,o=''){return `<div class="ls${o}" style="--r:${phone.matches?1:rows()}">${L.join('')}</div>`}
+const pager=(prev,next,mid,jump='')=>`<button class="btn" type="button" data-m="-1"${prev?'':' disabled'}>이전</button><span class="rg">${mid}</span><button class="btn" type="button" data-m="1"${next?'':' disabled'}>다음</button>${jump}`;
+function draw(){
+  if(V==='find')return drawFind();
+  const w=worldNow()||'전체 월드',t=TABS.find(x=>x[0]===V)[1],c=clsNow(),tg=[md(day)+' 기준',c&&job(c),V==='guild'?GT[sv.g]:V==='dojang'?DJ.find(x=>x[0]===sv.j)[1]:''].filter(Boolean);
+  $('rk').classList.remove('tall');$('rk').querySelector('.deck').classList.remove('idle');
+  box('ttl').innerHTML=`<h1 class="big-t${w.length>6?' long':''}"><span>${KINDS[V].w?w:t}</span></h1><div class="tags">${(KINDS[V].w?[t,...tg]:tg).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+  podium();
+  const N=count(),me=mine(),top=SHOW[V]&&row(0)?SHOW[V](row(0)).bar:0,L=[];for(let i=at;i<at+N&&row(i);i++)L.push(line(row(i),me,top,i===mark-1));
+  const first=!P[1];
+  box('body').innerHTML=err?`<div class="say">${esc(err)}<button class="btn go" type="button" id="again">다시 불러오기</button></div>`:busy&&first?table(Array.from({length:N},()=>'<div class="rw sk1"></div>')):!P[1]?.length?'<div class="say">순위 없음</div>':L.length?table(L,busy?' old':''):'';
+  const lastP=P[Math.floor((at+N-1)/per)+1],more=!!row(at+N)||L.length===N&&(!lastP||lastP.length===per);
+  box('pgr').innerHTML=err||first||!L.length?'':pager(at>3&&!busy,more&&!busy,`${n(row(at)[0])} ~ ${n(row(at+L.length-1)[0])}위`,`<form id="jump"><input class="inp" id="ju" inputmode="numeric" aria-label="순위" placeholder="순위" maxlength="7"><button class="btn">이동</button></form>`)}
+
+// ── 닉네임 찾기 ──
+let fat=0,tick=0,had='';
+const E=RANKSCAN.create({day:rankDay,back:dayBefore,on:()=>{tick||=requestAnimationFrame(()=>{tick=0;tabPc();if(V==='find')drawFind()})},
+  get:async({world,day,page,again})=>(await NX.rank('overall',{world,day,page,again,once:true})).map(r=>[r[0],r[1],r[3],r[4],r[7]])});
+const going=()=>/^(load|end|run|wait|check|other)$/.test(E.S.phase),WHY={limit:'조회 한도 초과',rest:'넥슨 API 점검 중',key:'API 키 확인',nokey:'조회 서버 키 없음',net:'넥슨 연결 실패'};
+const pct=()=>E.S.last?Math.floor(E.S.got/E.S.last*100):0;
+function tabPc(){const e=$('pc');if(e)e.textContent=going()&&E.S.last?pct()+'%':''}
+function state(){const s=E.S,sec=Math.max(1,Math.ceil((s.until-Date.now())/1000));
+  return s.phase==='wait'?[`${WHY[s.why]||WHY.net} · ${sec}초 뒤 다시`,'warn']:s.phase==='fail'?[`${WHY[s.why]||WHY.net}${s.failed.length?` · ${s.failed.slice(0,3).map(n).join(', ')}쪽`:''}`,'warn']:s.phase==='none'?[md(s.day)+' 순위 없음','warn']:s.phase==='done'?s.miss?[`확인 못 한 순위 ${n(s.miss)}명`,'warn']:s.capped?[`${n(s.last)}쪽까지 확인`,'warn']:['모두 확인','ok']:[{pause:'멈춤',end:'마지막 쪽 찾는 중',check:'빠진 순위 확인 중',other:'다른 탭에서 찾는 중',load:'불러오는 중'}[s.phase]||'찾는 중','']}
+function drawFind(){const s=E.S,idle=s.phase==='idle',D=$('rk').querySelector('.deck'),same=$('fw').value===s.world;D.classList.toggle('idle',idle);$('rk').classList.toggle('tall',idle);
+  const [st,cls]=state(),ms=E.left(),mm=Math.ceil(ms/6e4);
+  box('ttl').innerHTML=idle?'<h1 class="big-t"><span>닉네임 찾기</span></h1>':`<h1 class="big-t"><small>${esc(s.world)} · ${esc(s.word)}</small><span>${n(s.found)}<small>명</small></span></h1>
+    <div class="pr"><p><span class="pg-n"><small>받은 쪽</small>${n(s.got)}${s.last?` / ${n(s.last)}`:''}</span><b class="st ${cls}" role="status">${st}</b></p><div class="mt${s.phase==='end'?' hunt':''}"><i style="width:${s.last?s.got/s.last*100:0}%"></i></div><p class="kvs"><span><small>확인</small>${n(s.people)}명</span>${ms?`<span><small>남은 시간</small>${mm<60?mm+'분':Math.floor(mm/60)+'시간 '+mm%60+'분'}</span>`:''}${s.day?`<span><small>기준</small>${md(s.day)}</span>`:''}</p></div>`;
+  // 찾은 사람 셋: 다 찾고 나서 그림을 받는다
+  const F=E.list(),T=idle?[...mine()].filter(k=>faceOf(k)).slice(0,3).map(k=>[0,k,MS.looker()(k).cls,MS.looker()(k).lv]):F.slice(0,3);
+  $('pod').className='crew3';box('pod').innerHTML=T.map(r=>`<a href="${to(r[1])}">${UI.spr(faceOf(r[1]))}<span class="plate"><b>${esc(r[1])}</b><span>${r[3]?'Lv.'+r[3]:''} ${esc(job(r[2]||''))}</span></span></a>`).join('');
+  const key=T.map(r=>r[1]).join();if(!idle&&!going()&&!s.sift&&key&&key!==had){had=key;pics(T.map(r=>r[1]),()=>{if(V==='find')drawFind()})}
+  $('run').textContent=!idle&&same&&going()?'멈춤':same&&/^(pause|fail)$/.test(s.phase)?'이어서 찾기':'찾기';$('run').classList.toggle('go',!(same&&going()));
+  if(idle){keptList();return}
+  const old=s.phase==='done'&&(s.day!==rankDay()||s.miss);
+  box('frt').innerHTML=(old?'<button class="btn" type="button" id="fresh">새로 받기</button>':'')+`<button class="btn" type="button" id="copy"${F.length?'':' disabled'}>결과 복사</button>`;
+  const N=count(),w=RANKSCAN.norm(s.word).length;if(fat>=F.length)fat=Math.max(0,Math.floor((F.length-1)/N)*N);const me=mine();
+  box('body').innerHTML=F.length?table(F.slice(fat,fat+N).map(r=>`<a href="${to(r[1])}" class="rw${me.has(r[1])?' me':''}"><span>${no(r[0])}<span class="nm"><b><mark>${esc(r[1].normalize('NFC').slice(0,w))}</mark>${esc(r[1].normalize('NFC').slice(w))}</b><span class="sb"><i class="jb ${fam(r[2])}">${esc(job(r[2]))}</i>${r[4]?`<i class="gd">${esc(r[4])}</i>`:''}</span></span><span class="ex">${r[4]?`<i>${esc(r[4])}</i>`:''}</span><span class="vl"><b><small>Lv.</small>${r[3]}</b></span></span></a>`)):
+    `<div class="say">${s.phase==='done'&&!s.miss&&!s.capped&&!s.sift?`‘${esc(s.word)}’ 없음`:st}</div>`;
+  box('pgr').innerHTML=F.length>N?pager(fat>0,fat+N<F.length,`${n(fat+1)} ~ ${n(Math.min(F.length,fat+N))}<small>/ ${n(F.length)}명</small>`):''}
+// 받아 둔 월드: 누르면 그 월드로
+async function keptList(){const L=(await E.kept()).slice(0,6),h=L.map(m=>`<button class="btn kw" type="button" data-kw="${esc(m.world)}"><span>${esc(m.world)}</span><small>${md(m.day)} · ${m.done?'다 받음':'받다 멈춤'}</small></button>`).join('');if(E.S.phase==='idle'&&V==='find')box('frt').innerHTML=h}
+function find(fresh){const w=$('fw').value,q=RANKSCAN.clean($('q').value),s=E.S;
+  if(!RANKSCAN.okWord(q)){$('ff').classList.remove('bad');void $('ff').offsetWidth;$('ff').classList.add('bad');$('q').focus();return}
+  sv.f=w;sv.q=q;keep();fat=0;had='';if(phone.matches)$('q').blur();
+  if(!fresh&&w===s.world&&s.phase==='done'){E.word(q);return}
+  E.start(w,q,{fresh})}
+$('ff').addEventListener('submit',e=>{e.preventDefault();const s=E.S,q=RANKSCAN.clean($('q').value);
+  if($('fw').value===s.world&&going()){if(q!==s.word&&RANKSCAN.okWord(q)){sv.q=q;keep();fat=0;had='';E.word(q)}else E.stop();return}find()});
+$('fw').addEventListener('change',()=>{sv.f=$('fw').value;keep();drawFind()});
+// 받아 둔 쪽이 있으면 쓰는 대로 다시 거른다
+let typing=0;$('q').addEventListener('input',()=>{clearTimeout(typing);typing=setTimeout(()=>{const q=RANKSCAN.clean($('q').value),s=E.S;if(s.world&&s.world===$('fw').value&&RANKSCAN.okWord(q)&&q!==s.word){sv.q=q;keep();fat=0;had='';E.word(q)}},250)});
+$('frt').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.kw){$('fw').value=sv.f=b.dataset.kw;keep();$('q').value?find():$('q').focus();return}
+  if(b.id==='fresh')return find(true);
+  if(b.id==='copy')MS.toast(await MS.copy([['순위','닉네임','레벨','직업','길드'],...E.list().map(r=>[r[0],r[1],r[3],r[2],r[4]])].map(r=>r.join('\t')).join('\n'))?`${n(E.list().length)}명 복사`:'복사 실패')});
+setInterval(()=>{if(V==='find'&&/^(wait|run)$/.test(E.S.phase))drawFind()},1000);
+
+// ── 누르기와 주소 ──
+function open(v){V=TABS.some(x=>x[0]===v)?v:'overall';MS.at(V);turn++;busy=false;heads();tabPc();V==='find'?(face++,had='',draw()):show()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){open(b.dataset.v);$('tabs').querySelector(`[data-v=${V}]`).focus({preventScroll:true})}});
+$('pick').addEventListener('change',e=>{if(e.target.id==='sw')sv.w=e.target.value;else if(e.target.id==='sc')sv.c=e.target.value;keep();show()});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('.seg [data-k]');if(!b||b.getAttribute('aria-pressed')==='true')return;sv[b.parentNode.id==='sg'?'g':'j']=b.dataset.k;keep();UI.press(b);show()});
+$('body').addEventListener('click',e=>{if(e.target.closest('#again'))show()});
+$('pgr').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const N=count()*+b.dataset.m;V==='find'?(fat=Math.max(0,fat+N),drawFind()):move(at+N);$('pgr').querySelector(`[data-m="${b.dataset.m}"]`)?.focus({preventScroll:true})});
+$('pgr').addEventListener('submit',e=>{e.preventDefault();const r=Math.floor(+$('ju').value.replace(/\D/g,''));if(r>0)move(r<4?3:r-1,r)});
+let size='';new ResizeObserver(()=>{const k=count()+'|'+phone.matches;if(size&&k!==size)draw();size=k}).observe($('body'));
+addEventListener('storage',e=>{if(/^(boss-ledger|calendar-v1|nexon-cache|char-cache)/.test(e.key||''))draw()});
+open(MS.route(open)||'overall');
+</script>
+</body>
+</html>

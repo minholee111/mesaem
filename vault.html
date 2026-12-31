@@ -268,7 +268,8 @@ function render(){
     g.hidden=!!v;u.hidden=!v;e.querySelector('b').textContent=v?fmt(v):'';L.style.cssText=v?`--v:${v/top}`:`--v:${B[i][1]/top};--a:${B[i][0]/top}`});
   clock()}
 
-$('kind').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;st.k=b.dataset.k;sel=was=cur(st.k);$('lo').value=$('hi').value='';save();render()});
+const kind=k=>{st.k=k;sel=was=cur(st.k);$('lo').value=$('hi').value='';save();MS.at(k);render()};
+$('kind').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)kind(b.dataset.k)});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;st.m=b.dataset.m;$('lo').value=$('hi').value='';save();render()});
 $('tbl').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;sel=+b.dataset.r;$('lo').value=$('hi').value='';render();$('tbl').querySelector(`[data-r="${sel}"]`).focus({preventScroll:true})});
 for(const id of ['lo','hi','cut'])$(id).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')});
@@ -282,7 +283,7 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!
 $('copy').addEventListener('click',async()=>{const p=st.picks[slot()],ok=await MS.copy(p.n.join('\n'));if(ok){delete p.b;save()}MS.toast(ok?'복사 완료':'복사 실패',!ok)});
 setInterval(()=>{const c=cur(st.k);if(c!==was){if(sel===was)sel=c;was=c;render()}else clock()},15000);
 window.VAULT={band,draw,cur,T0,DAY,Y26,HIST};
-render();
+kind(MS.route(kind)||st.k);
 }
 </script>
 </body>

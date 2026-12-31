@@ -37,6 +37,7 @@
 .prog .ch .cnt.stamp{border:2px solid;padding:2px 5px;transform:rotate(-9deg)}
 .ch .av{display:none}
 #add{width:34px;height:34px;margin-bottom:6px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--ink)}#add:hover{background:var(--bg)}#add svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
+@media(min-width:1001px) and (max-width:1099px){#week b .l{display:none}}
 @media (min-width:1001px){.many .ch,.two .ch{flex-direction:column;gap:0;height:calc(var(--hh) + 9px)}.many .ch{margin:0 1px;padding:0 1px}.many .ch b,.two .ch b{max-width:100%;font-size:14px;line-height:1.25;letter-spacing:-.06em}
 .many .ch .cnt.stamp,.two .ch .cnt.stamp{border:0;padding:0;transform:none}}
 /* 합계판 */
@@ -242,10 +243,10 @@ const $=id=>document.getElementById(id);
 const shared=clean(MS.shared());
 let viewOnly=!!shared,st=shared,D,party,auto=0,V={v:'boss',m:'plan'};
 function loadMine(){({D,party,auto}=LG.open());write(DONE,D)}
-function loadView(){const o=obj(read(VIEW)),h=location.hash;V={v:h==='#party'||h!=='#week'&&o.v==='party'?'party':'boss',m:o.m==='prog'?'prog':'plan'}}
+function loadView(){const o=obj(read(VIEW)),h=location.hash;V={v:/^#(party|add|mates)$/.test(h)||!/^#(week|plan|prog|sum)$/.test(h)&&o.v==='party'?'party':'boss',m:h==='#prog'||h!=='#plan'&&o.m==='prog'?'prog':'plan'}}
 if(viewOnly){D=cleanDone();roll(D);party=cleanParty()}else{st=LG.load();loadMine();loadView()}
 // 머리의 주간 보스·파티 메뉴가 이 화면 안에서 바뀐다
-const VIEWS=[...document.querySelectorAll('.sub a,.nav-sub a')].filter(a=>/#(week|party)$/.test(a.href));VIEWS.forEach(a=>{a.dataset.v=a.href.endsWith('#party')?'party':'boss'});document.querySelector('.sub').id='view';
+const VIEWS=[...document.querySelectorAll('.sub a')].filter(a=>/#(week|party)$/.test(a.href)),TAB=()=>V.v==='party'?'party':V.m;VIEWS.forEach(a=>{a.dataset.v=a.href.endsWith('#party')?'party':'boss'});document.querySelector('.sub').id='view';
 const cur=()=>st.chars[st.active],prog=()=>V.m==='prog'&&!viewOnly;
 const {byName,done,hit,charItems,charSum,calc,mark,pinfo,sorted,nextOf,save:store}=LG.bind(()=>({st,D,party,prog:prog()}));
 function save(){if(!viewOnly)store()}
@@ -341,7 +342,7 @@ function renderParty(){
 }
 function draw(){
   const f=document.activeElement,B=f?.closest?.('.bc')?.dataset.b,q=f?.closest?.('#chars [data-i]')?`#chars [data-i="${st.active}"]`:B?`[data-b="${B}"] `+(f.matches('.dv')?`[data-d="${f.dataset.d}"]`:f.matches('select')?'select':'.fc'):f?.matches?.('.dn')?`#${f.closest('#hero')?'hero':'wd'} [data-p="${CSS.escape(f.closest('[data-p]').dataset.p)}"] [data-x="${f.dataset.x}"]`:'';
-  const pv=V.v==='party'&&!viewOnly;at=MS.looker();
+  const pv=V.v==='party'&&!viewOnly;at=MS.looker();MS.at(TAB());
   document.querySelectorAll('.bv').forEach(e=>e.hidden=pv);document.querySelectorAll('.pv').forEach(e=>e.hidden=!pv);$('mode').hidden=viewOnly;
   $('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===V.m&&!viewOnly));$('presets').hidden=prog();$('allb').hidden=!prog();document.title=(pv?'보스 파티':'주간 보스')+' · 메샘';
   VIEWS.forEach(a=>a.dataset.v&&(a.dataset.v===(pv?'party':'boss')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')));
@@ -409,12 +410,12 @@ $('bd').addEventListener('click',e=>{
 addEventListener('click',e=>{if(open&&!e.target.closest('.bc.open')){open='';renderBoss()}},true);
 $('bd').addEventListener('change',e=>{const s=e.target;if(!s.matches('.bc select'))return;const p=cur().pick[s.closest('.bc').dataset.b];if(p){p.n=+s.value;all()}});
 $('rate').addEventListener('input',e=>{st.rate=e.target.value.replace(/[^0-9.]/g,'').slice(0,8);all()});
-const setView=v=>{V.v=v;history.replaceState(null,'',v==='party'?'#party':'#week');write(VIEW,V);draw()};
+const setView=(v,m=V.m)=>{V={v,m};open='';write(VIEW,V);MS.at(TAB(),1);draw()};
 for(const a of VIEWS)a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
   if(viewOnly){location.href=a.href;location.reload();return}setView(a.dataset.v)});
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth===wide)return;wide=innerWidth;renderChars();fitSide();if(V.v==='party'&&!viewOnly)renderParty()});
-addEventListener('hashchange',()=>{if(!viewOnly&&/^#(party|week)$/.test(location.hash))setView(location.hash==='#party'?'party':'boss')});
-$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;V.m=b.dataset.m;open='';write(VIEW,V);draw()});
+addEventListener('hashchange',()=>{if(!viewOnly&&location.hash==='#week')setView('boss')});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(V.v,b.dataset.m)});
 
 // ── 파티 화면 ─────────────────────────────────────────────────────────────
 for(const id of ['hero','wd'])$(id).addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(!a)return;const p=party.list.find(p=>p.id===a.dataset.p),b=e.target.closest('.dn');if(!p)return;
@@ -427,7 +428,8 @@ $('pcopy').addEventListener('click',async()=>{const L=sorted();if(!L.length){MS.
   const ok=await MS.copy(t);MS.toast(ok?'일정 복사됨':'복사 실패',!ok)});
 
 const PD=$('pd'),MD=$('md');let ed=null;
-$('sumb').addEventListener('click',()=>{renderSheet();$('sd').showModal()});
+const openSum=()=>{renderSheet();$('sd').showModal()};
+$('sumb').addEventListener('click',openSum);
 for(const d of [PD,MD,$('cd'),$('sd')])d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()});
 $('p-type').innerHTML=TYPES.map(t=>`<button type="button" data-t="${t}">${t}</button>`).join('');
 $('p-day').innerHTML=[...WEEK].map(d=>`<button type="button" data-t="${DAYS.indexOf(d)}">${d}</button>`).join('');
@@ -484,7 +486,8 @@ offDel=twice($('p-del'),'파티 삭제',()=>{party.list=party.list.filter(p=>p.i
 // 파티원 관리
 const count=n=>party.list.filter(p=>p.with.includes(n)).length;
 function drawMem(){$('m-list').innerHTML=party.members.map((n,i)=>`<div class="mr" data-i="${i}"><input class="inp" value="${esc(n)}" maxlength="12" autocomplete="off" aria-label="파티원 이름"><span class="r mut">${count(n)}개</span><button class="ico" type="button" data-rm aria-label="${esc(n)} 삭제">${CROSS}</button></div>`).join('');$('m-list').hidden=!party.members.length}
-$('pmem').addEventListener('click',()=>{drawMem();MD.showModal();$('m-new').focus()});
+const openMates=()=>{drawMem();MD.showModal();$('m-new').focus()};
+$('pmem').addEventListener('click',openMates);
 const okMem=n=>SEAT.test(n)?(MS.toast('쓸 수 없는 이름',true),false):party.members.includes(n)?(MS.toast('같은 이름 있음',true),false):true;
 $('mf').addEventListener('submit',e=>{e.preventDefault();const n=$('m-new').value.trim();if(!n||!okMem(n))return;party.members.push(n);$('m-new').value='';drawMem();all()});
 $('m-list').addEventListener('change',e=>{const i=+e.target.closest('[data-i]').dataset.i,old=party.members[i],n=e.target.value.trim();
@@ -553,6 +556,9 @@ $('sh-img').addEventListener('click',async()=>{
 if(viewOnly)MS.sharedBar($('sharedbar'),{onKeep(){viewOnly=false;loadMine();all()}});
 window.LEDGER={weekOf,roll,cleanDone,cleanParty,nextOf,prep,picture,tick,get D(){return D},get party(){return party}};
 draw();tick();if(!viewOnly)save();
+// 왼쪽 메뉴의 목록: 화면을 바꾸고, 결산·파티 추가·파티원은 창까지 연다
+const OPEN={sum:openSum,add:()=>addParty(),mates:openMates},toTab=h=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());setView(/^(party|add|mates)$/.test(h)?'party':'boss',/^(plan|prog)$/.test(h)?h:V.m);OPEN[h]?.()};
+{const h=MS.route(toTab);if(OPEN[h])toTab(h)}
 }
 </script>
 </body>

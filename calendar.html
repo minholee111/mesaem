@@ -360,7 +360,7 @@ function pics(R){const B=new Map(),I=new Set();for(const r of R){const bs=r.auto
 // 기록이 없는 날의 일정 그림
 const evPic=t=>{const f=/다이아/.test(t)?'vault-dia':/금고|황금/.test(t)?'vault-gold':/챌린저스/.test(t)?'tier8':'';return f?`<img class="evi" src="img/${f}.webp" alt="">`:''};
 
-function render(){head();if(view==='cal')grid();else if(view==='set')setup();else if(view==='drop')drops();else table();view==='drop'?dropSide():side();$('body').className='body'+(view==='set'?' solo':'');if($('pop').open)popup();if($('dp').open)dropForm();left()}
+function render(){MS.at(view);head();if(view==='cal')grid();else if(view==='set')setup();else if(view==='drop')drops();else table();view==='drop'?dropSide():side();$('body').className='body'+(view==='set'?' solo':'');if($('pop').open)popup();if($('dp').open)dropForm();left()}
 
 function head(){const m=view==='cal'||view==='list';
   document.querySelectorAll('.mn').forEach(e=>e.hidden=!m);$('ttl').hidden=m;$('mt').textContent=mon.replace('-','.');
@@ -691,7 +691,7 @@ addEventListener('storage',e=>{if(e.key===KEY)load();if([KEY,DROPS.KEY,PARTY].in
 setInterval(()=>{const t=today();if(t!==now){if(mon===now.slice(0,7))mon=t.slice(0,7);now=t;render()}else left()},15000);
 window.CAL={shift,clean,won,full,num,short,parse,rows,sync,openDrop,get st(){return st},get busy(){return !!job}};
 if(!localStorage.getItem(KEY))save();
-{const v=new URLSearchParams(location.search).get('v');if(['list','drop','all','set'].includes(v))view=v}
+{const v=new URLSearchParams(location.search).get('v');if(['list','drop','all','set'].includes(v))view=v;view=MS.route(h=>{view=h;from='';render()})||view}
 render();popup();
 if(NX.key()&&navigator.onLine)sync();
 if(navigator.onLine)for(const c of st.chars)if(c.nx&&NX.cache().pub[c.t]?.at!==now)link(c); // 하루에 한 번 새로 받는다

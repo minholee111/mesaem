@@ -368,6 +368,8 @@ function fitSk(){const O=$('pane');O.style.cssText='';if(view!=='sk'||innerWidth
   O.classList.add('tight');set();while(over()&&(w>38||a>44)){w>38?w-=2:a-=2;set()}while(!over()&&b<B){b+=2;set()}if(over()){b-=2;set()}while(!over()&&w<B){w+=2;set()}if(over()){w-=2;set()}}
 addEventListener('resize',fitSk);
 
+// ── 메뉴에서 고른 탭 ──
+const TAB={eq:'gear',st:'stat',sk:'skill',un:'union',gr:'grow'},toView=h=>{view=Object.keys(TAB).find(k=>TAB[k]===h)||'eq'};
 // ── 불러오기 ──
 async function part(p,opt={}){const k=name,my=turn;if(wait.has(p)||!opt.force&&Date.now()-(got[p]||0)<6e5)return D[p];
   wait.add(p);delete bad[p];render();
@@ -377,7 +379,7 @@ async function part(p,opt={}){const k=name,my=turn;if(wait.has(p)||!opt.force&&D
   finally{if(my===turn){wait.delete(p);render()}}}
 async function open(k,push){
   k=(k||'').trim();turn++;name=k;D={};days=null;wait=new Set();bad={};got={};note='';pre=0;const my=turn;MS.tip();
-  if(push&&new URLSearchParams(location.search).get('n')!==k)history.pushState(null,'',k?'?n='+encodeURIComponent(k):location.pathname);
+  if(push&&new URLSearchParams(location.search).get('n')!==k)history.pushState(null,'',(k?'?n='+encodeURIComponent(k):location.pathname)+(k&&MS.want()?location.hash:''));
   if(!k){render();return}
   if(!NICK.test(k)){note='없는 닉네임';render();return}
   // 저장본을 먼저 보여 주고 오래됐으면 새로 받는다
@@ -398,7 +400,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#start [data-n]'
   const f=e.target.closest('#faces [data-b]');if(f){LG.flip(name,f.dataset.b);side();const g=document.querySelector(`#faces [data-b="${f.dataset.b}"]`);g?.classList.add('new');g?.focus({preventScroll:true})}});
 document.addEventListener('submit',e=>{if(e.target.id==='ask'){e.preventDefault();const k=e.target.querySelector('input').value.trim();k?go(k):e.target.querySelector('input').focus()}});
 for(const i of ['tabs','pre'])$(i).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.v){view=b.dataset.v;body();enter()}else{pre=+b.dataset.p;body()}});
+  if(b.dataset.v){view=b.dataset.v;MS.at(TAB[view]);body();enter()}else{pre=+b.dataset.p;body()}});
 // 옵션 창: 마우스는 올리면, 휴대폰은 누르면, 키보드는 칸을 옮기면 뜬다. 누른 칸은 마우스가 나가도 남는다
 let pin='';const GE=document.querySelector('#win .deck'),SL='button.slot,button.sk';
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.m;if(k)e.target.open?opened.add(k):opened.delete(k)},true);
@@ -416,10 +418,11 @@ GE.addEventListener('keydown',e=>{const b=e.target.closest(SL),K={ArrowLeft:[-1,
   const blk=e=>e.closest('.wp,.shelf'),far=q=>blk(q.o)!==blk(b); // 무기 묶음 안에서 먼저 찾는다
   L.filter(q=>q.dy*K[1]>(b.matches('.sk')?20:40)).sort((p,q)=>far(p)-far(q)||Math.abs(p.dy)*3+Math.abs(p.dx)-Math.abs(q.dy)*3-Math.abs(q.dx))[0]?.o.focus()});
 phone.addEventListener('change',()=>render());
-addEventListener('popstate',()=>open(new URLSearchParams(location.search).get('n')));
+addEventListener('popstate',()=>{const n=(new URLSearchParams(location.search).get('n')||'').trim();if(n!==name)open(n)});
 addEventListener('storage',e=>{if(/^(boss-|party-|calendar-v1|nexon-cache|seen)/.test(e.key||'')){render();MS.drawSeen()}});
 function clock(){const m=LG.left(),d=Math.floor(m/1440);$('when').innerHTML=`<span class="l">주간 초기화까지 </span><span class="s">초기화 </span><b>${d?d+'일 ':''}${Math.floor(m/60)%24}시간 ${m%60}분</b>`}
 setInterval(clock,15000);clock();
+const h0=MS.route(h=>{toView(h);MS.at(h);render();enter()});if(h0)toView(h0);MS.at(TAB[view]);
 open(new URLSearchParams(location.search).get('n'));
 }
 </script>

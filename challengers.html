@@ -293,7 +293,8 @@ function renderReward(){
     +`<div class="card coins"><p>${UI.dot('g-coin')}<small>챌린저스 코인</small><b id="coin"></b></p><p>${UI.dot('g-coin2')}<small>상급 챌린저스 코인</small><b id="coin2"></b></p></div>`;
 }
 let pane='rows';
-function renderPane(p=pane){pane=p;for(const b of $('pane').children){const on=b.dataset.p===p;b.setAttribute('aria-pressed',on);$(b.dataset.p).hidden=!on}}
+const TAB={rows:'boss',week:'day',rw:'reward'},toPane=h=>Object.keys(TAB).find(k=>TAB[k]===h);
+function renderPane(p=pane){pane=p;MS.at(TAB[p]);for(const b of $('pane').children){const on=b.dataset.p===p;b.setAttribute('aria-pressed',on);$(b.dataset.p).hidden=!on}}
 function renderOpts(){
   const lv=L();
   $('lv').innerHTML=(prog()?`<option value=""${lv?'':' selected'}>260 전</option>`:'')+LVC.map(x=>`<option${x.n===lv?' selected':''}>${x.n}</option>`).join('');
@@ -565,6 +566,7 @@ $('sh-img').addEventListener('click',async()=>{
 });
 let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth===ww)return;ww=innerWidth;reveal('tiers','.goal');reveal('wkbar','[aria-pressed=true]')});
 if(viewOnly)MS.sharedBar($('sharedbar'),{onKeep(){viewOnly=false;save()}});
+{const h=MS.route(h=>{MS.tip();renderPane(toPane(h));if(pane==='week')reveal('wkbar','[aria-pressed=true]')});if(h)pane=toPane(h)}
 renderPane();renderWhen();all();reveal('tiers','.goal');reveal('wkbar','[aria-pressed=true]');
 }
 </script>

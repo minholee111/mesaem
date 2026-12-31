@@ -15,18 +15,18 @@
 
   class ApiError extends Error{constructor(kind){super({key:'API 키 확인',limit:'오늘 조회 한도 초과',rest:'넥슨 API 점검 중',nokey:'조회 서버 키 없음',net:'넥슨 연결 실패'}[kind]||'넥슨 연결 실패');this.kind=kind}}
   let slot=0;
-  async function get(path,params={},signal){
+  async function get(path,params={},signal,once){ // once: 실패해도 다시 묻지 않는다 (월드 훑기가 직접 기다렸다 묻는다)
     for(let n=0;;n++){
       const now=performance.now(),at=Math.max(now,slot);slot=at+GAP;if(at>now)await wait(at-now);
       if(signal?.aborted)throw new DOMException('','AbortError');
       let r;
       try{r=await fetch(`${HOST}${path}?${new URLSearchParams(params)}`,{headers:{'x-nxopen-api-key':key()},signal,referrerPolicy:'no-referrer'})}
-      catch(e){if(e.name==='AbortError')throw e;if(n<2){await wait(800*(n+1));continue}throw new ApiError('net')}
+      catch(e){if(e.name==='AbortError')throw e;if(n<2&&!once){await wait(800*(n+1));continue}throw new ApiError('net')}
       if(r.ok)return r.json();
       const code=(await r.json().catch(()=>null))?.error?.name||'';
       if(code==='OPENAPI00005'||r.status===401||r.status===403)throw new ApiError('key');
       if(code==='OPENAPI00010'||code==='OPENAPI00011')throw new ApiError('rest');
-      if(r.status===429||r.status>=500){if(n<3){await wait(1200*(n+1));continue}throw new ApiError(r.status===429?'limit':'net')}
+      if(r.status===429||r.status>=500){if(n<3&&!once){await wait(1200*(n+1));continue}throw new ApiError(r.status===429?'limit':'net')}
       return null; // 그날 접속하지 않은 캐릭터처럼 자료가 없는 요청
     }
   }
@@ -177,9 +177,25 @@
   const known=(n,want)=>{const o=charOf(n)?.days||{};return want.map(d=>[d,...(o[d]||[0,0])]).reverse()};
   // 저장된 성장 기록만 (넥슨에 묻지 않는다)
   const grown=async n=>{const w=(await charMod()).pastDays(),o=charOf(n)?.days;return o&&w.every(d=>d in o)?known(n,w):null};
+  // ── 랭킹 한 쪽 (nexon-rank.mjs) → 짧은 배열들. 끝을 넘은 쪽은 [] ─────
+  // {day,world,type,cls,page}. 받은 쪽은 이 창이 떠 있는 동안만 기억한다. again: 저장된 답 말고 한 번 더 확인, once: 월드 훑기용(기억도 다시 묻기도 하지 않는다)
+  const rankMod=()=>import('./nexon-rank.mjs'),pagesOf=new Map();
+  async function rank(kind,{day,world,type,cls,page=1,again,once,signal}={}){
+    const m=await rankMod(),a=m.ask({k:kind,d:day,w:world,t:type,c:cls,p:page,...(again?{r:1}:{})});if(!a)throw new ApiError('net');
+    if(!canLook())throw new ApiError('nokey');
+    if(once)return ranked(m,kind,page,a,signal,1);
+    if(!pagesOf.has(a.q)){if(pagesOf.size>=80)pagesOf.delete(pagesOf.keys().next().value);
+      const p=ranked(m,kind,page,a,signal);pagesOf.set(a.q,p);p.then(x=>x.length||pagesOf.delete(a.q),()=>pagesOf.delete(a.q))}
+    return pagesOf.get(a.q)}
+  async function ranked(m,kind,page,a,signal,once){let r;
+    if(key())return m.pick(kind,page,await get(a.path,a.params,signal,once));
+    try{r=await fetch(`${NX.relay}/api/r?${a.q}`,{referrerPolicy:'no-referrer',signal})}catch(e){if(e.name==='AbortError')throw e;throw new ApiError('net')}
+    const j=await r.json().catch(()=>null);
+    if(!r.ok||j?.k!==kind||!Array.isArray(j.rows))throw new ApiError({limit:'limit',rest:'rest',key:'nokey'}[j?.error]||'net');
+    return j.rows.filter(Array.isArray)}
   // 오늘 날짜를 넣으면 400이 온다. 오늘 것은 날짜 없이 묻는다
   const boss=(ocid,day,signal)=>get('/scheduler/character-state',day===new Date(Date.now()+9*36e5).toISOString().slice(0,10)?{ocid}:{ocid,date:day},signal);
 
   // relay: 중계 서버 주소. 바꾸면 calendar.html과 character.html의 connect-src도 바꾼다. 비어 있으면 키가 없는 사람의 닉네임은 이름으로만 쓴다
-  window.NX={relay:'https://mesaem.vercel.app',canLook,lookup,char,kept,growth,grown,bonus,killed,key,setKey,get,cache,setCache,roster,looks,events,boss,history,clears,fold,sfBase,sfCost,resetCost,inRange,flag,week,ApiError};
+  window.NX={relay:'https://mesaem.vercel.app',canLook,lookup,char,kept,growth,grown,rank,bonus,killed,key,setKey,get,cache,setCache,roster,looks,events,boss,history,clears,fold,sfBase,sfCost,resetCost,inRange,flag,week,ApiError};
 })();
